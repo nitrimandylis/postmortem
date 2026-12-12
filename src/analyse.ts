@@ -1,7 +1,8 @@
 // Glue: plays through a PGN, asks the engine about every position, hands the numbers to score.ts.
 
 import { Chess } from "chess.js";
-import { Engine, type Score } from "./engine";
+import { availableParallelism } from "node:os";
+import { Engine, type Line, type Score } from "./engine";
 import type { MoveInput } from "./score";
 
 const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -39,9 +40,46 @@ function isSacrifice(fenBefore: string, playedUci: string, replyLine: string[], 
   return materialBalance(chess, color) <= balanceBefore - 2;
 }
 
-export type AnalyseOptions = { depth: number; threads: number; hashMb: number };
+// Budgets in nodes (positions searched) per position. ~1M nodes is about 1 s on one core.
+export const QUALITY = { fast: 300_000, normal: 1_000_000, deep: 3_000_000 } as const;
+export type Quality = keyof typeof QUALITY;
 
-export async function analysePgn(pgn: string, options: AnalyseOptions): Promise<MoveInput[]> {
+// Evaluate many positions at once: one single-threaded Stockfish per CPU core, each pulling the next
+// position from a shared counter. Separate processes scale better than one engine with many threads.
+// (JavaScript runs one function at a time, so `next++` can't be grabbed twice.)
+async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string): Promise<Line[][]> {
+  const results: Line[][] = new Array(fens.length);
+  const workers = Math.max(1, availableParallelism() - 1);
+  let next = 0;
+  let done = 0;
+
+  async function worker() {
+    const engine = new Engine();
+    await engine.start(1, 64);
+    while (next < fens.length) {
+      const i = next++;
+      const position = new Chess(fens[i]!);
+      if (position.isCheckmate()) {
+        results[i] = [{ score: { mate: -1 }, moves: [] }]; // side to move is mated
+      } else if (position.isDraw()) {
+        results[i] = [{ score: { cp: 0 }, moves: [] }];
+      } else {
+        results[i] = await engine.analyse(fens[i]!, nodes, multipv);
+      }
+      done++;
+      process.stderr.write(`\r${label} ${done}/${fens.length}`);
+    }
+    engine.quit();
+  }
+
+  const running = [];
+  for (let w = 0; w < workers; w++) running.push(worker());
+  await Promise.all(running);
+  process.stderr.write("\n");
+  return results;
+}
+
+export async function analysePgn(pgn: string, quality: Quality): Promise<MoveInput[]> {
   const game = new Chess();
   game.loadPgn(pgn);
   const headers = game.getHeaders();
@@ -50,27 +88,11 @@ export async function analysePgn(pgn: string, options: AnalyseOptions): Promise<
     b: Number(headers.BlackElo) || 1500,
   };
   const history = game.history({ verbose: true });
+  const nodes = QUALITY[quality];
 
-  const engine = new Engine();
-  await engine.start(options.threads, options.hashMb);
-  await engine.newGame();
-
-  // Evaluate every position once: before move 1, after move 1, ... after the last move.
+  // Pass 1: the best line for every position (before move 1, after move 1, ... after the last move).
   const fens = [history[0]!.before, ...history.map((m) => m.after)];
-  const evaluations = [];
-  for (const fen of fens) {
-    const position = new Chess(fen);
-    if (position.isCheckmate()) {
-      evaluations.push([{ score: { mate: -1 } as Score, moves: [] }]); // side to move is mated
-    } else if (position.isDraw() || position.isStalemate()) {
-      evaluations.push([{ score: { cp: 0 } as Score, moves: [] }]);
-    } else {
-      evaluations.push(await engine.analyse(fen, options.depth));
-    }
-    process.stderr.write(`\ranalysed ${evaluations.length}/${fens.length}`);
-  }
-  process.stderr.write("\n");
-  engine.quit();
+  const evaluations = await evaluateAll(fens, nodes, 1, "pass 1");
 
   const moves: MoveInput[] = [];
   for (let i = 0; i < history.length; i++) {
@@ -79,7 +101,7 @@ export async function analysePgn(pgn: string, options: AnalyseOptions): Promise<
     const afterLines = evaluations[i + 1]!;
     const playedUci = move.from + move.to + (move.promotion ?? "");
 
-    // A checkmated side to move is "mate 0"; from the mover's side that is a won game.
+    // A checkmated side to move is "mate -1"; from the mover's side that is a won game.
     const afterPosition = new Chess(move.after);
     const after: Score = afterPosition.isCheckmate() ? { mate: 1 } : flip(afterLines[0]!.score);
 
@@ -94,10 +116,20 @@ export async function analysePgn(pgn: string, options: AnalyseOptions): Promise<
         afterPosition.isCheckmate() ||
         new Chess(move.before).moves().length === 1,
       before: beforeLines[0]!.score,
-      secondBest: beforeLines[1]?.score ?? null,
+      secondBest: null,
       after,
       sacrificed: isSacrifice(move.before, playedUci, afterLines[0]!.moves, move.color),
     });
+  }
+
+  // Pass 2: the second-best line, only where Great or Brilliant are possible
+  // (you played the best move, or sacrificed material). Everywhere else it isn't needed.
+  const needSecond = moves.filter((m) => m.playedBest || m.sacrificed);
+  const secondLines = await evaluateAll(
+    needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2",
+  );
+  for (let j = 0; j < needSecond.length; j++) {
+    needSecond[j]!.secondBest = secondLines[j]![1]?.score ?? null;
   }
   return moves;
 }

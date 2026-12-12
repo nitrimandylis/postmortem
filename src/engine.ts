@@ -43,16 +43,17 @@ export class Engine {
     await this.waitFor("uciok");
     this.send(`setoption name Threads value ${threads}`);
     this.send(`setoption name Hash value ${hashMb}`);
-    this.send("setoption name MultiPV value 2");
     this.send("isready");
     await this.waitFor("readyok");
   }
 
-  // Analyse one position. Returns the best line and (if it exists) the second best.
-  async analyse(fen: string, depth: number, maxMs = 3000): Promise<Line[]> {
+  // Analyse one position with a fixed budget of positions searched ("nodes").
+  // A node budget gives every position the same effort, unlike a fixed depth, which can explode
+  // in winning positions. multipv = how many best lines to return (2 costs about twice as much).
+  async analyse(fen: string, nodes: number, multipv: number): Promise<Line[]> {
+    this.send(`setoption name MultiPV value ${multipv}`);
     this.send(`position fen ${fen}`);
-    // The time cap stops runaway searches in near-mate positions.
-    this.send(`go depth ${depth} movetime ${maxMs}`);
+    this.send(`go nodes ${nodes}`);
 
     // Each new "info ... multipv N" line overwrites the previous one for that N,
     // so when "bestmove" arrives we hold the deepest result for each line.

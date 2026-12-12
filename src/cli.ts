@@ -1,28 +1,32 @@
-// Usage: bun src/cli.ts game.pgn [--depth 16]
+// Usage: bun src/cli.ts game.pgn [--quality fast|normal|deep]
 // Prints every move's label, the scorecard and key moments. If game.expected.json sits next to the PGN,
 // it also prints chess.com's numbers beside ours.
 
-import { analysePgn } from "./analyse";
+import { analysePgn, QUALITY, type Quality } from "./analyse";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type Label, type MoveInput } from "./score";
 
 const args = process.argv.slice(2);
 const pgnPath = args[0];
 if (!pgnPath) {
-  console.error("usage: bun src/cli.ts game.pgn [--depth 16]");
+  console.error("usage: bun src/cli.ts game.pgn [--quality fast|normal|deep]");
   process.exit(1);
 }
-const depthFlag = args.indexOf("--depth");
-const depth = depthFlag >= 0 ? Number(args[depthFlag + 1]) : 16;
+const qualityFlag = args.indexOf("--quality");
+const quality = (qualityFlag >= 0 ? args[qualityFlag + 1] : "normal") as Quality;
+if (!(quality in QUALITY)) {
+  console.error("quality must be fast, normal or deep");
+  process.exit(1);
+}
 
 // Engine results are cached next to the PGN, so re-scoring (e.g. tuning thresholds) is instant.
-const cachePath = pgnPath.replace(/\.pgn$/, `.d${depth}.json`);
+const cachePath = pgnPath.replace(/\.pgn$/, `.${quality}.json`);
 const cacheFile = Bun.file(cachePath);
 let inputs: MoveInput[];
 if (await cacheFile.exists()) {
   inputs = await cacheFile.json();
 } else {
   const pgn = await Bun.file(pgnPath).text();
-  inputs = await analysePgn(pgn, { depth, threads: 8, hashMb: 512 });
+  inputs = await analysePgn(pgn, quality);
   await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
 }
 const results = scoreMoves(inputs);

@@ -10,7 +10,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - An Explain button asks Claude (`claude -p`, Opus) about one moment, given only the engine lines and checked facts.
 
 ## Status
-- Done: scoring engine + CLI (`bun src/cli.ts game.pgn --depth 16`), compared against chess.com on fixtures/.
+- Done: scoring engine + CLI (`bun src/cli.ts game.pgn --quality fast|normal|deep`, node budgets, one Stockfish per core), compared against chess.com on fixtures/.
 - Next: more fixtures to calibrate against, book moves, then UI mockups (antialgorithm), then the local web app, chess.com recent games, Explain, history page.
 
 ## Where it is headed

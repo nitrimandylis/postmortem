@@ -6,13 +6,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 32
+   "cp": 26
   },
   "secondBest": {
-   "cp": 23
+   "cp": 25
   },
   "after": {
-   "cp": 13
+   "cp": 33
   },
   "sacrificed": false
  },
@@ -23,13 +23,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -13
+   "cp": -33
   },
-  "secondBest": {
-   "cp": -27
-  },
+  "secondBest": null,
   "after": {
-   "cp": -32
+   "cp": -26
   },
   "sacrificed": false
  },
@@ -40,13 +38,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 32
+   "cp": 26
   },
-  "secondBest": {
-   "cp": 21
-  },
+  "secondBest": null,
   "after": {
-   "cp": 21
+   "cp": 23
   },
   "sacrificed": false
  },
@@ -57,10 +53,10 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -21
+   "cp": -23
   },
   "secondBest": {
-   "cp": -31
+   "cp": -35
   },
   "after": {
    "cp": -27
@@ -76,11 +72,9 @@
   "before": {
    "cp": 27
   },
-  "secondBest": {
-   "cp": 22
-  },
+  "secondBest": null,
   "after": {
-   "cp": -65
+   "cp": -74
   },
   "sacrificed": false
  },
@@ -91,13 +85,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": 65
+   "cp": 74
   },
-  "secondBest": {
-   "cp": 35
-  },
+  "secondBest": null,
   "after": {
-   "cp": -19
+   "cp": -6
   },
   "sacrificed": false
  },
@@ -108,13 +100,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 19
+   "cp": 6
   },
-  "secondBest": {
-   "cp": 11
-  },
+  "secondBest": null,
   "after": {
-   "cp": -38
+   "cp": -37
   },
   "sacrificed": false
  },
@@ -125,11 +115,9 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": 38
+   "cp": 37
   },
-  "secondBest": {
-   "cp": 38
-  },
+  "secondBest": null,
   "after": {
    "cp": 0
   },
@@ -144,11 +132,9 @@
   "before": {
    "cp": 0
   },
-  "secondBest": {
-   "cp": -35
-  },
+  "secondBest": null,
   "after": {
-   "cp": -187
+   "cp": -175
   },
   "sacrificed": false
  },
@@ -159,13 +145,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": 187
+   "cp": 175
   },
-  "secondBest": {
-   "cp": -136
-  },
+  "secondBest": null,
   "after": {
-   "cp": -547
+   "cp": -451
   },
   "sacrificed": false
  },
@@ -176,15 +160,13 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 547
+   "cp": 451
   },
-  "secondBest": {
-   "cp": 467
-  },
+  "secondBest": null,
   "after": {
-   "cp": 175
+   "cp": 211
   },
-  "sacrificed": true
+  "sacrificed": false
  },
  {
   "ply": 12,
@@ -193,13 +175,13 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -175
+   "cp": -211
   },
   "secondBest": {
-   "cp": -284
+   "cp": -287
   },
   "after": {
-   "cp": -906
+   "cp": -1025
   },
   "sacrificed": true
  },
@@ -210,13 +192,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 906
+   "cp": 1025
   },
-  "secondBest": {
-   "cp": 566
-  },
+  "secondBest": null,
   "after": {
-   "cp": 457
+   "cp": 474
   },
   "sacrificed": false
  },
@@ -227,13 +207,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -457
+   "cp": -474
   },
-  "secondBest": {
-   "cp": -493
-  },
+  "secondBest": null,
   "after": {
-   "cp": -586
+   "cp": -556
   },
   "sacrificed": false
  },
@@ -244,13 +222,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 586
+   "cp": 556
   },
   "secondBest": {
-   "cp": -129
+   "cp": -110
   },
   "after": {
-   "cp": 605
+   "cp": 566
   },
   "sacrificed": false
  },
@@ -261,13 +239,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -605
+   "cp": -566
   },
-  "secondBest": {
-   "cp": -650
-  },
+  "secondBest": null,
   "after": {
-   "cp": -656
+   "cp": -629
   },
   "sacrificed": false
  },
@@ -278,13 +254,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 656
+   "cp": 629
   },
-  "secondBest": {
-   "cp": 600
-  },
+  "secondBest": null,
   "after": {
-   "cp": 391
+   "cp": 387
   },
   "sacrificed": false
  },
@@ -295,13 +269,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -391
+   "cp": -387
   },
-  "secondBest": {
-   "cp": -476
-  },
+  "secondBest": null,
   "after": {
-   "cp": -523
+   "cp": -490
   },
   "sacrificed": false
  },
@@ -312,13 +284,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 523
+   "cp": 490
   },
-  "secondBest": {
-   "cp": 434
-  },
+  "secondBest": null,
   "after": {
-   "cp": 214
+   "cp": 219
   },
   "sacrificed": false
  },
@@ -329,13 +299,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -214
+   "cp": -219
   },
-  "secondBest": {
-   "cp": -370
-  },
+  "secondBest": null,
   "after": {
-   "cp": -424
+   "cp": -359
   },
   "sacrificed": false
  },
@@ -346,13 +314,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 424
+   "cp": 359
   },
-  "secondBest": {
-   "cp": 411
-  },
+  "secondBest": null,
   "after": {
-   "cp": 116
+   "cp": 105
   },
   "sacrificed": false
  },
@@ -363,13 +329,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -116
+   "cp": -105
   },
-  "secondBest": {
-   "cp": -189
-  },
+  "secondBest": null,
   "after": {
-   "cp": -607
+   "cp": -569
   },
   "sacrificed": false
  },
@@ -378,15 +342,13 @@
   "san": "gxf7+",
   "color": "w",
   "rating": 481,
-  "playedBest": true,
+  "playedBest": false,
   "before": {
-   "cp": 607
+   "cp": 569
   },
-  "secondBest": {
-   "cp": 601
-  },
+  "secondBest": null,
   "after": {
-   "cp": 618
+   "cp": 592
   },
   "sacrificed": false
  },
@@ -397,13 +359,13 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -618
+   "cp": -592
   },
   "secondBest": {
-   "cp": -819
+   "cp": -789
   },
   "after": {
-   "cp": -635
+   "cp": -594
   },
   "sacrificed": false
  },
@@ -414,13 +376,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 635
+   "cp": 594
   },
-  "secondBest": {
-   "cp": 515
-  },
+  "secondBest": null,
   "after": {
-   "cp": 329
+   "cp": 342
   },
   "sacrificed": false
  },
@@ -431,13 +391,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -329
+   "cp": -342
   },
-  "secondBest": {
-   "cp": -576
-  },
+  "secondBest": null,
   "after": {
-   "cp": -632
+   "cp": -595
   },
   "sacrificed": false
  },
@@ -448,13 +406,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 632
+   "cp": 595
   },
   "secondBest": {
-   "cp": -471
+   "cp": -504
   },
   "after": {
-   "cp": 637
+   "cp": 591
   },
   "sacrificed": false
  },
@@ -465,13 +423,13 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -637
+   "cp": -591
   },
   "secondBest": {
-   "cp": -651
+   "cp": -634
   },
   "after": {
-   "cp": -751
+   "cp": -734
   },
   "sacrificed": true
  },
@@ -482,13 +440,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 751
+   "cp": 734
   },
   "secondBest": {
-   "cp": 438
+   "cp": 408
   },
   "after": {
-   "cp": 747
+   "cp": 738
   },
   "sacrificed": false
  },
@@ -499,13 +457,13 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -747
+   "cp": -738
   },
   "secondBest": {
-   "cp": -820
+   "cp": -802
   },
   "after": {
-   "cp": -759
+   "cp": -711
   },
   "sacrificed": false
  },
@@ -516,13 +474,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 759
+   "cp": 711
   },
-  "secondBest": {
-   "cp": 681
-  },
+  "secondBest": null,
   "after": {
-   "cp": 558
+   "cp": 487
   },
   "sacrificed": false
  },
@@ -533,13 +489,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -558
+   "cp": -487
   },
-  "secondBest": {
-   "cp": -636
-  },
+  "secondBest": null,
   "after": {
-   "cp": -734
+   "cp": -636
   },
   "sacrificed": false
  },
@@ -550,13 +504,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 734
+   "cp": 636
   },
-  "secondBest": {
-   "cp": 691
-  },
+  "secondBest": null,
   "after": {
-   "cp": 588
+   "cp": 577
   },
   "sacrificed": false
  },
@@ -567,13 +519,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -588
+   "cp": -577
   },
-  "secondBest": {
-   "cp": -642
-  },
+  "secondBest": null,
   "after": {
-   "cp": -749
+   "cp": -678
   },
   "sacrificed": false
  },
@@ -584,13 +534,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 749
+   "cp": 678
   },
-  "secondBest": {
-   "cp": 627
-  },
+  "secondBest": null,
   "after": {
-   "cp": 674
+   "cp": 577
   },
   "sacrificed": false
  },
@@ -601,13 +549,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -674
+   "cp": -577
   },
-  "secondBest": {
-   "cp": -680
-  },
+  "secondBest": null,
   "after": {
-   "cp": -710
+   "cp": -650
   },
   "sacrificed": false
  },
@@ -618,13 +564,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 710
+   "cp": 650
   },
-  "secondBest": {
-   "cp": 679
-  },
+  "secondBest": null,
   "after": {
-   "cp": 694
+   "cp": 621
   },
   "sacrificed": false
  },
@@ -633,15 +577,13 @@
   "san": "Ne7",
   "color": "b",
   "rating": 300,
-  "playedBest": true,
+  "playedBest": false,
   "before": {
-   "cp": -694
+   "cp": -621
   },
-  "secondBest": {
-   "cp": -699
-  },
+  "secondBest": null,
   "after": {
-   "cp": -736
+   "cp": -642
   },
   "sacrificed": false
  },
@@ -652,13 +594,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 736
+   "cp": 642
   },
-  "secondBest": {
-   "cp": 732
-  },
+  "secondBest": null,
   "after": {
-   "cp": 639
+   "cp": 601
   },
   "sacrificed": false
  },
@@ -669,13 +609,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -639
+   "cp": -601
   },
-  "secondBest": {
-   "cp": -810
-  },
+  "secondBest": null,
   "after": {
-   "cp": -845
+   "cp": -789
   },
   "sacrificed": false
  },
@@ -686,13 +624,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 845
+   "cp": 789
   },
-  "secondBest": {
-   "cp": 804
-  },
+  "secondBest": null,
   "after": {
-   "cp": 843
+   "cp": 749
   },
   "sacrificed": false
  },
@@ -703,13 +639,13 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -843
+   "cp": -749
   },
   "secondBest": {
-   "cp": -863
+   "cp": -817
   },
   "after": {
-   "cp": -853
+   "cp": -731
   },
   "sacrificed": false
  },
@@ -720,13 +656,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 853
+   "cp": 731
   },
-  "secondBest": {
-   "cp": 436
-  },
+  "secondBest": null,
   "after": {
-   "cp": 411
+   "cp": 401
   },
   "sacrificed": false
  },
@@ -737,13 +671,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -411
+   "cp": -401
   },
-  "secondBest": {
-   "cp": -708
-  },
+  "secondBest": null,
   "after": {
-   "cp": -1116
+   "cp": -1068
   },
   "sacrificed": false
  },
@@ -754,13 +686,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 1116
+   "cp": 1068
   },
-  "secondBest": {
-   "cp": 907
-  },
+  "secondBest": null,
   "after": {
-   "cp": 864
+   "cp": 728
   },
   "sacrificed": false
  },
@@ -771,28 +701,26 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -864
+   "cp": -728
   },
   "secondBest": null,
   "after": {
-   "cp": -866
+   "cp": -740
   },
-  "sacrificed": true
+  "sacrificed": false
  },
  {
   "ply": 47,
   "san": "f5",
   "color": "w",
   "rating": 481,
-  "playedBest": true,
+  "playedBest": false,
   "before": {
-   "cp": 866
+   "cp": 740
   },
-  "secondBest": {
-   "cp": 699
-  },
+  "secondBest": null,
   "after": {
-   "cp": 856
+   "cp": 783
   },
   "sacrificed": false
  },
@@ -803,13 +731,13 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -856
+   "cp": -783
   },
   "secondBest": {
-   "cp": -866
+   "cp": -847
   },
   "after": {
-   "cp": -1588
+   "cp": -1564
   },
   "sacrificed": true
  },
@@ -820,13 +748,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 1588
+   "cp": 1564
   },
   "secondBest": {
-   "cp": 1366
+   "cp": 1146
   },
   "after": {
-   "cp": 1885
+   "cp": 1995
   },
   "sacrificed": false
  },
@@ -835,15 +763,15 @@
   "san": "Rg1+",
   "color": "b",
   "rating": 300,
-  "playedBest": false,
+  "playedBest": true,
   "before": {
-   "cp": -1885
+   "cp": -1995
   },
   "secondBest": {
-   "cp": -2538
+   "cp": -1734
   },
   "after": {
-   "cp": -2643
+   "cp": -2526
   },
   "sacrificed": true
  },
@@ -854,13 +782,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 2643
+   "cp": 2526
   },
-  "secondBest": {
-   "cp": 1650
-  },
+  "secondBest": null,
   "after": {
-   "cp": 1656
+   "cp": 1743
   },
   "sacrificed": false
  },
@@ -871,15 +797,15 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -1656
+   "cp": -1743
   },
   "secondBest": {
-   "cp": -2380
+   "cp": -1825
   },
   "after": {
-   "cp": -1888
+   "cp": -1558
   },
-  "sacrificed": true
+  "sacrificed": false
  },
  {
   "ply": 53,
@@ -888,13 +814,11 @@
   "rating": 481,
   "playedBest": false,
   "before": {
-   "cp": 1888
+   "cp": 1558
   },
-  "secondBest": {
-   "cp": 1551
-  },
+  "secondBest": null,
   "after": {
-   "cp": 1240
+   "cp": 1183
   },
   "sacrificed": false
  },
@@ -905,13 +829,13 @@
   "rating": 300,
   "playedBest": true,
   "before": {
-   "cp": -1240
+   "cp": -1183
   },
   "secondBest": {
-   "cp": -1502
+   "cp": -1263
   },
   "after": {
-   "cp": -1280
+   "cp": -1212
   },
   "sacrificed": false
  },
@@ -922,13 +846,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 1280
+   "cp": 1212
   },
   "secondBest": {
-   "cp": 639
+   "cp": 574
   },
   "after": {
-   "cp": 1326
+   "cp": 1208
   },
   "sacrificed": false
  },
@@ -939,13 +863,11 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -1326
+   "cp": -1208
   },
-  "secondBest": {
-   "cp": -1369
-  },
+  "secondBest": null,
   "after": {
-   "cp": -1481
+   "cp": -1447
   },
   "sacrificed": false
  },
@@ -956,13 +878,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "cp": 1481
+   "cp": 1447
   },
   "secondBest": {
-   "cp": 1262
+   "cp": 1321
   },
   "after": {
-   "cp": 2591
+   "cp": 1465
   },
   "sacrificed": false
  },
@@ -973,13 +895,13 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "cp": -2591
+   "cp": -1465
   },
   "secondBest": {
-   "cp": -3584
+   "cp": -1446
   },
   "after": {
-   "mate": -10
+   "mate": -8
   },
   "sacrificed": true
  },
@@ -990,13 +912,13 @@
   "rating": 481,
   "playedBest": true,
   "before": {
-   "mate": 10
+   "mate": 8
   },
   "secondBest": {
-   "mate": 11
+   "mate": 12
   },
   "after": {
-   "mate": 9
+   "mate": 8
   },
   "sacrificed": false
  },
@@ -1007,11 +929,9 @@
   "rating": 300,
   "playedBest": false,
   "before": {
-   "mate": -9
+   "mate": -8
   },
-  "secondBest": {
-   "mate": -3
-  },
+  "secondBest": null,
   "after": {
    "mate": -2
   },
@@ -1026,9 +946,7 @@
   "before": {
    "mate": 2
   },
-  "secondBest": {
-   "mate": 2
-  },
+  "secondBest": null,
   "after": {
    "mate": 1
   },
