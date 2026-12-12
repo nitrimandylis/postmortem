@@ -1,0 +1,1069 @@
+[
+ {
+  "ply": 1,
+  "san": "e4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 32
+  },
+  "secondBest": {
+   "cp": 23
+  },
+  "after": {
+   "cp": 13
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 2,
+  "san": "c5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -13
+  },
+  "secondBest": {
+   "cp": -27
+  },
+  "after": {
+   "cp": -32
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 3,
+  "san": "Nc3",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 32
+  },
+  "secondBest": {
+   "cp": 21
+  },
+  "after": {
+   "cp": 21
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 4,
+  "san": "Nc6",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -21
+  },
+  "secondBest": {
+   "cp": -31
+  },
+  "after": {
+   "cp": -27
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 5,
+  "san": "Nd5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 27
+  },
+  "secondBest": {
+   "cp": 22
+  },
+  "after": {
+   "cp": -65
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 6,
+  "san": "g5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": 65
+  },
+  "secondBest": {
+   "cp": 35
+  },
+  "after": {
+   "cp": -19
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 7,
+  "san": "Nh3",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 19
+  },
+  "secondBest": {
+   "cp": 11
+  },
+  "after": {
+   "cp": -38
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 8,
+  "san": "h5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": 38
+  },
+  "secondBest": {
+   "cp": 38
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 9,
+  "san": "Nxg5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": -35
+  },
+  "after": {
+   "cp": -187
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 10,
+  "san": "Nb8",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": 187
+  },
+  "secondBest": {
+   "cp": -136
+  },
+  "after": {
+   "cp": -547
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 11,
+  "san": "Bb5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 547
+  },
+  "secondBest": {
+   "cp": 467
+  },
+  "after": {
+   "cp": 175
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 12,
+  "san": "Bh6",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -175
+  },
+  "secondBest": {
+   "cp": -284
+  },
+  "after": {
+   "cp": -906
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 13,
+  "san": "f4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 906
+  },
+  "secondBest": {
+   "cp": 566
+  },
+  "after": {
+   "cp": 457
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 14,
+  "san": "Bxg5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -457
+  },
+  "secondBest": {
+   "cp": -493
+  },
+  "after": {
+   "cp": -586
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 15,
+  "san": "fxg5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 586
+  },
+  "secondBest": {
+   "cp": -129
+  },
+  "after": {
+   "cp": 605
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 16,
+  "san": "Nc6",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -605
+  },
+  "secondBest": {
+   "cp": -650
+  },
+  "after": {
+   "cp": -656
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 17,
+  "san": "Bxc6",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 656
+  },
+  "secondBest": {
+   "cp": 600
+  },
+  "after": {
+   "cp": 391
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 18,
+  "san": "bxc6",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -391
+  },
+  "secondBest": {
+   "cp": -476
+  },
+  "after": {
+   "cp": -523
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 19,
+  "san": "Nf4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 523
+  },
+  "secondBest": {
+   "cp": 434
+  },
+  "after": {
+   "cp": 214
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 20,
+  "san": "d5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -214
+  },
+  "secondBest": {
+   "cp": -370
+  },
+  "after": {
+   "cp": -424
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 21,
+  "san": "g6",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 424
+  },
+  "secondBest": {
+   "cp": 411
+  },
+  "after": {
+   "cp": 116
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 22,
+  "san": "e6",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -116
+  },
+  "secondBest": {
+   "cp": -189
+  },
+  "after": {
+   "cp": -607
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 23,
+  "san": "gxf7+",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 607
+  },
+  "secondBest": {
+   "cp": 601
+  },
+  "after": {
+   "cp": 618
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 24,
+  "san": "Kxf7",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -618
+  },
+  "secondBest": {
+   "cp": -819
+  },
+  "after": {
+   "cp": -635
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 25,
+  "san": "exd5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 635
+  },
+  "secondBest": {
+   "cp": 515
+  },
+  "after": {
+   "cp": 329
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 26,
+  "san": "Qh4+",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -329
+  },
+  "secondBest": {
+   "cp": -576
+  },
+  "after": {
+   "cp": -632
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 27,
+  "san": "g3",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 632
+  },
+  "secondBest": {
+   "cp": -471
+  },
+  "after": {
+   "cp": 637
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 28,
+  "san": "Qxf4",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -637
+  },
+  "secondBest": {
+   "cp": -651
+  },
+  "after": {
+   "cp": -751
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 29,
+  "san": "gxf4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 751
+  },
+  "secondBest": {
+   "cp": 438
+  },
+  "after": {
+   "cp": 747
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 30,
+  "san": "exd5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -747
+  },
+  "secondBest": {
+   "cp": -820
+  },
+  "after": {
+   "cp": -759
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 31,
+  "san": "O-O",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 759
+  },
+  "secondBest": {
+   "cp": 681
+  },
+  "after": {
+   "cp": 558
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 32,
+  "san": "d4",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -558
+  },
+  "secondBest": {
+   "cp": -636
+  },
+  "after": {
+   "cp": -734
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 33,
+  "san": "c3",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 734
+  },
+  "secondBest": {
+   "cp": 691
+  },
+  "after": {
+   "cp": 588
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 34,
+  "san": "h4",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -588
+  },
+  "secondBest": {
+   "cp": -642
+  },
+  "after": {
+   "cp": -749
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 35,
+  "san": "cxd4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 749
+  },
+  "secondBest": {
+   "cp": 627
+  },
+  "after": {
+   "cp": 674
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 36,
+  "san": "cxd4",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -674
+  },
+  "secondBest": {
+   "cp": -680
+  },
+  "after": {
+   "cp": -710
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 37,
+  "san": "Qc2",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 710
+  },
+  "secondBest": {
+   "cp": 679
+  },
+  "after": {
+   "cp": 694
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 38,
+  "san": "Ne7",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -694
+  },
+  "secondBest": {
+   "cp": -699
+  },
+  "after": {
+   "cp": -736
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 39,
+  "san": "Qc4+",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 736
+  },
+  "secondBest": {
+   "cp": 732
+  },
+  "after": {
+   "cp": 639
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 40,
+  "san": "Kf8",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -639
+  },
+  "secondBest": {
+   "cp": -810
+  },
+  "after": {
+   "cp": -845
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 41,
+  "san": "Qxd4",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 845
+  },
+  "secondBest": {
+   "cp": 804
+  },
+  "after": {
+   "cp": 843
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 42,
+  "san": "Rg8+",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -843
+  },
+  "secondBest": {
+   "cp": -863
+  },
+  "after": {
+   "cp": -853
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 43,
+  "san": "Kh1",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 853
+  },
+  "secondBest": {
+   "cp": 436
+  },
+  "after": {
+   "cp": 411
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 44,
+  "san": "Rg7",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -411
+  },
+  "secondBest": {
+   "cp": -708
+  },
+  "after": {
+   "cp": -1116
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 45,
+  "san": "Qd8+",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 1116
+  },
+  "secondBest": {
+   "cp": 907
+  },
+  "after": {
+   "cp": 864
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 46,
+  "san": "Kf7",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -864
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -866
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 47,
+  "san": "f5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 866
+  },
+  "secondBest": {
+   "cp": 699
+  },
+  "after": {
+   "cp": 856
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 48,
+  "san": "h3",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -856
+  },
+  "secondBest": {
+   "cp": -866
+  },
+  "after": {
+   "cp": -1588
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 49,
+  "san": "f6",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 1588
+  },
+  "secondBest": {
+   "cp": 1366
+  },
+  "after": {
+   "cp": 1885
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 50,
+  "san": "Rg1+",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -1885
+  },
+  "secondBest": {
+   "cp": -2538
+  },
+  "after": {
+   "cp": -2643
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 51,
+  "san": "Kxg1",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 2643
+  },
+  "secondBest": {
+   "cp": 1650
+  },
+  "after": {
+   "cp": 1656
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 52,
+  "san": "Nd5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -1656
+  },
+  "secondBest": {
+   "cp": -2380
+  },
+  "after": {
+   "cp": -1888
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 53,
+  "san": "Rf5",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "cp": 1888
+  },
+  "secondBest": {
+   "cp": 1551
+  },
+  "after": {
+   "cp": 1240
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 54,
+  "san": "Bxf5",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "cp": -1240
+  },
+  "secondBest": {
+   "cp": -1502
+  },
+  "after": {
+   "cp": -1280
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 55,
+  "san": "Qxa8",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 1280
+  },
+  "secondBest": {
+   "cp": 639
+  },
+  "after": {
+   "cp": 1326
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 56,
+  "san": "Bd7",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -1326
+  },
+  "secondBest": {
+   "cp": -1369
+  },
+  "after": {
+   "cp": -1481
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 57,
+  "san": "Qxa7",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "cp": 1481
+  },
+  "secondBest": {
+   "cp": 1262
+  },
+  "after": {
+   "cp": 2591
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 58,
+  "san": "Kf8",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "cp": -2591
+  },
+  "secondBest": {
+   "cp": -3584
+  },
+  "after": {
+   "mate": -10
+  },
+  "sacrificed": true
+ },
+ {
+  "ply": 59,
+  "san": "Qxd7",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "mate": 10
+  },
+  "secondBest": {
+   "mate": 11
+  },
+  "after": {
+   "mate": 9
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 60,
+  "san": "Nb4",
+  "color": "b",
+  "rating": 300,
+  "playedBest": false,
+  "before": {
+   "mate": -9
+  },
+  "secondBest": {
+   "mate": -3
+  },
+  "after": {
+   "mate": -2
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 61,
+  "san": "Qe7+",
+  "color": "w",
+  "rating": 481,
+  "playedBest": false,
+  "before": {
+   "mate": 2
+  },
+  "secondBest": {
+   "mate": 2
+  },
+  "after": {
+   "mate": 1
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 62,
+  "san": "Kg8",
+  "color": "b",
+  "rating": 300,
+  "playedBest": true,
+  "before": {
+   "mate": -1
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -1
+  },
+  "sacrificed": false
+ },
+ {
+  "ply": 63,
+  "san": "Qg7#",
+  "color": "w",
+  "rating": 481,
+  "playedBest": true,
+  "before": {
+   "mate": 1
+  },
+  "secondBest": {
+   "mate": 2
+  },
+  "after": {
+   "mate": 1
+  },
+  "sacrificed": false
+ }
+]

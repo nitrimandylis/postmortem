@@ -1,0 +1,17 @@
+{
+  "game": "grook-2026-12-12.pgn",
+  "note": "Reference reviews of the same game, from Nick's screenshots 2026-12-12. chess.com is the target; the others are for comparison.",
+  "chesscom": {
+    "white": { "accuracy": 64.6, "gameRating": 650, "brilliant": 0, "great": 1, "book": 2, "best": 8, "excellent": 6, "good": 5, "inaccuracy": 2, "mistake": 5, "miss": 3, "blunder": 0 },
+    "black": { "accuracy": 56.5, "gameRating": 100, "brilliant": 0, "great": 0, "book": 2, "best": 5, "excellent": 3, "good": 6, "inaccuracy": 2, "mistake": 8, "miss": 2, "blunder": 1 },
+    "knownMoves": { "14.g3": "great" }
+  },
+  "lichess": {
+    "white": { "accuracy": 75, "inaccuracy": 3, "mistake": 6, "blunder": 2, "acpl": 119 },
+    "black": { "accuracy": 63, "inaccuracy": 7, "mistake": 4, "blunder": 3, "acpl": 157 }
+  },
+  "chessigma": {
+    "white": { "accuracy": 68.7, "gameRating": 700, "sigma": 0, "awesome": 1, "best": 9, "strange": 1, "bad": 5, "miss": 1, "clown": 1 },
+    "black": { "accuracy": 62.5, "gameRating": 100, "sigma": 0, "awesome": 0, "best": 4, "strange": 5, "bad": 5, "miss": 3, "clown": 0 }
+  }
+}

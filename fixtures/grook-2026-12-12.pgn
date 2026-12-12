@@ -1,0 +1,18 @@
+[Event "Play vs Bot"]
+[Site "Chess.com"]
+[Date "2026.12.12"]
+[White "nick_trim"]
+[Black "Grook-BOT"]
+[Result "1-0"]
+[ECO "B23"]
+[WhiteElo "481"]
+[BlackElo "300"]
+[Termination "Nick won by checkmate"]
+[Link "https://www.chess.com/analysis/game/computer/3083304242/review"]
+
+1. e4 c5 2. Nc3 Nc6 3. Nd5 g5 4. Nh3 h5 5. Nxg5 Nb8 6. Bb5 Bh6 7. f4 Bxg5 8.
+fxg5 Nc6 9. Bxc6 bxc6 10. Nf4 d5 11. g6 e6 12. gxf7+ Kxf7 13. exd5 $2 Qh4+ $2 14.
+g3 $1 Qxf4 $2 15. gxf4 exd5 16. O-O $6 d4 $6 17. c3 h4 18. cxd4 cxd4 19. Qc2 Ne7 20.
+Qc4+ Kf8 21. Qxd4 Rg8+ 22. Kh1 $2 Rg7 $2 23. Qd8+ Kf7 24. f5 h3 $2 25. f6 Rg1+ $2 26.
+Kxg1 Nd5 27. Rf5 Bxf5 28. Qxa8 Bd7 29. Qxa7 Kf8 $2 30. Qxd7 Nb4 $2 31. Qe7+ Kg8 32.
+Qg7# 1-0
