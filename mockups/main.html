@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>postmortem mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Two inks and one marker. White and black are the sides; orange only ever means "this moment turned the game". */
+  :root {
+    --paper: #ffffff;
+    --ink: #0b0b0b;
+    --mid: #8a8a8a;
+    --rule: #e2e2e2;
+    --dark-sq: #d6d6d6;
+    --mark: #ff4f00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0b0b0b; --ink: #f2f2f2; --mid: #8a8a8a; --rule: #262626; --dark-sq: #2e2e2e;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.45 "Atkinson Hyperlegible Mono", monospace; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .word { font: 800 18px "Archivo", sans-serif; font-stretch: 62%; letter-spacing: .04em; text-transform: uppercase; }
+  .meta { color: var(--mid); font-size: 13px; }
+
+  /* The whole game as one band: black's share of the expected points fills from the bottom, white's is the paper above. */
+  .band { margin: 28px 0 0; position: relative; }
+  .band svg { display: block; width: 100%; height: 220px; }
+  .band .axis { display: flex; justify-content: space-between; color: var(--mid); font-size: 12px; margin-top: 6px; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; margin-top: 44px; align-items: end; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .board-wrap { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .side-names { display: flex; flex-direction: column; justify-content: space-between; writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 700 14px "Archivo", sans-serif; font-stretch: 75%; text-transform: uppercase; letter-spacing: .12em; }
+  .side-names span:last-child { color: var(--mid); }
+  .board { position: relative; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 2px solid var(--ink); }
+  .sq { display: grid; place-items: center; font-size: clamp(22px, 5.2vw, 52px); line-height: 1; background: var(--paper); }
+  .sq.d { background: var(--dark-sq); }
+  .board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .moment .num { font: 900 clamp(64px, 11vw, 148px)/.82 "Archivo", sans-serif; font-stretch: 62%; letter-spacing: -.01em; }
+  .moment .num em { font-style: normal; color: var(--mark); }
+  .moment p { margin-top: 14px; max-width: 46ch; }
+  .moment .facts { color: var(--mid); font-size: 13px; margin-top: 8px; }
+  .steps { display: flex; gap: 6px; margin-top: 22px; flex-wrap: wrap; }
+  .steps button, .explain { font: inherit; font-size: 13px; background: none; color: var(--ink); border: 1.5px solid var(--ink); padding: 8px 12px; cursor: pointer; border-radius: 0; }
+  .steps button[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: #000; }
+  .explain { margin-top: 18px; background: var(--ink); color: var(--paper); }
+  .answer { margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--mark); max-width: 52ch; font-size: 14px; }
+
+  .card { display: grid; grid-template-columns: 1fr 1fr; margin-top: 72px; border-top: 2px solid var(--ink); }
+  .card section { padding: 18px 0 0; }
+  .card section + section { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .card h2 { font: 700 13px "Archivo", sans-serif; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; }
+  .card .acc { font: 900 clamp(56px, 9vw, 120px)/.9 "Archivo", sans-serif; font-stretch: 62%; margin: 6px 0 14px; }
+  .card .acc small { font-size: .3em; font-stretch: 100%; color: var(--mid); margin-left: 6px; }
+  .card table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 280px; }
+  .card td { padding: 3px 0; border-bottom: 1px solid var(--rule); }
+  .card td:first-child { width: 2.6em; font-weight: 700; }
+  .card td:last-child { text-align: right; }
+  .card tr.zero { color: var(--mid); }
+  @media (max-width: 560px) { .card { grid-template-columns: 1fr; } .card section + section { padding-left: 0; border-left: 0; margin-top: 24px; } }
+
+  .walk { margin-top: 72px; }
+  .walk h2 { font: 700 13px "Archivo", sans-serif; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+  .walk ol { list-style: none; padding: 0; columns: 3 240px; column-gap: 32px; font-size: 14px; }
+  .walk li { display: grid; grid-template-columns: 2.6em 1fr 1fr; break-inside: avoid; padding: 2px 0; border-bottom: 1px solid var(--rule); }
+  .walk li .n { color: var(--mid); }
+  .walk .key { color: var(--mark); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="word">postmortem</span>
+    <span class="meta">nick_trim (481) vs Grook-BOT (300) · 1-0 by checkmate · 32 moves · normal quality</span>
+  </header>
+
+  <div class="band">
+    <svg id="band" viewBox="0 0 630 220" preserveAspectRatio="none" aria-label="Expected points for each side across the game"></svg>
+    <div class="axis"><span>move 1</span><span>white above, black below</span><span>move 32</span></div>
+  </div>
+
+  <main>
+    <div class="board-wrap">
+      <div class="side-names"><span>nick_trim</span><span>Grook-BOT</span></div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="moment" id="moment"></div>
+  </main>
+
+  <div class="card" id="card"></div>
+
+  <div class="walk">
+    <h2>Every move</h2>
+    <ol id="walk"></ol>
+  </div>
+</div>
+
+<script>
+// Real numbers from fixtures/grook-2026-12-12 at normal quality (scoreMoves output).
+const MOVES = [["e4","best",0,.523],["c5","excellent",0,.518],["Nc3","excellent",.001,.516],["Nc6","best",.001,.519],["Nd5","good",.037,.449],["g5","good",.029,.504],["Nh3","excellent",.016,.474],["h5","excellent",.014,.5],["Nxg5","inaccuracy",.064,.381],["Nb8","blunder",.224,.777],["Bb5","inaccuracy",.083,.642],["Bh6","blunder",.242,.944],["f4","miss",.151,.787],["Bxg5","good",.026,.823],["fxg5","great",0,.827],["Nc6","excellent",.019,.85],["Bxc6","inaccuracy",.078,.744],["bxc6","good",.034,.795],["Nf4","inaccuracy",.093,.647],["d5","good",.049,.729],["g6","inaccuracy",.091,.572],["e6","mistake",.159,.828],["gxf7+","excellent",0,.837],["Kxf7","best",.001,.838],["exd5","inaccuracy",.082,.72],["Qh4+","inaccuracy",.083,.838],["g3","great",.001,.836],["Qxf4","good",.042,.884],["gxf4","best",0,.885],["exd5","best",0,.877],["O-O","inaccuracy",.068,.793],["d4","good",.046,.853],["c3","excellent",.018,.831],["h4","good",.03,.867],["cxd4","good",.03,.831],["cxd4","good",.022,.858],["Qc2","excellent",.009,.847],["Ne7","excellent",.006,.855],["Qc4+","excellent",.012,.84],["Kf8","inaccuracy",.054,.898],["Qxd4","excellent",.011,.888],["Rg8+","best",0,.883],["Kh1","mistake",.102,.752],["Rg7","mistake",.185,.95],["Qd8+","inaccuracy",.083,.882],["Kf7","best",.003,.885],["f5","excellent",0,.897],["h3","mistake",.149,.987],["f6","best",0,.996],["Rg1+","best",.027,.999],["Kxg1","good",.048,.992],["Nd5","best",0,.987],["Rf5","inaccuracy",.057,.963],["Bxf5","best",.005,.966],["Qxa8","great",.001,.966],["Bd7","good",.038,.982],["Qxa7","best",0,.983],["Kf8","mistake",.104,1],["Qxd7","best",0,1],["Nb4","excellent",0,1],["Qe7+","excellent",0,1],["Kg8","best",0,1],["Qg7#","best",0,1]];
+const KEY = {
+  10: { from: "c6", to: "b8", fen: "rnbqkbnr/pp1ppp2/8/2pN2Np/4P3/8/PPPP1PPP/R1BQKB1R" },
+  12: { from: "f8", to: "h6", fen: "rnbqk1nr/pp1ppp2/7b/1BpN2Np/4P3/8/PPPP1PPP/R1BQK2R" },
+  13: { from: "f2", to: "f4", fen: "rnbqk1nr/pp1ppp2/7b/1BpN2Np/4PP2/8/PPPP2PP/R1BQK2R" },
+  22: { from: "e7", to: "e6", fen: "r1bqk1nr/p4p2/2p1p1P1/2pp3p/4PN2/8/PPPP2PP/R1BQK2R" },
+  44: { from: "g8", to: "g7", fen: "r1b2k2/p3n1r1/2p5/8/3Q1P1p/8/PP1P3P/R1B2R1K" },
+};
+// Labels as the annotation marks players already write on a scoresheet, not coloured badges.
+const MARK = { brilliant: "!!", great: "!", best: "", excellent: "", good: "", inaccuracy: "?!", mistake: "?", miss: "×", blunder: "??" };
+const GLYPH = { K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟" };
+const moveNo = (ply) => Math.ceil(ply / 2) + (ply % 2 ? "." : "...");
+
+// ---- the band ----
+const band = document.getElementById("band");
+const W = 630, H = 220, step = W / MOVES.length;
+let pts = `0,${H} 0,${H * 0.5}`;
+MOVES.forEach((m, i) => { pts += ` ${(i + 1) * step},${H * m[3]}`; });
+pts += ` ${W},${H}`;
+let svg = `<defs>${Object.keys(KEY).map(p => `<filter id="smear${p}" x="-200%" width="500%"><feGaussianBlur stdDeviation="${MOVES[p-1][2] * 40} 0"/></filter>`).join("")}</defs>`;
+svg += `<polygon points="${pts}" fill="var(--ink)"/>`;
+svg += `<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="var(--mid)" stroke-dasharray="2 4" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+for (const p of Object.keys(KEY)) {
+  const x = (p - 0.5) * step;
+  // The swing is drawn as motion: the bigger the loss, the longer the smear.
+  svg += `<rect x="${x - 2}" y="0" width="4" height="${H}" fill="var(--mark)" filter="url(#smear${p})" opacity=".85"/>`;
+  svg += `<rect x="${x - 1}" y="0" width="2" height="${H}" fill="var(--mark)" data-ply="${p}" style="cursor:pointer;pointer-events:all"/>`;
+}
+band.innerHTML = svg;
+
+// ---- the board ----
+function drawBoard(ply) {
+  const k = KEY[ply];
+  const rows = k.fen.split("/");
+  let html = "";
+  rows.forEach((row, r) => {
+    let c = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { for (let j = 0; j < +ch; j++) { html += `<div class="sq ${(r + c) % 2 ? "d" : ""}"></div>`; c++; } }
+      else { html += `<div class="sq ${(r + c) % 2 ? "d" : ""}">${GLYPH[ch]}</div>`; c++; }
+    }
+  });
+  const at = (sq) => [(sq.charCodeAt(0) - 97) * 12.5 + 6.25, (8 - +sq[1]) * 12.5 + 6.25];
+  const [x1, y1] = at(k.from), [tx, ty] = at(k.to);
+  // Stop the streak at the edge of the target square so the piece that moved stays readable.
+  const len = Math.hypot(tx - x1, ty - y1), x2 = tx - (tx - x1) / len * 6, y2 = ty - (ty - y1) / len * 6;
+  // Last move as a streak the piece left behind, instead of two tinted squares.
+  html += `<svg viewBox="0 0 100 100"><defs><linearGradient id="trail" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--mark)" stop-opacity="0"/><stop offset="1" stop-color="var(--mark)" stop-opacity=".75"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation=".9"/></filter></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#trail)" stroke-width="7" stroke-linecap="round" filter="url(#blur)"/></svg>`;
+  document.getElementById("board").innerHTML = html;
+}
+
+// ---- the selected moment ----
+const SIDE = (ply) => ply % 2 ? "nick_trim" : "Grook-BOT";
+function drawMoment(ply) {
+  const m = MOVES[ply - 1];
+  const pct = Math.round(m[2] * 100);
+  document.getElementById("moment").innerHTML = `
+    <div class="num">${moveNo(ply)}<br>${m[0]}<em>${MARK[m[1]]}</em></div>
+    <p>${SIDE(ply)} played a ${m[1]} and gave away ${pct}% of the expected points.</p>
+    <div class="facts">white's share after: ${Math.round(m[3] * 100)}%</div>
+    <div class="steps">${Object.keys(KEY).map(p => `<button aria-pressed="${p == ply}" data-ply="${p}">${moveNo(+p)} ${MOVES[p-1][0]}</button>`).join("")}</div>
+    <button class="explain">Explain this move</button>
+    <div class="answer">Mockup text. Claude's answer appears here, written only from the engine lines and the checked facts for this position.</div>`;
+}
+
+function select(ply) { drawBoard(ply); drawMoment(ply); }
+document.addEventListener("click", (e) => { const p = e.target.closest("[data-ply]"); if (p) select(+p.dataset.ply); });
+select(12);
+
+// ---- scorecard ----
+const COUNTS = {
+  w: { brilliant:0, great:3, best:6, excellent:9, good:3, inaccuracy:9, mistake:1, miss:1, blunder:0 },
+  b: { brilliant:0, great:0, best:9, excellent:5, good:9, inaccuracy:2, mistake:4, miss:0, blunder:2 },
+};
+const ACC = { w: 75.1, b: 64.9 };
+const CHESSCOM = { w: 64.6, b: 56.5 };
+document.getElementById("card").innerHTML = ["w", "b"].map(c => `
+  <section>
+    <h2>${c === "w" ? "White · nick_trim" : "Black · Grook-BOT"}</h2>
+    <div class="acc">${ACC[c]}<small>accuracy</small></div>
+    <table>${Object.entries(COUNTS[c]).map(([l, n]) => `<tr class="${n ? "" : "zero"}"><td>${MARK[l]}</td><td>${l}</td><td>${n}</td></tr>`).join("")}</table>
+  </section>`).join("");
+
+// ---- every move ----
+document.getElementById("walk").innerHTML = MOVES.reduce((html, m, i) => {
+  if (i % 2) return html;
+  const b = MOVES[i + 1];
+  const cell = (mv, ply) => mv ? `<span class="${KEY[ply] ? "key" : ""}">${mv[0]}${MARK[mv[1]]}</span>` : "<span></span>";
+  return html + `<li><span class="n">${i / 2 + 1}.</span>${cell(m, i + 1)}${cell(b, i + 2)}</li>`;
+}, "");
+</script>
+</body>
+</html>
