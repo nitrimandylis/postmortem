@@ -1,0 +1,8 @@
+{
+  "game": "wendy-2026-12-13.pgn",
+  "note": "chess.com Game Review, from Nick's screenshot 2026-12-13. The PGN says BlackElo 1500 for Wendy-BOT, but chess.com rated her play 550.",
+  "chesscom": {
+    "white": { "accuracy": 62.3, "gameRating": 300, "brilliant": 0, "great": 0, "book": 2, "best": 11, "excellent": 10, "good": 1, "inaccuracy": 2, "mistake": 4, "miss": 3, "blunder": 2 },
+    "black": { "accuracy": 59.4, "gameRating": 550, "brilliant": 0, "great": 3, "book": 1, "best": 9, "excellent": 8, "good": 4, "inaccuracy": 3, "mistake": 4, "miss": 3, "blunder": 0 }
+  }
+}
