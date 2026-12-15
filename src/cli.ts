@@ -2,6 +2,7 @@
 // Prints every move's label, the scorecard and key moments. If game.expected.json sits next to the PGN,
 // it also prints chess.com's numbers beside ours.
 
+import { countBookPlies } from "./book";
 import { analysePgn, QUALITY, type Quality } from "./analyse";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type Label, type MoveInput } from "./score";
 
@@ -21,14 +22,17 @@ if (!(quality in QUALITY)) {
 // Engine results are cached next to the PGN, so re-scoring (e.g. tuning thresholds) is instant.
 const cachePath = pgnPath.replace(/\.pgn$/, `.${quality}.json`);
 const cacheFile = Bun.file(cachePath);
+const pgn = await Bun.file(pgnPath).text();
 let inputs: MoveInput[];
 if (await cacheFile.exists()) {
   inputs = await cacheFile.json();
 } else {
-  const pgn = await Bun.file(pgnPath).text();
   inputs = await analysePgn(pgn, quality);
   await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
 }
+// Book is marked here, not in the engine cache, so older caches pick it up too.
+const bookPlies = await countBookPlies(pgn);
+for (const m of inputs) m.book = m.ply <= bookPlies;
 const results = scoreMoves(inputs);
 
 console.log("\nmove          label        ep loss  before   after");
@@ -45,7 +49,7 @@ const expectedFile = Bun.file(expectedPath);
 const expected = (await expectedFile.exists()) ? (await expectedFile.json()).chesscom : null;
 
 const labels: Label[] = [
-  "brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder",
+  "book", "brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder",
 ];
 for (const color of ["w", "b"] as const) {
   const side = color === "w" ? "white" : "black";

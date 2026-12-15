@@ -4,7 +4,7 @@
 import type { Score } from "./engine";
 
 export type Label =
-  | "brilliant" | "great" | "best" | "excellent" | "good"
+  | "book" | "brilliant" | "great" | "best" | "excellent" | "good"
   | "inaccuracy" | "mistake" | "miss" | "blunder";
 
 // Everything the scorer needs to know about one move.
@@ -18,6 +18,7 @@ export type MoveInput = {
   secondBest: Score | null; // eval of the engine's second choice, mover's point of view
   after: Score; // eval after the move, mover's point of view
   sacrificed: boolean; // gave up material along the engine line (see analyse.ts)
+  book?: boolean; // still opening theory (see book.ts)
 };
 
 export type MoveResult = MoveInput & {
@@ -98,6 +99,9 @@ export function scoreMoves(moves: MoveInput[]): MoveResult[] {
       if (epSecond < 0.9) label = "brilliant";
     }
 
+    // Book wins over everything: an opening move is theory, whatever the engine thinks of it.
+    if (m.book) label = "book";
+
     const whiteCp = (s: Score) => (m.color === "w" ? toCp(s) : -toCp(s));
     const accuracy = moveAccuracy(
       m.color === "w" ? winPercent(whiteCp(m.before)) : 100 - winPercent(whiteCp(m.before)),
@@ -162,7 +166,7 @@ export function keyMoments(results: MoveResult[], howMany = 5): MoveResult[] {
 
 export function countLabels(results: MoveResult[], color: "w" | "b"): Record<Label, number> {
   const counts: Record<Label, number> = {
-    brilliant: 0, great: 0, best: 0, excellent: 0, good: 0,
+    book: 0, brilliant: 0, great: 0, best: 0, excellent: 0, good: 0,
     inaccuracy: 0, mistake: 0, miss: 0, blunder: 0,
   };
   for (const r of results) if (r.color === color) counts[r.label]++;
