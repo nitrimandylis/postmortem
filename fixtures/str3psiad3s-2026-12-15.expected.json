@@ -1,0 +1,8 @@
+{
+  "game": "str3psiad3s-2026-12-15.pgn",
+  "note": "chess.com Game Review, from Nick's screenshot 2026-12-15. White's counts add up to 13 of 14 moves on chess.com's side.",
+  "chesscom": {
+    "white": { "accuracy": 17.2, "gameRating": 100, "brilliant": 0, "great": 1, "book": 1, "best": 2, "excellent": 0, "good": 2, "inaccuracy": 1, "mistake": 3, "miss": 1, "blunder": 2 },
+    "black": { "accuracy": 20.0, "gameRating": 150, "brilliant": 0, "great": 2, "book": 1, "best": 1, "excellent": 1, "good": 0, "inaccuracy": 1, "mistake": 2, "miss": 3, "blunder": 3 }
+  }
+}

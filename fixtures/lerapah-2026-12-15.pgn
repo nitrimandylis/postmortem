@@ -1,0 +1,18 @@
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.12.15"]
+[Round "?"]
+[White "nick_trim"]
+[Black "LeRapah21"]
+[Result "1-0"]
+[TimeControl "180"]
+[WhiteElo "333"]
+[BlackElo "289"]
+[Termination "nick_trim won by resignation"]
+[ECO "C40"]
+[EndTime "8:44:46 GMT+0000"]
+[Link "https://www.chess.com/game/live/189698704112?username=nick_trim&move=0"]
+
+1. e4 e5 2. Nf3 Ne7 3. Bc4 d5 4. exd5 Nf5 5. O-O e4 6. Ne5 Bc5 7. Qe2 e3 8. dxe3
+O-O 9. Nc3 Nxe3 10. fxe3 Qg5 11. Ne4 Qxe5 12. Nxc5 b6 13. Nd3 c6 14. Nxe5 cxd5
+1-0
