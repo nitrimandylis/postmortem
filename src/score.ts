@@ -80,13 +80,11 @@ export function scoreMoves(moves: MoveInput[]): MoveResult[] {
 
     let label: Label = m.playedBest ? "best" : labelFromLoss(loss);
 
-    // Miss: a bad move straight after the opponent's mistake, that only hands their gift back.
-    // You end up no worse than before their error, so it is a missed chance, not a blunder.
+    // Miss: any error straight after the opponent's mistake, i.e. failing to punish it.
+    // Calibrated on fixtures/: chess.com calls these misses even when you don't hand the whole gift back.
     const previous = results[i - 1];
-    if ((label === "mistake" || label === "blunder") && previous && previous.epLoss >= 0.10) {
-      const epBeforeTheirError = 1 - expectedPoints(toCp(previous.before), m.rating);
-      if (epAfter >= epBeforeTheirError - 0.02) label = "miss";
-    }
+    const isError = label === "inaccuracy" || label === "mistake" || label === "blunder";
+    if (isError && previous && previous.epLoss >= 0.10) label = "miss";
 
     // Great: the best move when the second-best move would have been a mistake (the "only move").
     if (m.playedBest && m.secondBest) {
