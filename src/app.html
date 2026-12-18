@@ -228,9 +228,9 @@
       grid-template-areas: "title title title" "side board panel";
     }
     .sidebar { border-right: 1px solid var(--line); overflow: auto; }
-    .boardarea { padding: 16px 40px; justify-content: center; align-items: center; min-width: 0; }
+    .boardarea { padding: 16px 24px; justify-content: center; align-items: center; min-width: 0; }
     /* the board also has to fit the window's height: 250px is everything else in this column */
-    .boardarea > * { width: min(100%, 600px, 100vh - 250px); }
+    .boardarea > * { width: min(100%, 100vh - 250px); }
     .panel { border-left: 1px solid var(--line); overflow: auto; }
     details summary { pointer-events: none; }
     .chev { display: none; }
