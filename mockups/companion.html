@@ -21,18 +21,6 @@
     --pink: #ff0d50;
     --sq-light: #efefef;
     --sq-dark: #c2c2c2;
-
-    /* move labels: good moves in greys, errors in pinks */
-    --brilliant: #0a0a0a;
-    --great: #0a0a0a;
-    --best: #3d3d3d;
-    --excellent: #6e6e6e;
-    --good: #9a9a9a;
-    --book: #d6d6d6;
-    --inaccuracy: #ffb8cb;
-    --mistake: #ff6d95;
-    --miss: #ff3d72;
-    --blunder: #ff0d50;
   }
 
   * { box-sizing: border-box; margin: 0; }
@@ -48,164 +36,145 @@
   /* ---------- window ---------- */
   .stage { display: flex; justify-content: center; }
   .window {
-    background: var(--page); border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 16px 40px rgba(0,0,0,.10);
+    background: var(--page); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.10);
     display: grid; flex: none;
   }
   .titlebar {
-    grid-area: title; height: 48px; display: flex; align-items: center; gap: 8px;
-    padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); background: var(--page);
+    grid-area: title; height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 0 10px 0 16px; border-bottom: 1px solid var(--line);
   }
   .lights { display: flex; gap: 8px; }
   .lights span { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
   .wordmark { font-family: Doto, monospace; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; margin-left: 12px; }
   .wordmark b { color: var(--pink); font-weight: 800; }
-  .sync { margin-left: auto; color: var(--ink-3); font-size: 12px; display: flex; align-items: center; gap: 6px; }
-  .sync::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-
-  /* segmented control, as on ademark */
-  .seg { display: flex; background: var(--line-soft); border-radius: 8px; padding: 3px; margin-left: 12px; }
-  .seg button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+  .account { margin-left: auto; color: var(--ink-3); font-size: 12px; }
+  .account strong { color: var(--ink); font-weight: 500; }
+  .seg { display: flex; background: var(--line-soft); border-radius: 7px; padding: 2px; margin-left: 12px; }
+  .seg button { padding: 3px 9px; border-radius: 5px; font-size: 12px; color: var(--ink-2); }
   .seg button.on { background: var(--ink); color: #fff; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-  .label-sm { font-size: 12px; color: var(--ink-3); }
-
-  /* ---------- game header ---------- */
-  .head { grid-area: head; }
-  .players { display: flex; align-items: baseline; gap: 6px; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
-  .players .elo { color: var(--ink-3); font-weight: 400; font-size: 13px; letter-spacing: 0; }
-  .players .vs { color: var(--ink-4); font-weight: 400; font-size: 13px; letter-spacing: 0; }
-  .meta { color: var(--ink-2); margin-top: 2px; }
-  .summary { margin-top: 12px; font-size: 14px; line-height: 1.5; }
-  .explain {
-    margin-top: 12px; display: inline-flex; align-items: center; gap: 6px;
-    background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px;
-  }
-
-  /* ---------- board ---------- */
+  /* ---------- board column ---------- */
   .boardarea { grid-area: board; display: flex; flex-direction: column; }
-  .board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 8px; overflow: hidden; width: 100%; }
+  .player { display: flex; align-items: baseline; gap: 6px; height: 34px; align-items: center; }
+  .player .name { font-weight: 500; font-size: 14px; }
+  .player .elo { color: var(--ink-3); }
+  .player .acc { margin-left: auto; display: flex; align-items: baseline; gap: 6px; }
+  .player .acc span { color: var(--ink-3); font-size: 12px; }
+  .player .acc strong { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 4px; overflow: hidden; width: 100%; }
   .sq { position: relative; }
   .sq.l { background: var(--sq-light); }
   .sq.d { background: var(--sq-dark); }
   .sq.hl::after { content: ""; position: absolute; inset: 0; background: var(--hl); }
   .sq piece { position: absolute; inset: 5%; background-size: cover; z-index: 1; }
-  .sq .badge { position: absolute; top: 3px; right: 3px; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
-  .coord { position: absolute; font-size: 10px; font-weight: 500; z-index: 1; }
+  .sq .nag { position: absolute; top: 3px; right: 3px; z-index: 2; }
+  .coord { position: absolute; font-size: 10px; z-index: 1; }
   .coord.file { right: 4px; bottom: 2px; }
   .coord.rank { left: 4px; top: 2px; }
   .sq.l .coord { color: var(--sq-dark); }
   .sq.d .coord { color: var(--sq-light); }
 
-  .movebar { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-  .movebar .now { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .movebar .san { white-space: nowrap; font-weight: 500; font-size: 15px; letter-spacing: -0.01em; }
-  .movebar .what { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
-  .step:hover { border-color: var(--ink-4); }
+  /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
+  .graph { position: relative; height: 44px; margin-top: 10px; border-radius: 4px; overflow: hidden; cursor: pointer; background: var(--ink); }
+  .graph svg { display: block; width: 100%; height: 100%; }
+  .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
+  .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
 
-  /* label badge: small rounded square like ademark's table cells */
-  .badge {
+  .movebar { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .movebar .now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .movebar .san { white-space: nowrap; font-weight: 500; font-size: 15px; }
+  .movebar .what { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
+  .step:hover { border-color: var(--ink-4); }
+  .explain { height: 30px; padding: 0 12px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 12px; }
+
+  /* chess annotation glyph, only on moves that earn one */
+  .nag {
     display: inline-grid; place-items: center; flex: none;
-    width: 18px; height: 18px; border-radius: 5px;
-    background: var(--c); color: var(--fg, #fff); font-size: 10px; font-weight: 500; letter-spacing: -0.04em;
+    min-width: 18px; height: 18px; padding: 0 3px; border-radius: 4px;
+    background: var(--c); color: var(--fg); font-size: 11px; font-weight: 700; letter-spacing: -0.04em;
   }
 
-  /* ---------- graph + accuracy ---------- */
-  .stats { grid-area: stats; }
-  .graph { position: relative; height: 72px; border-radius: 8px; overflow: hidden; cursor: pointer; background: #1c1c1c; border: 1px solid var(--line); }
-  .graph svg { display: block; width: 100%; height: 100%; }
-  .graph .cursor { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
-  .graph .gdot { position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 2px #fff; }
-  .acc { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; }
-  .acc > div + div { border-left: 1px solid var(--line); padding-left: 16px; }
-  .acc .num { font-size: 34px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; margin-top: 2px; }
-  .acc .num small { font-size: 15px; color: var(--ink-3); font-weight: 500; letter-spacing: -0.01em; margin-left: 2px; }
+  /* ---------- side panel: one surface, sections split by hairlines ---------- */
+  .panel section { padding: 16px; }
+  .panel section + section { border-top: 1px solid var(--line); }
+  .meta { color: var(--ink-2); }
+  .summary { margin-top: 8px; font-size: 14px; line-height: 1.5; }
+  h2 { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
 
-  /* ---------- tables ---------- */
-  h2 { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-  h2 span { font-size: 12px; color: var(--ink-3); font-weight: 400; letter-spacing: 0; }
-  .moments { grid-area: moments; }
   table { width: 100%; border-collapse: collapse; }
-  td { padding: 0 8px; height: 34px; border-top: 1px solid var(--line-soft); white-space: nowrap; }
+  td { padding: 0 8px; height: 32px; border-top: 1px solid var(--line-soft); white-space: nowrap; }
   tr:first-child td { border-top: 0; }
   .mrow { cursor: pointer; }
   .mrow:hover td { background: #fafafa; }
   .mrow.on td { background: var(--line-soft); }
   .mrow .num { color: var(--ink-3); width: 36px; padding-left: 4px; }
-  .mrow .san { font-weight: 500; }
-  .mrow .who { color: var(--ink-3); font-size: 12px; }
-  .mrow .loss { text-align: right; width: 64px; font-weight: 500; }
-  .mrow .badgecell { width: 26px; }
+  .mrow .san { font-weight: 500; width: 52px; }
+  .mrow .who { color: var(--ink-3); }
+  .mrow .loss { text-align: right; width: 60px; }
 
-  .labels { grid-area: labels; }
-  .counts td { height: 30px; }
-  .counts .n { text-align: center; width: 56px; }
+  .counts td { height: 28px; }
+  .counts .n { text-align: center; width: 52px; }
   .counts .n.zero { color: var(--ink-4); }
-  .counts th { font-size: 12px; font-weight: 500; color: var(--ink-3); text-align: center; padding-bottom: 6px; }
-  .counts th:first-child { text-align: left; padding-left: 8px; }
+  .counts th { font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: center; padding-bottom: 4px; }
 
-  /* full move list, full mode only */
-  .movelist { display: none; }
-  .moves { display: grid; grid-template-columns: 32px 1fr 1fr; row-gap: 2px; }
-  .moves .no { color: var(--ink-3); padding: 4px 0; }
-  .moves button { text-align: left; padding: 4px 8px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .moves { display: grid; grid-template-columns: 28px 1fr 1fr; row-gap: 1px; }
+  .moves .no { color: var(--ink-3); padding: 3px 0; }
+  .moves button { text-align: left; padding: 3px 8px; border-radius: 5px; display: flex; align-items: center; gap: 6px; }
   .moves button:hover { background: var(--line-soft); }
   .moves button.on { background: var(--ink); color: #fff; }
-  .moves .badge { width: 14px; height: 14px; font-size: 8px; border-radius: 4px; }
+  .moves .nag { min-width: 15px; height: 15px; font-size: 9px; }
 
-  /* sidebar, full mode only */
+  /* ---------- sidebar: games as table rows ---------- */
   .sidebar { display: none; }
-  .game { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; }
+  .game { display: block; width: 100%; text-align: left; padding: 9px 12px; border-top: 1px solid var(--line); }
+  .game:first-of-type { border-top: 0; }
   .game:hover { background: var(--line-soft); }
-  .game.on { background: var(--card); border: 1px solid var(--line); }
+  .game.on { background: var(--ink); color: #fff; }
   .game .top { display: flex; justify-content: space-between; font-weight: 500; }
-  .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
-  .game .res-w { color: var(--ink); }
-  .game .res-l { color: var(--pink); }
+  .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
+  .game .lost { color: var(--pink); }
+  .game.on .bottom { color: var(--ink-4); }
 
   /* ---------- compact: one narrow column ---------- */
-  .compact { width: 420px; grid-template-areas: "title" "head" "board" "stats" "moments" "labels"; }
-  .compact .panel { display: contents; }
-  .compact .head, .compact .stats, .compact .moments, .compact .labels { padding: 16px; }
-  .compact .boardarea { padding: 0 16px 16px; }
-  .compact .stats, .compact .moments, .compact .labels { border-top: 1px solid var(--line); background: var(--card); }
-  .compact .labels details:not([open]) .counts { display: none; }
-  .compact .sync { visibility: hidden; }
+  .compact { width: 420px; grid-template-areas: "title" "board" "panel"; }
+  .compact .boardarea { padding: 8px 16px 16px; }
+  .compact .panel { grid-area: panel; background: var(--card); border-top: 1px solid var(--line); }
+  .compact .movelist { display: none; }
+  .compact .account { visibility: hidden; }
+  .compact details:not([open]) .counts { display: none; }
 
-  /* ---------- full: sidebar, big board, side panel ---------- */
+  /* ---------- full: games, big board, panel ---------- */
   .full {
     width: 1240px; height: 800px;
-    grid-template-columns: 236px 1fr 392px; grid-template-rows: 48px 1fr;
+    grid-template-columns: 232px 1fr 380px; grid-template-rows: 44px 1fr;
     grid-template-areas: "title title title" "side board panel";
   }
-  .full .sidebar { display: block; grid-area: side; border-right: 1px solid var(--line); padding: 16px 12px; overflow: auto; }
-  .full .sidebar h3 { font-size: 12px; font-weight: 500; color: var(--ink-3); padding: 0 12px 8px; }
-  .full .boardarea { padding: 28px 32px; align-items: center; justify-content: center; }
-  .full .board { width: min(100%, 640px); }
-  .full .movebar { width: min(100%, 640px); }
-  .full .panel { grid-area: panel; border-left: 1px solid var(--line); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .full .head, .full .stats, .full .moments, .full .labels, .full .movelist { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .full .movelist { display: block; }
-  .full .labels summary { pointer-events: none; }
-  .full .labels summary .chev { display: none; }
+  .full .sidebar { display: block; grid-area: side; border-right: 1px solid var(--line); overflow: auto; }
+  .full .sidebar h3 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 14px 12px 6px; }
+  .full .boardarea { padding: 16px 40px; justify-content: center; align-items: center; }
+  .full .boardarea > * { width: min(100%, 600px); }
+  .full .panel { grid-area: panel; background: var(--card); border-left: 1px solid var(--line); overflow: auto; }
+  .full details summary { pointer-events: none; }
+  .full .chev { display: none; }
 
   details summary { list-style: none; cursor: pointer; }
   details summary::-webkit-details-marker { display: none; }
-  details summary h2 { margin-bottom: 0; justify-content: space-between; }
+  details summary h2 { margin-bottom: 0; display: flex; justify-content: space-between; }
   details[open] summary h2 { margin-bottom: 8px; }
   .chev { transition: transform .16s cubic-bezier(.2,.8,.2,1); color: var(--ink-3); }
   details[open] .chev { transform: rotate(180deg); }
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage">
 <div class="window full" id="window">
   <div class="titlebar">
     <div class="lights"><span></span><span></span><span></span></div>
     <span class="wordmark">postmortem<b>.</b></span>
-    <span class="sync">Synced with chess.com</span>
+    <span class="account"><strong>nick_trim</strong> on chess.com</span>
     <div class="seg">
       <button data-mode="compact">Compact</button>
       <button data-mode="full">Full</button>
@@ -213,48 +182,39 @@
   </div>
 
   <aside class="sidebar">
-    <h3>Recent games</h3>
+    <h3>Games</h3>
     <div id="games"></div>
   </aside>
 
   <div class="boardarea">
+    <div class="player"><span class="name">LeRapah21</span><span class="elo">289</span><span class="acc"><span>accuracy</span><strong id="accb"></strong></span></div>
     <div class="board cg-wrap" id="board"></div>
+    <div class="player"><span class="name">nick_trim</span><span class="elo">333</span><span class="acc"><span>accuracy</span><strong id="accw"></strong></span></div>
+    <div class="graph" id="graph"><svg id="graphsvg" preserveAspectRatio="none"></svg><div class="cursor" id="cursor"></div></div>
     <div class="movebar">
       <button class="step" id="prev" aria-label="Previous move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="now" id="now"></div>
+      <button class="explain">Explain</button>
       <button class="step" id="next" aria-label="Next move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 
   <div class="panel">
-    <section class="head">
-      <div class="players">nick_trim <span class="elo">333</span> <span class="vs">vs</span> LeRapah21 <span class="elo">289</span></div>
+    <section>
       <div class="meta">Won by resignation · 3 min · 14 moves · Dec 15</div>
       <p class="summary">LeRapah21 gave material away three times, and 14. Nxe5 took the queen. Your only slips were 6. Ne5 and 7. Qe2, both small.</p>
-      <button class="explain">Explain this move</button>
     </section>
-
-    <section class="stats">
-      <div class="graph" id="graph"><svg id="graphsvg" preserveAspectRatio="none"></svg><div class="cursor" id="cursor"></div></div>
-      <div class="acc">
-        <div><div class="label-sm">Your accuracy</div><div class="num" id="accw"></div></div>
-        <div><div class="label-sm">LeRapah21</div><div class="num" id="accb"></div></div>
-      </div>
-    </section>
-
-    <section class="moments">
-      <h2>Key moments <span>biggest swings, both sides</span></h2>
+    <section>
+      <h2>Key moments</h2>
       <table id="moments"></table>
     </section>
-
     <section class="movelist">
       <h2>Moves</h2>
       <div class="moves" id="moves"></div>
     </section>
-
-    <section class="labels">
+    <section>
       <details id="labelsbox">
-        <summary><h2>All move labels <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></h2></summary>
+        <summary><h2>Move labels <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></h2></summary>
         <table class="counts" id="counts"></table>
       </details>
     </section>
@@ -267,36 +227,38 @@ const DATA = {"white":{"name":"nick_trim","elo":333,"accuracy":74,"counts":{"boo
 
 // Other recent games, from the other fixtures (chess.com's accuracy for Nick).
 const GAMES = [
-  { opp: "LeRapah21", result: "Won", acc: DATA.white.accuracy, date: "Dec 15", how: "Resignation" },
-  { opp: "str3psiad3s", result: "Won", acc: 20.0, date: "Dec 15", how: "Checkmate" },
-  { opp: "Wendy-BOT", result: "Lost", acc: 62.3, date: "Dec 13", how: "Checkmate" },
-  { opp: "Grook-BOT", result: "Won", acc: 64.6, date: "Dec 12", how: "Checkmate" },
+  { opp: "LeRapah21", won: true, acc: DATA.white.accuracy, date: "Dec 15", how: "resignation" },
+  { opp: "str3psiad3s", won: true, acc: 20.0, date: "Dec 15", how: "checkmate" },
+  { opp: "Wendy-BOT", won: false, acc: 62.3, date: "Dec 13", how: "checkmate" },
+  { opp: "Grook-BOT", won: true, acc: 64.6, date: "Dec 12", how: "checkmate" },
 ];
 
+// Only moves that earn a chess annotation get a glyph. Best, excellent, good and book stay unmarked, as on a scoresheet.
 const LABELS = {
-  brilliant: { name: "Brilliant", glyph: "!!" },
-  great: { name: "Great", glyph: "!" },
-  book: { name: "Book", glyph: "B", fg: "#0a0a0a" },
-  best: { name: "Best", glyph: "★" },
-  excellent: { name: "Excellent", glyph: "✓" },
-  good: { name: "Good", glyph: "✓" },
-  inaccuracy: { name: "Inaccuracy", glyph: "?!", fg: "#0a0a0a" },
-  mistake: { name: "Mistake", glyph: "?" },
-  miss: { name: "Miss", glyph: "×" },
-  blunder: { name: "Blunder", glyph: "??" },
+  brilliant: { name: "Brilliant", glyph: "!!", c: "#0a0a0a", fg: "#fff" },
+  great: { name: "Great", glyph: "!", c: "#0a0a0a", fg: "#fff" },
+  book: { name: "Book" },
+  best: { name: "Best" },
+  excellent: { name: "Excellent" },
+  good: { name: "Good" },
+  inaccuracy: { name: "Inaccuracy", glyph: "?!", c: "#ffc2d3", fg: "#0a0a0a" },
+  mistake: { name: "Mistake", glyph: "?", c: "#ff6d95", fg: "#fff" },
+  miss: { name: "Miss", glyph: "×", c: "#ff3d72", fg: "#fff" },
+  blunder: { name: "Blunder", glyph: "??", c: "#ff0d50", fg: "#fff" },
 };
 const ORDER = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
 const ERRORS = ["inaccuracy", "mistake", "miss", "blunder"];
 const PIECES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
-function badge(label) {
-  const fg = LABELS[label].fg ? `--fg:${LABELS[label].fg};` : "";
-  return `<span class="badge" style="--c: var(--${label});${fg}" title="${LABELS[label].name}">${LABELS[label].glyph}</span>`;
+function nag(label) {
+  const l = LABELS[label];
+  if (!l.glyph) return "";
+  return `<span class="nag" style="--c:${l.c};--fg:${l.fg}" title="${l.name}">${l.glyph}</span>`;
 }
 function moveNumber(m) {
   return m.color === "w" ? `${Math.ceil(m.ply / 2)}.` : `${Math.ceil(m.ply / 2)}...`;
 }
-// Pink heat for lost expected points, like ademark's shaded cells. 20% loss = full pink.
+// Pink heat for lost expected points. 20% loss = full pink.
 function heat(loss) {
   const strength = Math.min(1, loss / 0.2);
   return `rgba(255, 13, 80, ${(0.08 + strength * 0.8).toFixed(2)})`;
@@ -308,8 +270,7 @@ let current = DATA.key[0] - 1; // index into DATA.moves
 function drawBoard() {
   const m = DATA.moves[current];
   const rows = m.fen.split(" ")[0].split("/");
-  const isError = ERRORS.includes(m.label);
-  const highlight = isError ? "rgba(255, 13, 80, .28)" : "rgba(10, 10, 10, .12)";
+  const highlight = ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "rgba(10, 10, 10, .12)";
   let html = "";
   for (let r = 0; r < 8; r++) {
     let file = 0;
@@ -332,15 +293,15 @@ function drawBoard() {
       const color = piece === piece.toUpperCase() ? "white" : "black";
       inner += `<piece class="${color} ${PIECES[piece.toLowerCase()]}"></piece>`;
     }
-    if (name === m.to) inner += badge(m.label);
+    if (name === m.to) inner += nag(m.label);
     if (r === 7) inner += `<span class="coord file">${"abcdefgh"[f]}</span>`;
     if (f === 0) inner += `<span class="coord rank">${8 - r}</span>`;
     return `<div class="sq ${light ? "l" : "d"} ${isMove ? "hl" : ""}" style="--hl: ${highlight}">${inner}</div>`;
   }
 
-  const lost = m.loss > 0.02 ? ` · −${Math.round(m.loss * 100)}% expected points` : "";
+  const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("now").innerHTML =
-    `${badge(m.label)}<span class="san">${moveNumber(m)} ${m.san}</span><span class="what">${LABELS[m.label].name}${lost}</span>`;
+    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
 }
 
 // ---------- eval graph ----------
@@ -351,26 +312,24 @@ function share(cp) {
 }
 function drawGraph() {
   const svg = document.getElementById("graphsvg");
-  const w = 400, h = 72, n = DATA.moves.length;
+  const w = 400, h = 44, n = DATA.moves.length;
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   const points = [[0, h / 2]];
   DATA.moves.forEach((m, i) => points.push([((i + 1) / n) * w, h - share(m.cpWhite) * h]));
   const line = points.map(p => p.join(",")).join(" ");
-  svg.innerHTML =
-    `<polygon points="0,${h} ${line} ${w},${h}" fill="#ffffff"/>` +
-    `<line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#8e8e8e" stroke-opacity=".5" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`;
+  svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" fill="#ffffff"/>`;
 
-  // Dots are HTML so they stay round when the SVG stretches.
+  // A small pink tick under each key moment, sized by the points lost.
   const graph = document.getElementById("graph");
-  graph.querySelectorAll(".gdot").forEach(d => d.remove());
+  graph.querySelectorAll(".tick").forEach(t => t.remove());
   for (const ply of DATA.key) {
     const m = DATA.moves[ply - 1];
-    const dot = document.createElement("span");
-    dot.className = "gdot";
-    dot.style.background = `var(--${m.label})`;
-    dot.style.left = `calc(${(ply / n) * 100}% - 4px)`;
-    dot.style.top = `calc(${(1 - share(m.cpWhite)) * 100}% - 4px)`;
-    graph.appendChild(dot);
+    const tick = document.createElement("span");
+    tick.className = "tick";
+    tick.style.left = `${(ply / n) * 100}%`;
+    tick.style.background = heat(m.loss);
+    tick.style.height = `${6 + Math.round(m.loss * 60)}px`;
+    graph.appendChild(tick);
   }
   graph.onclick = e => {
     const rect = graph.getBoundingClientRect();
@@ -382,14 +341,14 @@ function drawCursor() {
   document.getElementById("cursor").style.left = `${((current + 1) / DATA.moves.length) * 100}%`;
 }
 
-// ---------- panels ----------
+// ---------- panel ----------
 function drawMoments() {
   document.getElementById("moments").innerHTML = DATA.key.map(ply => {
     const m = DATA.moves[ply - 1];
-    const who = m.color === "w" ? "You" : "Them";
+    const who = m.color === "w" ? "you" : "them";
     return `<tr class="mrow ${ply - 1 === current ? "on" : ""}" data-i="${ply - 1}">` +
       `<td class="num">${moveNumber(m)}</td><td class="san">${m.san}</td>` +
-      `<td class="badgecell">${badge(m.label)}</td><td>${LABELS[m.label].name} <span class="who">· ${who}</span></td>` +
+      `<td>${LABELS[m.label].name} <span class="who">by ${who}</span></td>` +
       `<td class="loss" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</td></tr>`;
   }).join("");
   document.querySelectorAll(".mrow").forEach(row => row.onclick = () => select(Number(row.dataset.i)));
@@ -401,8 +360,7 @@ function drawMoves() {
     for (const j of [i, i + 1]) {
       const m = DATA.moves[j];
       if (!m) { html += "<span></span>"; continue; }
-      const mark = ["best", "excellent", "good", "book"].includes(m.label) ? "" : badge(m.label);
-      html += `<button data-i="${j}" class="${j === current ? "on" : ""}">${m.san}${mark}</button>`;
+      html += `<button data-i="${j}" class="${j === current ? "on" : ""}">${m.san}${nag(m.label)}</button>`;
     }
   }
   document.getElementById("moves").innerHTML = html;
@@ -413,18 +371,18 @@ function drawCounts() {
   for (const key of ORDER) {
     const a = DATA.white.counts[key], b = DATA.black.counts[key];
     const cell = (n) => {
-      const isErr = ERRORS.includes(key) && n > 0;
-      const bg = isErr ? heat(0.04 * n) : n > 0 ? `rgba(10,10,10,${0.03 + n * 0.025})` : "transparent";
+      let bg = "transparent";
+      if (n > 0) bg = ERRORS.includes(key) ? heat(0.04 * n) : `rgba(10,10,10,${0.03 + n * 0.025})`;
       return `<td class="n ${n ? "" : "zero"}" style="background:${bg}">${n}</td>`;
     };
-    html += `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${badge(key)}${LABELS[key].name}</span></td>${cell(a)}${cell(b)}</tr>`;
+    html += `<tr><td>${LABELS[key].name}</td>${cell(a)}${cell(b)}</tr>`;
   }
   document.getElementById("counts").innerHTML = html;
 }
 function drawGames() {
   document.getElementById("games").innerHTML = GAMES.map((g, i) =>
     `<button class="game ${i === 0 ? "on" : ""}"><div class="top"><span>${g.opp}</span><span>${g.acc.toFixed(1)}</span></div>` +
-    `<div class="bottom"><span class="${g.result === "Won" ? "res-w" : "res-l"}">${g.result}</span><span>${g.how} · ${g.date}</span></div></button>`
+    `<div class="bottom"><span class="${g.won ? "" : "lost"}">${g.won ? "Won" : "Lost"} by ${g.how}</span><span>${g.date}</span></div></button>`
   ).join("");
 }
 
@@ -457,13 +415,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") select(Math.min(DATA.moves.length - 1, current + 1));
 });
 
-const accW = DATA.white.accuracy.toFixed(1).split(".");
-const accB = DATA.black.accuracy.toFixed(1).split(".");
-document.getElementById("accw").innerHTML = `${accW[0]}<small>.${accW[1]}</small>`;
-document.getElementById("accb").innerHTML = `${accB[0]}<small>.${accB[1]}</small>`;
+document.getElementById("accw").textContent = DATA.white.accuracy.toFixed(1);
+document.getElementById("accb").textContent = DATA.black.accuracy.toFixed(1);
 drawGraph(); drawCounts(); drawGames(); select(current);
 setMode(new URLSearchParams(location.search).get("mode") || "full");
-
 </script>
 </body>
 </html>
