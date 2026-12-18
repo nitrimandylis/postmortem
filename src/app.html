@@ -25,6 +25,8 @@
     --graph-bg: #dedede;
     --graph-fill: #ffffff;
     color-scheme: light;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* starts fast, so the UI answers at once */
+    --ease-move: cubic-bezier(0.25, 0.8, 0.25, 1); /* a piece sliding to its square */
   }
   /* dark: same system inverted, white's share of the graph stays the light side */
   @media (prefers-color-scheme: dark) {
@@ -50,6 +52,9 @@
   }
   button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
   button { cursor: pointer; }
+  /* everything pressable gives a little under the pointer */
+  .step, .explain, .game, .theme { transition: transform .12s var(--ease-out), background-color .12s, border-color .12s; }
+  .step:active, .explain:active, .game:active, .theme:active { transform: scale(.97); }
 
   /* ---------- window ---------- */
   .window { display: grid; min-height: 100vh; }
@@ -84,9 +89,24 @@
   .sq { position: relative; }
   .sq.l { background: var(--sq-light); }
   .sq.d { background: var(--sq-dark); }
-  .sq.hl::after { content: ""; position: absolute; inset: 0; background: var(--hl); }
-  .sq piece { position: absolute; inset: 5%; background-size: cover; z-index: 1; }
-  .sq .nag { position: absolute; top: 3px; right: 3px; z-index: 2; }
+  /* last-move tint: always there, faded in and out */
+  .sq::after { content: ""; position: absolute; inset: 0; background: var(--hl); opacity: 0; transition: opacity .15s; }
+  .sq.hl::after { opacity: 1; }
+
+  /* pieces live in their own layer and slide to their square. A new piece fades in, a captured one fades out. */
+  .pieces { position: absolute; inset: 0; pointer-events: none; }
+  .pieces piece {
+    position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; z-index: 1;
+    background-size: 90%; background-position: center; background-repeat: no-repeat;
+    transition: transform .16s var(--ease-move), opacity .14s;
+    @starting-style { opacity: 0; }
+  }
+  /* the label badge lands on the square just after the piece does */
+  .boardnag {
+    position: absolute; margin: 3px 3px 0 0; z-index: 4;
+    transition: opacity .15s .08s, transform .15s .08s var(--ease-out);
+    @starting-style { opacity: 0; transform: scale(.8); }
+  }
   .coord { position: absolute; font-size: 10px; z-index: 1; }
   .coord.file { right: 4px; bottom: 2px; }
   .coord.rank { left: 4px; top: 2px; }
@@ -94,7 +114,11 @@
   .sq.d .coord { color: var(--sq-light); }
 
   /* the engine's move, drawn over the board when you played something else */
-  .board .arrow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: .55; }
+  .board .arrow {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: .55;
+    transition: opacity .2s .06s;
+    @starting-style { opacity: 0; }
+  }
 
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
   .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
@@ -132,6 +156,7 @@
   .mrow { cursor: pointer; }
   .mrow td:first-child { border-radius: 8px 0 0 8px; }
   .mrow td:last-child { border-radius: 0 8px 8px 0; }
+  .mrow td { transition: background-color .12s; }
   .mrow:hover td { background: var(--page); }
   .mrow.on td { background: var(--line-soft); }
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; }
@@ -141,13 +166,20 @@
   .mrow .loss { text-align: right; width: 60px; }
 
   /* this move: the line that followed and the line the engine wanted */
+  .lines { min-height: 52px; display: block; } /* room for two lines, so the panel does not jump between moves */
+  .lines tbody { display: table; width: 100%; }
   .lines td { height: 26px; }
   .lines .who { width: 52px; padding-left: 0; }
   .lines .line { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
   .lines .line b { color: var(--ink); font-weight: 500; }
   .lines .eval { text-align: right; padding-right: 0; }
   #explanation:empty { display: none; }
-  #explanation.pending { color: var(--ink-3); }
+  #explanation.pending { color: var(--ink-3); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pieces piece { transition: opacity .14s; }
+    #explanation.pending { animation: none; }
+  }
   h2 .what { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
 
   .counts td { height: 28px; }
@@ -157,7 +189,7 @@
 
   .moves { display: grid; grid-template-columns: 28px 1fr 1fr; row-gap: 1px; }
   .moves .no { color: var(--ink-3); padding: 3px 0; }
-  .moves button { text-align: left; padding: 3px 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; }
+  .moves button { text-align: left; padding: 3px 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; transition: background-color .12s; }
   .moves button:hover { background: var(--line-soft); }
   .moves button.on { background: var(--line-soft); font-weight: 500; }
   .moves .nag { min-width: 15px; height: 15px; font-size: 9px; }
@@ -317,56 +349,112 @@ async function api(path) {
 }
 
 // ---------- board ----------
-function drawBoard() {
-  const m = DATA.moves[current];
-  const highlight = ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "color-mix(in srgb, var(--ink) 14%, transparent)";
+// The board is built once per game: 64 squares with a layer of pieces on top.
+// Pieces stay on screen between moves and are only told their new square, so CSS slides them there.
+let onBoard = {}; // square name -> { el, ch } for every piece on screen
 
-  // FEN rows run from rank 8 down to rank 1. pieces["e4"] = "P".
-  const pieces = {};
-  m.fen.split(" ")[0].split("/").forEach((row, r) => {
-    let file = 0;
-    for (const ch of row) {
-      if (/\d/.test(ch)) file += Number(ch);
-      else { pieces["abcdefgh"[file] + (8 - r)] = ch; file++; }
-    }
-  });
-
-  // You always sit at the bottom, so the board is turned when you had Black.
+// Where a square sits on screen, as [column, row] from the top left.
+// You always sit at the bottom, so the board is turned when you had Black.
+function place(name) {
+  const file = "abcdefgh".indexOf(name[0]), row = 8 - Number(name[1]);
+  return DATA.you === "b" ? [7 - file, 7 - row] : [file, row];
+}
+function buildBoard() {
   const flipped = DATA.you === "b";
   let html = "";
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
       const r = flipped ? 7 - row : row;
       const f = flipped ? 7 - col : col;
-      const name = "abcdefgh"[f] + (8 - r);
-      const piece = pieces[name];
       let inner = "";
-      if (piece) {
-        const color = piece === piece.toUpperCase() ? "white" : "black";
-        inner += `<piece class="${color} ${PIECES[piece.toLowerCase()]}"></piece>`;
-      }
-      if (name === m.to) inner += nag(m.label);
       if (row === 7) inner += `<span class="coord file">${"abcdefgh"[f]}</span>`;
       if (col === 0) inner += `<span class="coord rank">${8 - r}</span>`;
-      const light = (r + f) % 2 === 0;
-      const isMove = name === m.from || name === m.to;
-      html += `<div class="sq ${light ? "l" : "d"} ${isMove ? "hl" : ""}" style="--hl: ${highlight}">${inner}</div>`;
+      html += `<div class="sq ${(r + f) % 2 === 0 ? "l" : "d"}" data-sq="${"abcdefgh"[f] + (8 - r)}">${inner}</div>`;
     }
   }
-  if (m.best && m.label !== "book") html += arrow(m.best.from, m.best.to, flipped);
-  document.getElementById("board").innerHTML = html;
+  document.getElementById("board").innerHTML = html + `<div class="pieces" id="pieces"></div>`;
+  onBoard = {};
+}
+
+// FEN rows run from rank 8 down to rank 1. Returns { e4: "P", ... }.
+function readFen(fen) {
+  const pieces = {};
+  fen.split(" ")[0].split("/").forEach((row, r) => {
+    let file = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) file += Number(ch);
+      else { pieces["abcdefgh"[file] + (8 - r)] = ch; file++; }
+    }
+  });
+  return pieces;
+}
+
+// Change the pieces on screen into the new position, reusing elements wherever possible.
+function movePieces(pieces) {
+  const next = {};
+  const loose = []; // pieces whose square no longer holds them: they moved, or were captured
+  for (const sq in onBoard) {
+    if (pieces[sq] === onBoard[sq].ch) next[sq] = onBoard[sq];
+    else loose.push({ sq, ...onBoard[sq] });
+  }
+  for (const sq in pieces) {
+    if (next[sq]) continue;
+    const ch = pieces[sq];
+    const [col, row] = place(sq);
+
+    // The nearest loose piece of the same kind is the one that moved here.
+    let nearest = -1, nearestDistance = Infinity;
+    loose.forEach((piece, i) => {
+      if (piece.ch !== ch) return;
+      const [c, r] = place(piece.sq);
+      const distance = Math.abs(c - col) + Math.abs(r - row);
+      if (distance < nearestDistance) { nearest = i; nearestDistance = distance; }
+    });
+
+    let el;
+    if (nearest >= 0) {
+      el = loose.splice(nearest, 1)[0].el;
+    } else {
+      el = document.createElement("piece");
+      el.className = `${ch === ch.toUpperCase() ? "white" : "black"} ${PIECES[ch.toLowerCase()]}`;
+      document.getElementById("pieces").appendChild(el);
+    }
+    el.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
+    next[sq] = { el, ch };
+  }
+  // Whatever is still loose is gone from the board: fade it out, then remove it.
+  for (const piece of loose) {
+    piece.el.style.opacity = 0;
+    setTimeout(() => piece.el.remove(), 150);
+  }
+  onBoard = next;
+}
+
+function drawBoard() {
+  const m = DATA.moves[current];
+  const board = document.getElementById("board");
+  board.style.setProperty("--hl", ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "color-mix(in srgb, var(--ink) 14%, transparent)");
+  board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
+  movePieces(readFen(m.fen));
+
+  // The arrow and the label badge are drawn fresh for each move, so they fade in.
+  board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
+  let marks = "";
+  if (m.best && m.label !== "book") marks += arrow(m.best.from, m.best.to);
+  const l = LABELS[m.label];
+  if (l.glyph) {
+    const [col, row] = place(m.to);
+    marks += `<span class="nag boardnag" style="--c:${l.c};--fg:${l.fg};right:${(7 - col) * 12.5}%;top:${row * 12.5}%">${l.glyph}</span>`;
+  }
+  board.insertAdjacentHTML("beforeend", marks);
 
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("now").innerHTML =
-    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${l.name}${lost}</span>`;
 }
 // An arrow from one square to another. The SVG is 8 units wide, so a square is 1 unit.
-function arrow(from, to, flipped) {
-  const centre = name => {
-    const file = "abcdefgh".indexOf(name[0]), row = 8 - Number(name[1]);
-    return [(flipped ? 7 - file : file) + 0.5, (flipped ? 7 - row : row) + 0.5];
-  };
-  const [x1, y1] = centre(from), [x2, y2] = centre(to);
+function arrow(from, to) {
+  const [x1, y1] = place(from).map(n => n + 0.5), [x2, y2] = place(to).map(n => n + 0.5);
   return `<svg class="arrow" viewBox="0 0 8 8"><defs><marker id="head" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="3" markerHeight="3" orient="auto">` +
     `<path d="M0,0 L4,2 L0,4z" style="fill: var(--ink)"/></marker></defs>` +
     `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke: var(--ink)" stroke-width=".17" stroke-linecap="round" marker-end="url(#head)"/></svg>`;
@@ -444,7 +532,7 @@ function drawMoments() {
   document.getElementById("moments").innerHTML = DATA.key.map(ply => {
     const m = DATA.moves[ply - 1];
     const who = m.color === DATA.you ? "you" : "them";
-    return `<tr class="mrow ${ply - 1 === current ? "on" : ""}" data-i="${ply - 1}">` +
+    return `<tr class="mrow" data-i="${ply - 1}">` +
       `<td class="num">${moveNumber(m)}</td><td class="san">${m.san}</td>` +
       `<td>${LABELS[m.label].name} <span class="who">by ${who}</span></td>` +
       `<td class="loss"><span class="pill" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</span></td></tr>`;
@@ -458,7 +546,7 @@ function drawMoves() {
     for (const j of [i, i + 1]) {
       const m = DATA.moves[j];
       if (!m) { html += "<span></span>"; continue; }
-      html += `<button data-i="${j}" class="${j === current ? "on" : ""}">${m.san}${nag(m.label)}</button>`;
+      html += `<button data-i="${j}">${m.san}${nag(m.label)}</button>`;
     }
   }
   document.getElementById("moves").innerHTML = html;
@@ -487,9 +575,14 @@ function drawGames() {
   document.querySelectorAll(".game").forEach(b => b.onclick = () => loadGame(b.dataset.id));
 }
 
+// The key-moment rows and move buttons are built once per game. Selecting a move only moves
+// the "on" class, so the highlight can fade instead of the whole list being redrawn.
+function markCurrent() {
+  document.querySelectorAll(".mrow, .moves button").forEach(el => el.classList.toggle("on", Number(el.dataset.i) === current));
+}
 function select(i) {
   current = i;
-  drawBoard(); drawCursor(); drawMoveInfo(); drawMoments(); drawMoves();
+  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent();
 }
 
 // ---------- loading ----------
@@ -530,7 +623,7 @@ async function loadGame(id) {
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
   document.getElementById("summary").textContent = DATA.summary;
-  drawGames(); drawPlayers(); drawGraph(); drawCounts();
+  drawGames(); drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); buildBoard();
   select(DATA.key.length ? DATA.key[0] - 1 : 0);
 }
 
