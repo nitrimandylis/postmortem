@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
+    // Electrobun's types live in .hutch/devkit, which `bunx electrobun prepare` creates.
+    "paths": {
+      "electrobun": ["./.hutch/devkit/api/sdks/main/index.ts"],
+      "electrobun/main": ["./.hutch/devkit/api/sdks/main/index.ts"]
+    },
     // Environment setup & latest features
-    "lib": ["ESNext"],
+    "lib": ["ESNext", "DOM"], // DOM only because Electrobun's own sources mention `self`
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",

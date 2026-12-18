@@ -62,6 +62,8 @@
     grid-area: title; height: 44px; display: flex; align-items: center; gap: 8px;
     padding: 0 10px 0 16px; border-bottom: 1px solid var(--line);
   }
+  /* in the desktop app the titlebar is the window's drag handle, and the traffic lights sit at its left */
+  .desktop .titlebar { padding-left: 84px; user-select: none; }
   .wordmark { font-family: Doto, monospace; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
   .wordmark b { color: var(--pink); font-weight: 800; }
   .status { margin-left: auto; color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -242,12 +244,12 @@
 </head>
 <body>
 <div class="window empty" id="window">
-  <div class="titlebar">
+  <div class="titlebar electrobun-webkit-app-region-drag">
     <span class="wordmark">postmortem<b>.</b></span>
     <span class="status" id="status"></span>
-    <input class="user" id="user" placeholder="chess.com username" spellcheck="false" autocomplete="off">
-    <button class="theme" id="sound" aria-label="Toggle sound"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5.25h2.25L7.5 2.5v9L4.25 8.75H2z" fill="currentColor"/><path d="M9.75 4.75a3.2 3.2 0 0 1 0 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <button class="theme" id="theme" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg></button>
+    <input class="user electrobun-webkit-app-region-no-drag" id="user" placeholder="chess.com username" spellcheck="false" autocomplete="off">
+    <button class="theme electrobun-webkit-app-region-no-drag" id="sound" aria-label="Toggle sound"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5.25h2.25L7.5 2.5v9L4.25 8.75H2z" fill="currentColor"/><path d="M9.75 4.75a3.2 3.2 0 0 1 0 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="theme electrobun-webkit-app-region-no-drag" id="theme" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg></button>
   </div>
 
   <aside class="sidebar">
@@ -764,6 +766,7 @@ document.getElementById("theme").onclick = () => {
   root.dataset.theme = dark ? "light" : "dark";
 };
 
+if (new URLSearchParams(location.search).has("desktop")) document.documentElement.classList.add("desktop");
 userInput.value = localStorage.getItem("user") ?? "";
 loadGames();
 </script>

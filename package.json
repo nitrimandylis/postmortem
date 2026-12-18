@@ -4,12 +4,18 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "electrobun": "^2.0.8"
   },
   "peerDependencies": {
     "typescript": "^7"
   },
   "dependencies": {
     "chess.js": "^1.4.0"
+  },
+  "scripts": {
+    "web": "bun src/server.ts",
+    "desktop": "electrobun dev",
+    "build": "electrobun build --env=stable"
   }
 }

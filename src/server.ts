@@ -9,7 +9,8 @@ import type { Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
-const CACHE = new URL("../cache/", import.meta.url).pathname;
+// The desktop app points this at its own data folder (see desktop.ts).
+const CACHE = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.url).pathname;
 
 // ---------- chess.com ----------
 
