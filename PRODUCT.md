@@ -12,8 +12,10 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 ## Status
 - Done: scoring engine + CLI (`bun src/cli.ts game.pgn --quality fast|normal|deep`, node budgets, one Stockfish per core), compared against chess.com on fixtures/.
 - Done: book moves from Lichess's open opening list (`data/openings.tsv`), matched by position.
-- Done: main-screen design, `mockups/companion.html`. Styled after ademark.dev: light greys, one pink (#ff0d50) for errors, Nippo for all text, Doto wordmark. Two window modes: compact (420px companion) and full (recent games, big board, side panel). Dark mode follows the system, with a titlebar toggle.
-- Next: more fixtures to calibrate the rating curve, then the local web app from the mockup, chess.com recent games, Explain, desktop wrapper (Electrobun or Electron).
+- Done: main-screen design, now the app itself (`src/app.html`). Styled after ademark.dev: light greys, one pink (#ff0d50) for errors, Nippo for all text, Doto wordmark. Layout follows the window width: compact (one column) under 1000px, full (recent games, big board, side panel) above. Dark mode follows the system, with a titlebar toggle.
+- Done: local web app, `bun src/server.ts` then http://localhost:4747. Type a chess.com username, it lists the newest 30 games (public API, last two months) and reviews the one you click. Engine results are cached in `cache/`, so a game is slow (about 20 s) only the first time.
+- Done: Explain. Stockfish gives the best two lines before the move and the reply after it, and `claude -p` (Opus, no tools) explains the label from those lines only. About 20 s per move.
+- Next: more fixtures to calibrate the rating curve (inaccuracy counts run high against chess.com), a progress bar while analysing, desktop wrapper (Electrobun or Electron).
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
