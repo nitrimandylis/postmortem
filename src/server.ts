@@ -139,19 +139,6 @@ async function review(id: string) {
 
   const you = sideOf(game, user);
   const key = keyMoments(results);
-  const errors = (color: "w" | "b") => {
-    const counts = countLabels(results, color);
-    return counts.inaccuracy + counts.mistake + counts.miss + counts.blunder;
-  };
-  const them = you === "w" ? "b" : "w";
-  const opponent = you === "w" ? game.black.username : game.white.username;
-  let summary = `You made ${errors(you)} errors, ${opponent} made ${errors(them)}.`;
-  const biggest = [...key].sort((a, b) => b.epLoss - a.epLoss)[0];
-  if (biggest) {
-    const who = biggest.color === you ? "yours" : "theirs";
-    summary += ` The biggest swing was ${moveNumber(biggest.ply, biggest.color)} ${biggest.san}, ${who}.`;
-  }
-
   const side = (color: "w" | "b") => ({
     name: color === "w" ? game.white.username : game.black.username,
     elo: color === "w" ? game.white.rating : game.black.rating,
@@ -163,7 +150,6 @@ async function review(id: string) {
     id,
     you,
     meta: [outcome(game, you), timeControl(game.time_control), `${Math.ceil(history.length / 2)} moves`, shortDate(game.end_time)].join(" · "),
-    summary,
     white: side("w"),
     black: side("b"),
     moves: results.map((r, i) => {

@@ -107,11 +107,9 @@
     transition: opacity .15s .08s, transform .15s .08s var(--ease-out);
     @starting-style { opacity: 0; transform: scale(.8); }
   }
-  .coord { position: absolute; font-size: 10px; z-index: 1; }
+  .coord { position: absolute; font-size: 11px; font-weight: 500; z-index: 1; color: var(--ink-3); }
   .coord.file { right: 4px; bottom: 2px; }
   .coord.rank { left: 4px; top: 2px; }
-  .sq.l .coord { color: var(--sq-dark); }
-  .sq.d .coord { color: var(--sq-light); }
 
   /* the engine's move, drawn over the board when you played something else */
   .board .arrow {
@@ -121,16 +119,14 @@
   }
 
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
-  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
+  .graph { position: relative; flex: 1; height: 44px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
   .graph svg { display: block; width: 100%; height: 100%; }
   .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
   .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
 
-  .movebar { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-  .movebar .now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-  .movebar .san { white-space: nowrap; font-weight: 500; font-size: 15px; }
-  .movebar .what { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
+  /* under the board: step back, the graph, step forward */
+  .scrub { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .step { width: 36px; height: 44px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
   .step:hover { border-color: var(--ink-4); }
   .explain { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 12px; }
   .explain:disabled { opacity: .5; cursor: default; }
@@ -146,9 +142,14 @@
   .panel { grid-area: panel; background: var(--card); }
   .panel section { padding: 20px; }
   .panel section + section { border-top: 1px solid var(--line); }
-  .meta { color: var(--ink-2); }
-  .summary { margin-top: 8px; font-size: 14px; line-height: 1.5; }
-  h2 { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  /* the selected move is the headline of the panel: move, verdict, lines, explanation */
+  .meta { color: var(--ink-3); font-size: 12px; }
+  .movehead { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; }
+  .movetitle { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .movetitle .san { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  .movetitle .nag { min-width: 22px; height: 22px; font-size: 13px; border-radius: 7px; }
+  .movetitle .what { color: var(--ink-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #explanation { margin-top: 12px; font-size: 14px; line-height: 1.5; }
 
   table { width: 100%; border-collapse: collapse; }
   td { padding: 0 8px; height: 34px; white-space: nowrap; }
@@ -180,7 +181,6 @@
     .pieces piece { transition: opacity .14s; }
     #explanation.pending { animation: none; }
   }
-  h2 .what { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
 
   .counts td { height: 28px; }
   .counts .n { text-align: center; width: 52px; }
@@ -202,7 +202,6 @@
   .game.on { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
   .game .top { display: flex; justify-content: space-between; font-weight: 500; }
   .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
-  .game .lost { color: var(--pink); }
 
   /* ---------- tabs: one of the three lists shows at a time ---------- */
   .tabs { display: flex; background: var(--line-soft); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
@@ -230,8 +229,8 @@
     }
     .sidebar { border-right: 1px solid var(--line); overflow: auto; }
     .boardarea { padding: 16px 24px; justify-content: center; align-items: center; min-width: 0; }
-    /* the board also has to fit the window's height: 250px is everything else in this column */
-    .boardarea > * { width: min(100%, 100vh - 250px); }
+    /* the board also has to fit the window's height: 208px is everything else in this column */
+    .boardarea > * { width: min(100%, 100vh - 208px); }
     .panel { border-left: 1px solid var(--line); overflow: auto; }
   }
 </style>
@@ -254,11 +253,9 @@
     <div class="player" id="top"></div>
     <div class="board cg-wrap" id="board"></div>
     <div class="player" id="bottom"></div>
-    <div class="graph" id="graph"><svg id="graphsvg" preserveAspectRatio="none"></svg><div class="cursor" id="cursor"></div></div>
-    <div class="movebar">
+    <div class="scrub">
       <button class="step" id="prev" aria-label="Previous move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="now" id="now"></div>
-      <button class="explain" id="explain">Explain</button>
+      <div class="graph" id="graph"><svg id="graphsvg" preserveAspectRatio="none"></svg><div class="cursor" id="cursor"></div></div>
       <button class="step" id="next" aria-label="Next move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
@@ -266,12 +263,12 @@
   <div class="panel">
     <section>
       <div class="meta" id="meta"></div>
-      <p class="summary" id="summary"></p>
-    </section>
-    <section>
-      <h2 id="movetitle"></h2>
+      <div class="movehead">
+        <div class="movetitle" id="movetitle"></div>
+        <button class="explain" id="explain">Explain</button>
+      </div>
       <table class="lines" id="lines"></table>
-      <p class="summary" id="explanation"></p>
+      <p id="explanation"></p>
     </section>
     <section>
       <div class="tabs" id="tabs">
@@ -428,7 +425,7 @@ function movePieces(pieces) {
 function drawBoard() {
   const m = DATA.moves[current];
   const board = document.getElementById("board");
-  board.style.setProperty("--hl", ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "color-mix(in srgb, var(--ink) 14%, transparent)");
+  board.style.setProperty("--hl", ERRORS.includes(m.label) ? "rgba(255, 13, 80, .32)" : "color-mix(in srgb, var(--ink) 24%, transparent)");
   board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
   movePieces(readFen(m.fen));
 
@@ -442,10 +439,6 @@ function drawBoard() {
     marks += `<span class="nag boardnag" style="--c:${l.c};--fg:${l.fg};right:${(7 - col) * 12.5}%;top:${row * 12.5}%">${l.glyph}</span>`;
   }
   board.insertAdjacentHTML("beforeend", marks);
-
-  const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
-  document.getElementById("now").innerHTML =
-    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${l.name}${lost}</span>`;
 }
 // An arrow from one square to another. The SVG is 8 units wide, so a square is 1 unit.
 function arrow(from, to) {
@@ -507,7 +500,7 @@ function drawMoveInfo() {
   const m = DATA.moves[current];
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("movetitle").innerHTML =
-    `${moveNumber(m)} ${m.san}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
 
   // One table row per line: its name, the moves (first one bold), the eval it leads to.
   const row = (name, line, evaluation) => {
@@ -565,7 +558,7 @@ function drawGames() {
   document.getElementById("games").innerHTML = GAMES.map(g =>
     `<button class="game ${g.id === gameId ? "on" : ""}" data-id="${g.id}">` +
     `<div class="top"><span>${esc(g.opponent)}</span><span>${g.accuracy === null ? "" : g.accuracy.toFixed(1)}</span></div>` +
-    `<div class="bottom"><span class="${g.outcome.startsWith("Lost") ? "lost" : ""}">${esc(g.outcome)}</span><span>${g.date}</span></div></button>`
+    `<div class="bottom"><span>${esc(g.outcome)}</span><span>${g.date}</span></div></button>`
   ).join("");
   document.querySelectorAll(".game").forEach(b => b.onclick = () => loadGame(b.dataset.id));
 }
@@ -624,7 +617,6 @@ async function loadGame(id) {
   win.classList.remove("busy", "empty");
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
-  document.getElementById("summary").textContent = DATA.summary;
   drawGames(); drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); buildBoard();
   select(0);
 }
