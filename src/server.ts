@@ -95,15 +95,22 @@ function cacheFile(id: string) {
 // Engine results are cached per game, like the CLI does, so only the first open is slow.
 // One analysis runs at a time: each already uses every core.
 let queue: Promise<unknown> = Promise.resolve();
+let wanted = ""; // the game the browser asked for last
+let progress = ""; // how far the running analysis is, e.g. "pass 1 12/57"
 
-function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
+async function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
+  // A cached game answers straight away, without waiting behind a running analysis.
+  const file = cacheFile(id);
+  if (await file.exists()) {
+    const cached = (await file.json()) as MoveInput[];
+    if (cached[0]?.bestLine) return cached; // older caches have no engine lines: analyse again
+  }
   const run = queue.then(async () => {
-    const file = cacheFile(id);
-    if (await file.exists()) {
-      const cached = (await file.json()) as MoveInput[];
-      if (cached[0]?.bestLine) return cached; // older caches have no engine lines: analyse again
-    }
-    const inputs = await analysePgn(pgn, "normal");
+    // Clicking through several games queues them all. Only the last one clicked is worth analysing.
+    if (id !== wanted) throw new Error("Skipped, another game was picked");
+    // "fast" (300k nodes a position) keeps a first open to a few seconds.
+    const inputs = await analysePgn(pgn, "fast", (text) => (progress = text));
+    progress = "";
     await Bun.write(file, JSON.stringify(inputs));
     return inputs;
   });
@@ -334,7 +341,11 @@ Bun.serve({
         return Response.json(await listGames(user));
       }
       if (url.pathname === "/api/review") {
-        return Response.json(await review(url.searchParams.get("id") ?? ""));
+        wanted = url.searchParams.get("id") ?? "";
+        return Response.json(await review(wanted));
+      }
+      if (url.pathname === "/api/progress") {
+        return Response.json({ text: progress });
       }
       if (url.pathname === "/api/explain") {
         const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")));

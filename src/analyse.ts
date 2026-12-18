@@ -47,7 +47,10 @@ export type Quality = keyof typeof QUALITY;
 // Evaluate many positions at once: one single-threaded Stockfish per CPU core, each pulling the next
 // position from a shared counter. Separate processes scale better than one engine with many threads.
 // (JavaScript runs one function at a time, so `next++` can't be grabbed twice.)
-async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string): Promise<Line[][]> {
+// `report` is told how far along we are after every position, e.g. "pass 1 12/57".
+type Report = (progress: string) => void;
+
+async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string, report?: Report): Promise<Line[][]> {
   const results: Line[][] = new Array(fens.length);
   const workers = Math.max(1, availableParallelism() - 1);
   let next = 0;
@@ -68,6 +71,7 @@ async function evaluateAll(fens: string[], nodes: number, multipv: number, label
       }
       done++;
       process.stderr.write(`\r${label} ${done}/${fens.length}`);
+      report?.(`${label} ${done}/${fens.length}`);
     }
     engine.quit();
   }
@@ -79,7 +83,7 @@ async function evaluateAll(fens: string[], nodes: number, multipv: number, label
   return results;
 }
 
-export async function analysePgn(pgn: string, quality: Quality): Promise<MoveInput[]> {
+export async function analysePgn(pgn: string, quality: Quality, report?: Report): Promise<MoveInput[]> {
   const game = new Chess();
   game.loadPgn(pgn);
   const headers = game.getHeaders();
@@ -92,7 +96,7 @@ export async function analysePgn(pgn: string, quality: Quality): Promise<MoveInp
 
   // Pass 1: the best line for every position (before move 1, after move 1, ... after the last move).
   const fens = [history[0]!.before, ...history.map((m) => m.after)];
-  const evaluations = await evaluateAll(fens, nodes, 1, "pass 1");
+  const evaluations = await evaluateAll(fens, nodes, 1, "pass 1", report);
 
   const moves: MoveInput[] = [];
   for (let i = 0; i < history.length; i++) {
@@ -128,7 +132,7 @@ export async function analysePgn(pgn: string, quality: Quality): Promise<MoveInp
   // (you played the best move, or sacrificed material). Everywhere else it isn't needed.
   const needSecond = moves.filter((m) => m.playedBest || m.sacrificed);
   const secondLines = await evaluateAll(
-    needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2",
+    needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2", report,
   );
   for (let j = 0; j < needSecond.length; j++) {
     needSecond[j]!.secondBest = secondLines[j]![1]?.score ?? null;

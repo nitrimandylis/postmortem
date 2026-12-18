@@ -607,12 +607,19 @@ async function loadGame(id) {
   drawGames();
   win.classList.add("busy");
   setStatus("Analysing…");
+  // While the engine works, ask the server how far it is twice a second.
+  const ticker = setInterval(async () => {
+    const { text } = await api("/api/progress");
+    if (gameId === id && text) setStatus(`Analysing, ${text}`);
+  }, 500);
   let data;
   try {
     data = await api(`/api/review?id=${id}`);
   } catch (error) {
     if (gameId === id) { setStatus(error.message); win.classList.remove("busy"); }
     return;
+  } finally {
+    clearInterval(ticker);
   }
   if (gameId !== id) return; // another game was picked while this one was analysing
 
@@ -624,7 +631,7 @@ async function loadGame(id) {
   document.getElementById("meta").textContent = DATA.meta;
   document.getElementById("summary").textContent = DATA.summary;
   drawGames(); drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); buildBoard();
-  select(DATA.key.length ? DATA.key[0] - 1 : 0);
+  select(0);
 }
 
 explainButton.onclick = async () => {
