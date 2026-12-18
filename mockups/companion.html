@@ -19,8 +19,8 @@
     --line: #e2e2e2;
     --line-soft: #efefef;
     --pink: #ff0d50;
-    --sq-light: #efefef;
-    --sq-dark: #c2c2c2;
+    --sq-light: #f2f2f2;
+    --sq-dark: #d0d0d0;
   }
 
   * { box-sizing: border-box; margin: 0; }
@@ -36,8 +36,8 @@
   /* ---------- window ---------- */
   .stage { display: flex; justify-content: center; }
   .window {
-    background: var(--page); border: 1px solid var(--line); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.10);
+    background: var(--page); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.08);
     display: grid; flex: none;
   }
   .titlebar {
@@ -63,7 +63,7 @@
   .player .acc span { color: var(--ink-3); font-size: 12px; }
   .player .acc strong { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
 
-  .board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 4px; overflow: hidden; width: 100%; }
+  .board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 10px; overflow: hidden; width: 100%; }
   .sq { position: relative; }
   .sq.l { background: var(--sq-light); }
   .sq.d { background: var(--sq-dark); }
@@ -77,7 +77,7 @@
   .sq.d .coord { color: var(--sq-light); }
 
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
-  .graph { position: relative; height: 44px; margin-top: 10px; border-radius: 4px; overflow: hidden; cursor: pointer; background: var(--ink); }
+  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #dedede; }
   .graph svg { display: block; width: 100%; height: 100%; }
   .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
   .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
@@ -86,30 +86,33 @@
   .movebar .now { flex: 1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .movebar .san { white-space: nowrap; font-weight: 500; font-size: 15px; }
   .movebar .what { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
+  .step { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
   .step:hover { border-color: var(--ink-4); }
-  .explain { height: 30px; padding: 0 12px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 12px; }
+  .explain { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; }
 
   /* chess annotation glyph, only on moves that earn one */
   .nag {
     display: inline-grid; place-items: center; flex: none;
-    min-width: 18px; height: 18px; padding: 0 3px; border-radius: 4px;
+    min-width: 18px; height: 18px; padding: 0 3px; border-radius: 6px;
     background: var(--c); color: var(--fg); font-size: 11px; font-weight: 700; letter-spacing: -0.04em;
   }
 
   /* ---------- side panel: one surface, sections split by hairlines ---------- */
-  .panel section { padding: 16px; }
+  .panel section { padding: 20px; }
   .panel section + section { border-top: 1px solid var(--line); }
   .meta { color: var(--ink-2); }
   .summary { margin-top: 8px; font-size: 14px; line-height: 1.5; }
   h2 { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
 
   table { width: 100%; border-collapse: collapse; }
-  td { padding: 0 8px; height: 32px; border-top: 1px solid var(--line-soft); white-space: nowrap; }
+  td { padding: 0 8px; height: 34px; white-space: nowrap; }
   tr:first-child td { border-top: 0; }
   .mrow { cursor: pointer; }
-  .mrow:hover td { background: #fafafa; }
+  .mrow td:first-child { border-radius: 8px 0 0 8px; }
+  .mrow td:last-child { border-radius: 0 8px 8px 0; }
+  .mrow:hover td { background: #f7f7f7; }
   .mrow.on td { background: var(--line-soft); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; }
   .mrow .num { color: var(--ink-3); width: 36px; padding-left: 4px; }
   .mrow .san { font-weight: 500; width: 52px; }
   .mrow .who { color: var(--ink-3); }
@@ -122,21 +125,20 @@
 
   .moves { display: grid; grid-template-columns: 28px 1fr 1fr; row-gap: 1px; }
   .moves .no { color: var(--ink-3); padding: 3px 0; }
-  .moves button { text-align: left; padding: 3px 8px; border-radius: 5px; display: flex; align-items: center; gap: 6px; }
+  .moves button { text-align: left; padding: 3px 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; }
   .moves button:hover { background: var(--line-soft); }
-  .moves button.on { background: var(--ink); color: #fff; }
+  .moves button.on { background: var(--line-soft); font-weight: 500; }
   .moves .nag { min-width: 15px; height: 15px; font-size: 9px; }
 
   /* ---------- sidebar: games as table rows ---------- */
   .sidebar { display: none; }
-  .game { display: block; width: 100%; text-align: left; padding: 9px 12px; border-top: 1px solid var(--line); }
-  .game:first-of-type { border-top: 0; }
+  .game { display: block; width: calc(100% - 16px); margin: 0 8px 2px; text-align: left; padding: 9px 12px; border-radius: 10px; }
   .game:hover { background: var(--line-soft); }
-  .game.on { background: var(--ink); color: #fff; }
+  .game.on { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
   .game .top { display: flex; justify-content: space-between; font-weight: 500; }
   .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
   .game .lost { color: var(--pink); }
-  .game.on .bottom { color: var(--ink-4); }
+  
 
   /* ---------- compact: one narrow column ---------- */
   .compact { width: 420px; grid-template-areas: "title" "board" "panel"; }
@@ -153,7 +155,7 @@
     grid-template-areas: "title title title" "side board panel";
   }
   .full .sidebar { display: block; grid-area: side; border-right: 1px solid var(--line); overflow: auto; }
-  .full .sidebar h3 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 14px 12px 6px; }
+  .full .sidebar h3 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 16px 20px 8px; }
   .full .boardarea { padding: 16px 40px; justify-content: center; align-items: center; }
   .full .boardarea > * { width: min(100%, 600px); }
   .full .panel { grid-area: panel; background: var(--card); border-left: 1px solid var(--line); overflow: auto; }
@@ -261,7 +263,7 @@ function moveNumber(m) {
 // Pink heat for lost expected points. 20% loss = full pink.
 function heat(loss) {
   const strength = Math.min(1, loss / 0.2);
-  return `rgba(255, 13, 80, ${(0.08 + strength * 0.8).toFixed(2)})`;
+  return `rgba(255, 13, 80, ${(0.10 + strength * 0.55).toFixed(2)})`;
 }
 
 let current = DATA.key[0] - 1; // index into DATA.moves
@@ -317,7 +319,7 @@ function drawGraph() {
   const points = [[0, h / 2]];
   DATA.moves.forEach((m, i) => points.push([((i + 1) / n) * w, h - share(m.cpWhite) * h]));
   const line = points.map(p => p.join(",")).join(" ");
-  svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" fill="#ffffff"/>`;
+  svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" fill="#ffffff" stroke="#b5b5b5" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
 
   // A small pink tick under each key moment, sized by the points lost.
   const graph = document.getElementById("graph");
@@ -349,7 +351,7 @@ function drawMoments() {
     return `<tr class="mrow ${ply - 1 === current ? "on" : ""}" data-i="${ply - 1}">` +
       `<td class="num">${moveNumber(m)}</td><td class="san">${m.san}</td>` +
       `<td>${LABELS[m.label].name} <span class="who">by ${who}</span></td>` +
-      `<td class="loss" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</td></tr>`;
+      `<td class="loss"><span class="pill" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</span></td></tr>`;
   }).join("");
   document.querySelectorAll(".mrow").forEach(row => row.onclick = () => select(Number(row.dataset.i)));
 }
@@ -373,7 +375,7 @@ function drawCounts() {
     const cell = (n) => {
       let bg = "transparent";
       if (n > 0) bg = ERRORS.includes(key) ? heat(0.04 * n) : `rgba(10,10,10,${0.03 + n * 0.025})`;
-      return `<td class="n ${n ? "" : "zero"}" style="background:${bg}">${n}</td>`;
+      return `<td class="n ${n ? "" : "zero"}"><span class="pill" style="background:${bg}">${n}</span></td>`;
     };
     html += `<tr><td>${LABELS[key].name}</td>${cell(a)}${cell(b)}</tr>`;
   }
