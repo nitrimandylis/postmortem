@@ -1,0 +1,8 @@
+{
+  "game": "lerapah-2026-12-15.pgn",
+  "note": "chess.com Game Review, from Nick's screenshot 2026-12-18. First review showing chess.com's new Tricky (!?) label; both sides had 0.",
+  "chesscom": {
+    "white": { "accuracy": 74.4, "gameRating": 850, "brilliant": 0, "great": 1, "tricky": 0, "book": 2, "best": 4, "excellent": 3, "good": 0, "inaccuracy": 3, "mistake": 1, "miss": 0, "blunder": 0 },
+    "black": { "accuracy": 58.1, "gameRating": 100, "brilliant": 0, "great": 0, "tricky": 0, "book": 1, "best": 4, "excellent": 1, "good": 1, "inaccuracy": 2, "mistake": 4, "miss": 1, "blunder": 0 }
+  }
+}
