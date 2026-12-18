@@ -204,19 +204,20 @@
   .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
   .game .lost { color: var(--pink); }
 
-  details summary { list-style: none; cursor: pointer; }
-  details summary::-webkit-details-marker { display: none; }
-  details summary h2 { margin-bottom: 0; display: flex; justify-content: space-between; }
-  details[open] summary h2 { margin-bottom: 8px; }
-  .chev { transition: transform .16s cubic-bezier(.2,.8,.2,1); color: var(--ink-3); }
-  details[open] .chev { transform: rotate(180deg); }
+  /* ---------- tabs: one of the three lists shows at a time ---------- */
+  .tabs { display: flex; background: var(--line-soft); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+  .tabs button { flex: 1; height: 28px; border-radius: 8px; color: var(--ink-2); transition: background-color .12s, color .12s, transform .12s var(--ease-out); }
+  .tabs button:active { transform: scale(.97); }
+  .tabs button.on { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+  .tabs button:focus-visible { outline: 0; box-shadow: 0 0 0 1px var(--ink-4); } /* a grey ring in place of the browser's blue one */
+  .tab { display: none; }
+  .tab.on { display: block; }
 
   /* ---------- compact: a narrow window is one column, games at the bottom ---------- */
   @media (max-width: 999px) {
     .window { max-width: 480px; margin: 0 auto; grid-template-areas: "title" "board" "panel" "side"; align-content: start; }
     .boardarea { padding: 8px 16px 16px; }
     .panel { border-top: 1px solid var(--line); }
-    .movelist { display: none; }
     .sidebar { border-top: 1px solid var(--line); padding-bottom: 12px; }
   }
 
@@ -232,8 +233,6 @@
     /* the board also has to fit the window's height: 250px is everything else in this column */
     .boardarea > * { width: min(100%, 100vh - 250px); }
     .panel { border-left: 1px solid var(--line); overflow: auto; }
-    details summary { pointer-events: none; }
-    .chev { display: none; }
   }
 </style>
 </head>
@@ -275,18 +274,14 @@
       <p class="summary" id="explanation"></p>
     </section>
     <section>
-      <h2>Key moments</h2>
-      <table id="moments"></table>
-    </section>
-    <section class="movelist">
-      <h2>Moves</h2>
-      <div class="moves" id="moves"></div>
-    </section>
-    <section>
-      <details id="labelsbox">
-        <summary><h2>Move labels <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></h2></summary>
-        <table class="counts" id="counts"></table>
-      </details>
+      <div class="tabs" id="tabs">
+        <button data-tab="labels">Move labels</button>
+        <button data-tab="moments">Key moments</button>
+        <button data-tab="movelist">Moves</button>
+      </div>
+      <div class="tab" id="tab-labels"><table class="counts" id="counts"></table></div>
+      <div class="tab" id="tab-moments"><table id="moments"></table></div>
+      <div class="tab" id="tab-movelist"><div class="moves" id="moves"></div></div>
     </section>
   </div>
 </div>
@@ -676,13 +671,14 @@ document.addEventListener("keydown", e => {
 });
 userInput.onchange = loadGames;
 
-// The label counts are always open in the wide layout, and fold away in the narrow one.
-const wide = matchMedia("(min-width: 1000px)");
-function setLabelsBox() {
-  document.getElementById("labelsbox").open = wide.matches;
+// The tabs under the move section. The last one picked is remembered.
+function showTab(name) {
+  localStorage.setItem("tab", name);
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === `tab-${name}`));
 }
-wide.addEventListener("change", setLabelsBox);
-setLabelsBox();
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab(localStorage.getItem("tab") ?? "labels");
 
 // ---------- theme ----------
 // Follows the system until toggled. ?theme=dark|light forces one.
