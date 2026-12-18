@@ -70,6 +70,7 @@
   .user:focus { box-shadow: 0 0 0 1px var(--ink-4); }
   .theme { width: 28px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-2); margin-left: 4px; }
   .theme:hover { background: var(--line-soft); }
+  .theme.off { color: var(--ink-4); }
 
   /* nothing loaded yet: keep the layout, hide the empty parts. busy: an analysis is running */
   .window.empty .boardarea > *, .window.empty .panel > * { visibility: hidden; }
@@ -217,6 +218,7 @@
     .window { max-width: 480px; margin: 0 auto; grid-template-areas: "title" "board" "panel" "side"; align-content: start; }
     .boardarea { padding: 8px 16px 16px; }
     .panel { border-top: 1px solid var(--line); }
+    .tab { max-height: 340px; overflow: auto; } /* a long move list scrolls inside its tab */
     .sidebar { border-top: 1px solid var(--line); padding-bottom: 12px; }
   }
 
@@ -231,7 +233,10 @@
     .boardarea { padding: 16px 24px; justify-content: center; align-items: center; min-width: 0; }
     /* the board also has to fit the window's height: 208px is everything else in this column */
     .boardarea > * { width: min(100%, 100vh - 208px); }
-    .panel { border-left: 1px solid var(--line); overflow: auto; }
+    /* the move section keeps its place and the open tab takes the rest, scrolling on its own */
+    .panel { border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; }
+    .panel section:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .tab.on { flex: 1; min-height: 0; overflow: auto; }
   }
 </style>
 </head>
@@ -241,6 +246,7 @@
     <span class="wordmark">postmortem<b>.</b></span>
     <span class="status" id="status"></span>
     <input class="user" id="user" placeholder="chess.com username" spellcheck="false" autocomplete="off">
+    <button class="theme" id="sound" aria-label="Toggle sound"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5.25h2.25L7.5 2.5v9L4.25 8.75H2z" fill="currentColor"/><path d="M9.75 4.75a3.2 3.2 0 0 1 0 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <button class="theme" id="theme" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg></button>
   </div>
 
@@ -288,7 +294,8 @@
 let GAMES = [];
 let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
-let current = 0; // index into DATA.moves
+let current = -1; // index into DATA.moves, or -1 for the position before move 1
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 const explanations = {}; // "gameId:ply" -> Claude's text
 let thinking = null; // the "gameId:ply" Claude is working on
 
@@ -423,14 +430,19 @@ function movePieces(pieces) {
 }
 
 function drawBoard() {
-  const m = DATA.moves[current];
   const board = document.getElementById("board");
+  board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
+  if (current < 0) {
+    board.querySelectorAll(".sq").forEach(sq => sq.classList.remove("hl"));
+    movePieces(readFen(START));
+    return;
+  }
+  const m = DATA.moves[current];
   board.style.setProperty("--hl", ERRORS.includes(m.label) ? "rgba(255, 13, 80, .32)" : "color-mix(in srgb, var(--ink) 24%, transparent)");
   board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
   movePieces(readFen(m.fen));
 
   // The arrow and the label badge are drawn fresh for each move, so they fade in.
-  board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
   let marks = "";
   if (m.best && m.label !== "book") marks += arrow(m.best.from, m.best.to);
   const l = LABELS[m.label];
@@ -486,8 +498,8 @@ function drawGraph() {
   graph.onpointerdown = graph.onpointermove = e => {
     if (e.type === "pointermove" && !e.buttons) return;
     const rect = graph.getBoundingClientRect();
-    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - rect.left) / rect.width) * n) - 1));
-    if (i !== current) select(i);
+    const i = Math.max(-1, Math.min(n - 1, Math.round(((e.clientX - rect.left) / rect.width) * n) - 1));
+    if (i !== current) select(i, true);
   };
 }
 function drawCursor() {
@@ -497,6 +509,14 @@ function drawCursor() {
 // ---------- panel ----------
 // The selected move: what followed it, what the engine wanted, and Claude's explanation once asked for.
 function drawMoveInfo() {
+  explainButton.disabled = current < 0 || thinking !== null;
+  if (current < 0) {
+    document.getElementById("movetitle").innerHTML =
+      `<span class="san">Start</span><span class="what">${esc(DATA.white.name)} vs ${esc(DATA.black.name)}</span>`;
+    document.getElementById("lines").innerHTML = "";
+    document.getElementById("explanation").textContent = "";
+    return;
+  }
   const m = DATA.moves[current];
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("movetitle").innerHTML =
@@ -525,7 +545,7 @@ function drawMoments() {
       `<td>${LABELS[m.label].name} <span class="who">by ${who}</span></td>` +
       `<td class="loss"><span class="pill" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</span></td></tr>`;
   }).join("") || `<tr><td class="who">No swing above 5%.</td></tr>`;
-  document.querySelectorAll(".mrow").forEach(row => row.onclick = () => select(Number(row.dataset.i)));
+  document.querySelectorAll(".mrow").forEach(row => row.onclick = () => select(Number(row.dataset.i), true));
 }
 function drawMoves() {
   let html = "";
@@ -538,7 +558,7 @@ function drawMoves() {
     }
   }
   document.getElementById("moves").innerHTML = html;
-  document.querySelectorAll(".moves button").forEach(b => b.onclick = () => select(Number(b.dataset.i)));
+  document.querySelectorAll(".moves button").forEach(b => b.onclick = () => select(Number(b.dataset.i), true));
 }
 function drawCounts() {
   const you = DATA.you === "w" ? DATA.white : DATA.black;
@@ -568,10 +588,74 @@ function drawGames() {
 function markCurrent() {
   document.querySelectorAll(".mrow, .moves button").forEach(el => el.classList.toggle("on", Number(el.dataset.i) === current));
 }
-function select(i) {
-  current = i;
-  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent();
+// Keep the selected move visible in the Moves tab. Only that tab scrolls, never the page.
+function followMove() {
+  const box = document.getElementById("tab-movelist");
+  const on = box.querySelector(".on");
+  if (!on) { box.scrollTop = 0; return; }
+  const move = on.getBoundingClientRect(), view = box.getBoundingClientRect();
+  if (move.top < view.top) box.scrollTop -= view.top - move.top + 8;
+  if (move.bottom > view.bottom) box.scrollTop += move.bottom - view.bottom + 8;
 }
+// `sound` is true when you picked the move yourself, false when a game has just loaded.
+function select(i, sound = false) {
+  current = i;
+  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent(); followMove();
+  if (sound && i >= 0) playSound(DATA.moves[i].san);
+}
+
+// ---------- sound ----------
+// Made here with the Web Audio API, so there are no audio files: a short burst of filtered noise
+// is the knock of a piece on wood. A capture is lower and louder, a check adds a soft high note.
+// ponytail: synthesised, tuned without hearing it. Swap for recorded .mp3 files if it sounds cheap.
+let audio = null;
+let soundOn = localStorage.getItem("sound") !== "off";
+
+function knock(at, pitch, volume) {
+  const length = 0.07;
+  const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1; // white noise
+  const noise = audio.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audio.createBiquadFilter(); // keeps only the frequencies around `pitch`
+  filter.type = "bandpass";
+  filter.frequency.value = pitch;
+  filter.Q.value = 1.4;
+  const gain = audio.createGain(); // loud at once, then gone within 70 ms
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  noise.connect(filter).connect(gain).connect(audio.destination);
+  noise.start(at);
+}
+function ping(at, pitch, volume) {
+  const tone = audio.createOscillator();
+  tone.frequency.value = pitch;
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+  tone.connect(gain).connect(audio.destination);
+  tone.start(at);
+  tone.stop(at + 0.2);
+}
+function playSound(san) {
+  if (!soundOn) return;
+  audio ??= new AudioContext(); // browsers only allow this after a click or a key press
+  const now = audio.currentTime;
+  if (san.includes("x")) { knock(now, 700, 0.9); knock(now + 0.04, 1100, 0.5); }
+  else knock(now, 1300, 0.6);
+  if (san.includes("+") || san.includes("#")) ping(now + 0.03, 880, 0.12);
+}
+function drawSoundButton() {
+  document.getElementById("sound").classList.toggle("off", !soundOn);
+}
+document.getElementById("sound").onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem("sound", soundOn ? "on" : "off");
+  drawSoundButton();
+  playSound("e4");
+};
+drawSoundButton();
 
 // ---------- loading ----------
 async function loadGames() {
@@ -618,12 +702,11 @@ async function loadGame(id) {
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
   drawGames(); drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); buildBoard();
-  select(0);
+  select(-1);
 }
 
 explainButton.onclick = async () => {
   const id = DATA.id, m = DATA.moves[current];
-  explainButton.disabled = true;
   thinking = `${id}:${m.ply}`;
   drawMoveInfo();
   try {
@@ -633,13 +716,12 @@ explainButton.onclick = async () => {
     setStatus(error.message);
   }
   thinking = null;
-  explainButton.disabled = false;
   drawMoveInfo();
 };
 
 // ---------- controls ----------
 function step(by) {
-  if (DATA) select(Math.max(0, Math.min(DATA.moves.length - 1, current + by)));
+  if (DATA) select(Math.max(-1, Math.min(DATA.moves.length - 1, current + by)), true);
 }
 document.getElementById("prev").onclick = () => step(-1);
 document.getElementById("next").onclick = () => step(1);
@@ -647,7 +729,7 @@ document.getElementById("next").onclick = () => step(1);
 function jump(direction) {
   const indexes = DATA.key.map(ply => ply - 1);
   const target = direction > 0 ? indexes.find(i => i > current) : indexes.reverse().find(i => i < current);
-  if (target !== undefined) select(target);
+  if (target !== undefined) select(target, true);
 }
 // Left and right step one move, up and down jump between key moments, Home and End go to the ends.
 document.addEventListener("keydown", e => {
@@ -655,7 +737,7 @@ document.addEventListener("keydown", e => {
   const actions = {
     ArrowLeft: () => step(-1), ArrowRight: () => step(1),
     ArrowUp: () => jump(-1), ArrowDown: () => jump(1),
-    Home: () => select(0), End: () => select(DATA.moves.length - 1),
+    Home: () => select(-1), End: () => select(DATA.moves.length - 1, true),
   };
   if (!actions[e.key]) return;
   e.preventDefault(); // these keys would scroll the page otherwise
@@ -669,7 +751,7 @@ function showTab(name) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === `tab-${name}`));
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { showTab(b.dataset.tab); followMove(); });
 showTab(localStorage.getItem("tab") ?? "labels");
 
 // ---------- theme ----------
