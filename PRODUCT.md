@@ -14,7 +14,8 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: book moves from Lichess's open opening list (`data/openings.tsv`), matched by position.
 - Done: main-screen design, now the app itself (`src/app.html`). Styled after ademark.dev: light greys, one pink (#ff0d50) for errors, Nippo for all text, Doto wordmark. Layout follows the window width: compact (one column) under 1000px, full (recent games, big board, side panel) above. Dark mode follows the system, with a titlebar toggle.
 - Done: local web app, `bun src/server.ts` then http://localhost:4747. Type a chess.com username, it lists the newest 30 games (public API, last two months) and reviews the one you click. Engine results are cached in `cache/`, so a game is slow (about 20 s) only the first time.
-- Done: Explain. Stockfish gives the best two lines before the move and the reply after it, and `claude -p` (Opus, no tools) explains the label from those lines only. About 20 s per move.
+- Done: per-move info. The panel shows the line that followed the move and the line the engine wanted, each with its eval, and an arrow on the board marks the engine's move. Keys: left/right step, up/down jump between key moments, Home/End; the graph scrubs on drag.
+- Done: Explain. `claude -p` (Opus, no tools, no MCP) gets the position, both engine lines and the material count at the end of each, and answers in two coach-style sentences. About 6 s per move.
 - Next: more fixtures to calibrate the rating curve (inaccuracy counts run high against chess.com), a progress bar while analysing, desktop wrapper (Electrobun or Electron).
 
 ## Where it is headed

@@ -8,7 +8,7 @@ import type { MoveInput } from "./score";
 const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 // Material of `color` minus material of the other side.
-function materialBalance(chess: Chess, color: "w" | "b"): number {
+export function materialBalance(chess: Chess, color: "w" | "b"): number {
   let balance = 0;
   for (const row of chess.board()) {
     for (const square of row) {
@@ -119,6 +119,8 @@ export async function analysePgn(pgn: string, quality: Quality): Promise<MoveInp
       secondBest: null,
       after,
       sacrificed: isSacrifice(move.before, playedUci, afterLines[0]!.moves, move.color),
+      bestLine: beforeLines[0]!.moves.slice(0, 10),
+      replyLine: afterLines[0]!.moves.slice(0, 10),
     });
   }
 

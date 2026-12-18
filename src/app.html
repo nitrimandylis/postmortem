@@ -80,7 +80,7 @@
   .player .acc span { color: var(--ink-3); font-size: 12px; }
   .player .acc strong { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
 
-  .board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 10px; overflow: hidden; width: 100%; }
+  .board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 10px; overflow: hidden; width: 100%; }
   .sq { position: relative; }
   .sq.l { background: var(--sq-light); }
   .sq.d { background: var(--sq-dark); }
@@ -93,8 +93,11 @@
   .sq.l .coord { color: var(--sq-dark); }
   .sq.d .coord { color: var(--sq-light); }
 
+  /* the engine's move, drawn over the board when you played something else */
+  .board .arrow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: .55; }
+
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
-  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); }
+  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
   .graph svg { display: block; width: 100%; height: 100%; }
   .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
   .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
@@ -136,6 +139,16 @@
   .mrow .san { font-weight: 500; width: 52px; }
   .mrow .who { color: var(--ink-3); }
   .mrow .loss { text-align: right; width: 60px; }
+
+  /* this move: the line that followed and the line the engine wanted */
+  .lines td { height: 26px; }
+  .lines .who { width: 52px; padding-left: 0; }
+  .lines .line { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+  .lines .line b { color: var(--ink); font-weight: 500; }
+  .lines .eval { text-align: right; padding-right: 0; }
+  #explanation:empty { display: none; }
+  #explanation.pending { color: var(--ink-3); }
+  h2 .what { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
 
   .counts td { height: 28px; }
   .counts .n { text-align: center; width: 52px; }
@@ -225,6 +238,11 @@
       <p class="summary" id="summary"></p>
     </section>
     <section>
+      <h2 id="movetitle"></h2>
+      <table class="lines" id="lines"></table>
+      <p class="summary" id="explanation"></p>
+    </section>
+    <section>
       <h2>Key moments</h2>
       <table id="moments"></table>
     </section>
@@ -248,6 +266,7 @@ let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
 let current = 0; // index into DATA.moves
 const explanations = {}; // "gameId:ply" -> Claude's text
+let thinking = null; // the "gameId:ply" Claude is working on
 
 // Only moves that earn a chess annotation get a glyph. Best, excellent, good and book stay unmarked, as on a scoresheet.
 const LABELS = {
@@ -334,11 +353,23 @@ function drawBoard() {
       html += `<div class="sq ${light ? "l" : "d"} ${isMove ? "hl" : ""}" style="--hl: ${highlight}">${inner}</div>`;
     }
   }
+  if (m.best && m.label !== "book") html += arrow(m.best.from, m.best.to, flipped);
   document.getElementById("board").innerHTML = html;
 
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("now").innerHTML =
     `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+}
+// An arrow from one square to another. The SVG is 8 units wide, so a square is 1 unit.
+function arrow(from, to, flipped) {
+  const centre = name => {
+    const file = "abcdefgh".indexOf(name[0]), row = 8 - Number(name[1]);
+    return [(flipped ? 7 - file : file) + 0.5, (flipped ? 7 - row : row) + 0.5];
+  };
+  const [x1, y1] = centre(from), [x2, y2] = centre(to);
+  return `<svg class="arrow" viewBox="0 0 8 8"><defs><marker id="head" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="3" markerHeight="3" orient="auto">` +
+    `<path d="M0,0 L4,2 L0,4z" style="fill: var(--ink)"/></marker></defs>` +
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke: var(--ink)" stroke-width=".17" stroke-linecap="round" marker-end="url(#head)"/></svg>`;
 }
 function drawPlayers() {
   const bar = side => `<span class="name">${esc(side.name)}</span><span class="elo">${side.elo}</span>` +
@@ -375,10 +406,12 @@ function drawGraph() {
     tick.style.height = `${6 + Math.round(Math.min(m.loss, 0.5) * 60)}px`;
     graph.appendChild(tick);
   }
-  graph.onclick = e => {
+  // Click or drag along the graph to scrub through the game.
+  graph.onpointerdown = graph.onpointermove = e => {
+    if (e.type === "pointermove" && !e.buttons) return;
     const rect = graph.getBoundingClientRect();
-    const i = Math.round(((e.clientX - rect.left) / rect.width) * n) - 1;
-    select(Math.max(0, Math.min(n - 1, i)));
+    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - rect.left) / rect.width) * n) - 1));
+    if (i !== current) select(i);
   };
 }
 function drawCursor() {
@@ -386,11 +419,26 @@ function drawCursor() {
 }
 
 // ---------- panel ----------
-// The top paragraph: Claude's explanation of the selected move if there is one, else the game summary.
-function drawSummary() {
+// The selected move: what followed it, what the engine wanted, and Claude's explanation once asked for.
+function drawMoveInfo() {
   const m = DATA.moves[current];
-  const explained = explanations[`${DATA.id}:${m.ply}`];
-  document.getElementById("summary").textContent = explained ? `${moveNumber(m)} ${m.san}: ${explained}` : DATA.summary;
+  const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
+  document.getElementById("movetitle").innerHTML =
+    `${moveNumber(m)} ${m.san}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+
+  // One table row per line: its name, the moves (first one bold), the eval it leads to.
+  const row = (name, line, evaluation) => {
+    const [first, ...rest] = line.split(" ");
+    return `<tr><td class="who">${name}</td><td class="line"><b>${first}</b> ${rest.join(" ")}</td><td class="eval">${evaluation}</td></tr>`;
+  };
+  let html = row(m.label === "book" ? "Book" : m.best ? "Played" : "Best", m.playedLine, m.evalPlayed);
+  if (m.best && m.label !== "book") html += row("Best", m.bestLine, m.evalBest);
+  document.getElementById("lines").innerHTML = html;
+
+  const key = `${DATA.id}:${m.ply}`;
+  const box = document.getElementById("explanation");
+  box.textContent = thinking === key ? "Thinking…" : explanations[key] ?? "";
+  box.classList.toggle("pending", thinking === key);
 }
 function drawMoments() {
   document.getElementById("moments").innerHTML = DATA.key.map(ply => {
@@ -441,7 +489,7 @@ function drawGames() {
 
 function select(i) {
   current = i;
-  drawBoard(); drawCursor(); drawSummary(); drawMoments(); drawMoves();
+  drawBoard(); drawCursor(); drawMoveInfo(); drawMoments(); drawMoves();
 }
 
 // ---------- loading ----------
@@ -481,6 +529,7 @@ async function loadGame(id) {
   win.classList.remove("busy", "empty");
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
+  document.getElementById("summary").textContent = DATA.summary;
   drawGames(); drawPlayers(); drawGraph(); drawCounts();
   select(DATA.key.length ? DATA.key[0] - 1 : 0);
 }
@@ -488,16 +537,17 @@ async function loadGame(id) {
 explainButton.onclick = async () => {
   const id = DATA.id, m = DATA.moves[current];
   explainButton.disabled = true;
-  explainButton.textContent = "Thinking…";
+  thinking = `${id}:${m.ply}`;
+  drawMoveInfo();
   try {
     const answer = await api(`/api/explain?id=${id}&ply=${m.ply}`);
     explanations[`${id}:${m.ply}`] = answer.text;
-    if (DATA.id === id) drawSummary();
   } catch (error) {
     setStatus(error.message);
   }
+  thinking = null;
   explainButton.disabled = false;
-  explainButton.textContent = "Explain";
+  drawMoveInfo();
 };
 
 // ---------- controls ----------
@@ -506,10 +556,23 @@ function step(by) {
 }
 document.getElementById("prev").onclick = () => step(-1);
 document.getElementById("next").onclick = () => step(1);
+// The nearest key moment after (direction 1) or before (direction -1) the selected move.
+function jump(direction) {
+  const indexes = DATA.key.map(ply => ply - 1);
+  const target = direction > 0 ? indexes.find(i => i > current) : indexes.reverse().find(i => i < current);
+  if (target !== undefined) select(target);
+}
+// Left and right step one move, up and down jump between key moments, Home and End go to the ends.
 document.addEventListener("keydown", e => {
-  if (e.target === userInput) return;
-  if (e.key === "ArrowLeft") step(-1);
-  if (e.key === "ArrowRight") step(1);
+  if (e.target === userInput || !DATA) return;
+  const actions = {
+    ArrowLeft: () => step(-1), ArrowRight: () => step(1),
+    ArrowUp: () => jump(-1), ArrowDown: () => jump(1),
+    Home: () => select(0), End: () => select(DATA.moves.length - 1),
+  };
+  if (!actions[e.key]) return;
+  e.preventDefault(); // these keys would scroll the page otherwise
+  actions[e.key]();
 });
 userInput.onchange = loadGames;
 

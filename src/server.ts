@@ -3,9 +3,9 @@
 
 import { Chess } from "chess.js";
 import { tmpdir } from "node:os";
-import { analysePgn, QUALITY } from "./analyse";
+import { analysePgn, materialBalance } from "./analyse";
 import { countBookPlies } from "./book";
-import { Engine, type Score } from "./engine";
+import type { Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
@@ -99,7 +99,10 @@ let queue: Promise<unknown> = Promise.resolve();
 function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
   const run = queue.then(async () => {
     const file = cacheFile(id);
-    if (await file.exists()) return (await file.json()) as MoveInput[];
+    if (await file.exists()) {
+      const cached = (await file.json()) as MoveInput[];
+      if (cached[0]?.bestLine) return cached; // older caches have no engine lines: analyse again
+    }
     const inputs = await analysePgn(pgn, "normal");
     await Bun.write(file, JSON.stringify(inputs));
     return inputs;
@@ -156,17 +159,27 @@ async function review(id: string) {
     summary,
     white: side("w"),
     black: side("b"),
-    moves: results.map((r, i) => ({
-      ply: r.ply,
-      san: r.san,
-      color: r.color,
-      label: r.label,
-      loss: r.epLoss,
-      cpWhite: r.color === "w" ? toCp(r.after) : -toCp(r.after), // eval after the move, White's view
-      fen: history[i]!.after,
-      from: history[i]!.from,
-      to: history[i]!.to,
-    })),
+    moves: results.map((r, i) => {
+      const step = history[i]!;
+      const bestUci = r.bestLine?.[0];
+      return {
+        ply: r.ply,
+        san: r.san,
+        color: r.color,
+        label: r.label,
+        loss: r.epLoss,
+        cpWhite: r.color === "w" ? toCp(r.after) : -toCp(r.after), // eval after the move, White's view
+        fen: step.after,
+        from: step.from,
+        to: step.to,
+        // What the engine wanted instead, for the arrow. null when the move played was its choice.
+        best: r.playedBest || !bestUci ? null : { from: bestUci.slice(0, 2), to: bestUci.slice(2, 4) },
+        bestLine: sanLine(step.before, r.bestLine ?? [], 8).join(" "),
+        playedLine: [r.san, ...sanLine(step.after, r.replyLine ?? [], 7)].join(" "),
+        evalBest: shortEval(r.before, r.color),
+        evalPlayed: r.san.endsWith("#") ? "#" : shortEval(r.after, r.color),
+      };
+    }),
     key: key.map((r) => r.ply),
   };
 }
@@ -195,32 +208,54 @@ async function listGames(user: string) {
   return rows;
 }
 
-// ---------- explain ----------
+// ---------- engine lines as text ----------
 
-// An engine line in normal notation ("Nf3 Nc6 Bb5") instead of UCI ("g1f3 b8c6 f1b5").
-function sanLine(fen: string, uciMoves: string[]): string {
+// An engine line in normal notation (["Nf3", "Nc6", "Bb5"]) instead of UCI ("g1f3 b8c6 f1b5").
+function sanLine(fen: string, uciMoves: string[], howMany: number): string[] {
   const chess = new Chess(fen);
   const sans: string[] = [];
-  for (const uci of uciMoves.slice(0, 6)) {
+  for (const uci of uciMoves.slice(0, howMany)) {
     try {
       sans.push(chess.move(uci).san);
     } catch {
       break;
     }
   }
-  return sans.join(" ");
+  return sans;
 }
 
-// An engine score as text from White's side. `sideToMove` is whose point of view the score has.
-function evalText(score: Score, sideToMove: "w" | "b"): string {
-  const sign = sideToMove === "w" ? 1 : -1;
-  if ("mate" in score) return `mate in ${Math.abs(score.mate)} for ${score.mate * sign > 0 ? "White" : "Black"}`;
-  const pawns = (score.cp * sign) / 100;
-  return `${pawns > 0 ? "+" : ""}${pawns.toFixed(2)} (positive is good for White)`;
+// "+0.3", "−2.8", "#3", always from White's side. `mover` is whose point of view the score has.
+function shortEval(score: Score, mover: "w" | "b"): string {
+  const sign = mover === "w" ? 1 : -1;
+  if ("mate" in score) return `${score.mate * sign > 0 ? "" : "−"}#${Math.abs(score.mate)}`;
+  const pawns = Math.round((score.cp * sign) / 10) / 10;
+  return `${pawns > 0 ? "+" : pawns < 0 ? "−" : ""}${Math.abs(pawns).toFixed(1)}`;
 }
 
-// Asks Claude about one move. Claude gets the engine's lines and nothing else to reason from,
-// so it explains the engine's verdict instead of inventing its own chess.
+// ---------- explain ----------
+
+// "Ke1 Qf3 Bc4 e4 a2": every piece of one colour with its square.
+function pieceList(chess: Chess, color: "w" | "b"): string {
+  const names: string[] = [];
+  for (const row of chess.board()) {
+    for (const square of row) {
+      if (square && square.color === color) names.push((square.type === "p" ? "" : square.type.toUpperCase()) + square.square);
+    }
+  }
+  return names.join(" ");
+}
+
+// How much material `color` gains (or loses, if negative) by the end of a line, in pawns.
+function materialChange(fen: string, sans: string[], color: "w" | "b"): number {
+  const chess = new Chess(fen);
+  const start = materialBalance(chess, color);
+  for (const san of sans) chess.move(san);
+  return materialBalance(chess, color) - start;
+}
+
+// Asks Claude about one move. Claude gets the position, the engine's two lines and the material
+// count at the end of each, all checked here, so it explains the engine's verdict in words
+// instead of inventing its own chess.
 async function explain(id: string, ply: number): Promise<string> {
   const reviewed = await review(id);
   const move = reviewed.moves[ply - 1];
@@ -228,36 +263,50 @@ async function explain(id: string, ply: number): Promise<string> {
   const { game } = known.get(id)!;
   const chess = new Chess();
   chess.loadPgn(game.pgn);
-  const played = chess.history({ verbose: true })[ply - 1]!;
+  const history = chess.history({ verbose: true });
+  const played = history[ply - 1]!;
   const mover = played.color;
-  const replier = mover === "w" ? "b" : "w";
+  const colorName = (color: "w" | "b") => (color === "w" ? "White" : "Black");
 
-  const engine = new Engine();
-  await engine.start(1, 64);
-  const before = await engine.analyse(played.before, QUALITY.normal, 2);
-  const gameOver = new Chess(played.after).isGameOver();
-  const after = gameOver ? [] : await engine.analyse(played.after, QUALITY.normal, 1);
-  engine.quit();
+  const soFar = history.slice(0, ply - 1).map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : "") + m.san).join(" ");
+  const before = new Chess(played.before);
+  const bestLine = move.bestLine.split(" ").filter(Boolean);
+  const playedLine = move.playedLine.split(" ");
 
   const facts = [
-    `Position before the move (FEN): ${played.before}`,
-    `${mover === "w" ? "White" : "Black"} to move. The mover is ${mover === reviewed.you ? "the player you are talking to" : "their opponent"}, rated ${mover === "w" ? reviewed.white.elo : reviewed.black.elo}.`,
-    `Move played: ${moveNumber(ply, mover)} ${played.san}. Label: ${move.label}. Winning chances lost: ${Math.round(move.loss * 100)}%.`,
+    `You are talking to the player who had ${colorName(reviewed.you)}.`,
+    `Moves so far: ${soFar || "none"}`,
+    `Position before the move, ${colorName(mover)} to move.`,
+    `White pieces: ${pieceList(before, "w")}`,
+    `Black pieces: ${pieceList(before, "b")}`,
+    `Move played: ${played.san}, by ${mover === reviewed.you ? "the player" : "the player's opponent"}. Label: ${move.label}.`,
+    `What follows it: ${playedLine.join(" ")}. Evaluation ${move.evalPlayed}. ` +
+      `Material for ${colorName(mover)} by the end of that line: ${materialChange(played.before, playedLine, mover)}.`,
   ];
-  if (before[0]) facts.push(`Engine's best line: ${sanLine(played.before, before[0].moves)}. Eval ${evalText(before[0].score, mover)}.`);
-  if (before[1]) facts.push(`Engine's second line: ${sanLine(played.before, before[1].moves)}. Eval ${evalText(before[1].score, mover)}.`);
-  if (after[0]) facts.push(`After ${played.san}, the engine expects: ${sanLine(played.after, after[0].moves)}. Eval ${evalText(after[0].score, replier)}.`);
-  if (gameOver) facts.push(`${played.san} ended the game.`);
+  if (move.best && bestLine.length > 0) {
+    facts.push(
+      `The best move was ${bestLine[0]}: ${bestLine.join(" ")}. Evaluation ${move.evalBest}. ` +
+        `Material for ${colorName(mover)} by the end of that line: ${materialChange(played.before, bestLine, mover)}.`,
+    );
+  } else {
+    facts.push(`${played.san} was the best move.`);
+  }
+  facts.push("Evaluations are in pawns, positive is good for White, # is a forced mate. Material is in pawns: 0 is an even trade, -3 loses a knight or bishop.");
 
   const instructions =
-    "You explain one chess move to the player after their game. Use only the facts in the message: " +
-    "never mention a move, threat or evaluation that is not in the listed lines. " +
-    "Say why the move got its label and what the better idea was, in 2 to 4 short plain sentences. " +
-    "Talk to the player as 'you'. No markdown, no greeting.";
+    "You are a chess coach going over one move with a beginner straight after their game. " +
+    "Say what the move does on the board: which piece or square, what it allows, loses or misses, and what the better move does instead. " +
+    "For a good move, say what it achieves. " +
+    "Every move, capture and threat you mention must appear in the listed lines. If the lines show no concrete reason, say the move is only slightly worse and name the better one. " +
+    "The lines are what would follow with best play, not what happened in the game. " +
+    "At most 2 sentences and 40 words. Name at most 3 moves in total and put the rest in words. " +
+    "Start with the reason, not with the move's name or its label. " +
+    "No evaluation numbers, no percentages, no word 'engine', no markdown. " +
+    "The player is 'you', the other side is 'they'.";
 
-  // Runs outside the repo with no tools, so it only writes text.
+  // Runs outside the repo with no tools and no MCP servers, so it starts fast and only writes text.
   const claude = Bun.spawn(
-    ["claude", "-p", facts.join("\n"), "--model", "opus", "--system-prompt", instructions, "--tools", "", "--no-session-persistence"],
+    ["claude", "-p", facts.join("\n"), "--model", "opus", "--system-prompt", instructions, "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
     { cwd: tmpdir(), stdout: "pipe", stderr: "pipe" },
   );
   const text = (await new Response(claude.stdout).text()).trim();

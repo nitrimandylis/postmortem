@@ -19,6 +19,8 @@ export type MoveInput = {
   after: Score; // eval after the move, mover's point of view
   sacrificed: boolean; // gave up material along the engine line (see analyse.ts)
   book?: boolean; // still opening theory (see book.ts)
+  bestLine?: string[]; // engine's best line from the position before the move, UCI
+  replyLine?: string[]; // engine's best line from the position after the move, UCI
 };
 
 export type MoveResult = MoveInput & {
