@@ -12,7 +12,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 ## Status
 - Done: scoring engine + CLI (`bun src/cli.ts game.pgn --quality fast|normal|deep`, node budgets, one Stockfish per core), compared against chess.com on fixtures/.
 - Done: book moves from Lichess's open opening list (`data/openings.tsv`), matched by position.
-- Done: main-screen design, `mockups/companion.html`. Styled after ademark.dev: light greys, one pink (#ff0d50) for errors, Nippo for all text, Doto wordmark. Two window modes: compact (420px companion) and full (recent games, big board, side panel).
+- Done: main-screen design, `mockups/companion.html`. Styled after ademark.dev: light greys, one pink (#ff0d50) for errors, Nippo for all text, Doto wordmark. Two window modes: compact (420px companion) and full (recent games, big board, side panel). Dark mode follows the system, with a titlebar toggle.
 - Next: more fixtures to calibrate the rating curve, then the local web app from the mockup, chess.com recent games, Explain, desktop wrapper (Electrobun or Electron).
 
 ## Where it is headed

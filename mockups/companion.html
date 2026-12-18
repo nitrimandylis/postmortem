@@ -21,6 +21,24 @@
     --pink: #ff0d50;
     --sq-light: #f2f2f2;
     --sq-dark: #d0d0d0;
+    --on-ink: #ffffff;
+    --stage: #ffffff;
+    --graph-bg: #dedede;
+    --graph-fill: #ffffff;
+    color-scheme: light;
+  }
+  /* dark: same system inverted, white's share of the graph stays the light side */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0f0f0f; --card: #171717; --ink: #f2f2f2; --ink-2: #a3a3a3; --ink-3: #7d7d7d; --ink-4: #555555;
+      --line: #2a2a2a; --line-soft: #222222; --sq-light: #858585; --sq-dark: #5c5c5c;
+      --on-ink: #0a0a0a; --stage: #000000; --graph-bg: #2b2b2b; --graph-fill: #d6d6d6; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0f0f0f; --card: #171717; --ink: #f2f2f2; --ink-2: #a3a3a3; --ink-3: #7d7d7d; --ink-4: #555555;
+    --line: #2a2a2a; --line-soft: #222222; --sq-light: #858585; --sq-dark: #5c5c5c;
+    --on-ink: #0a0a0a; --stage: #000000; --graph-bg: #2b2b2b; --graph-fill: #d6d6d6; color-scheme: dark;
   }
 
   * { box-sizing: border-box; margin: 0; }
@@ -29,7 +47,7 @@
     font-size: 13px; line-height: 1.45; color: var(--ink);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    padding: 8px 0;
+    padding: 8px 0; background: var(--stage);
   }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
@@ -52,7 +70,9 @@
   .account strong { color: var(--ink); font-weight: 500; }
   .seg { display: flex; background: var(--line-soft); border-radius: 7px; padding: 2px; margin-left: 12px; }
   .seg button { padding: 3px 9px; border-radius: 5px; font-size: 12px; color: var(--ink-2); }
-  .seg button.on { background: var(--ink); color: #fff; }
+  .seg button.on { background: var(--ink); color: var(--on-ink); }
+  .theme { width: 28px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-2); margin-left: 4px; }
+  .theme:hover { background: var(--line-soft); }
 
   /* ---------- board column ---------- */
   .boardarea { grid-area: board; display: flex; flex-direction: column; }
@@ -77,7 +97,7 @@
   .sq.d .coord { color: var(--sq-light); }
 
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
-  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #dedede; }
+  .graph { position: relative; height: 44px; margin-top: 12px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); }
   .graph svg { display: block; width: 100%; height: 100%; }
   .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
   .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
@@ -88,7 +108,7 @@
   .movebar .what { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .step { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
   .step:hover { border-color: var(--ink-4); }
-  .explain { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; }
+  .explain { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 12px; }
 
   /* chess annotation glyph, only on moves that earn one */
   .nag {
@@ -110,7 +130,7 @@
   .mrow { cursor: pointer; }
   .mrow td:first-child { border-radius: 8px 0 0 8px; }
   .mrow td:last-child { border-radius: 0 8px 8px 0; }
-  .mrow:hover td { background: #f7f7f7; }
+  .mrow:hover td { background: var(--page); }
   .mrow.on td { background: var(--line-soft); }
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; }
   .mrow .num { color: var(--ink-3); width: 36px; padding-left: 4px; }
@@ -145,7 +165,8 @@
   .compact .boardarea { padding: 8px 16px 16px; }
   .compact .panel { grid-area: panel; background: var(--card); border-top: 1px solid var(--line); }
   .compact .movelist { display: none; }
-  .compact .account { visibility: hidden; }
+  .compact .account { display: none; }
+  .compact .seg { margin-left: auto; }
   .compact details:not([open]) .counts { display: none; }
 
   /* ---------- full: games, big board, panel ---------- */
@@ -181,6 +202,7 @@
       <button data-mode="compact">Compact</button>
       <button data-mode="full">Full</button>
     </div>
+    <button class="theme" id="theme" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg></button>
   </div>
 
   <aside class="sidebar">
@@ -237,8 +259,8 @@ const GAMES = [
 
 // Only moves that earn a chess annotation get a glyph. Best, excellent, good and book stay unmarked, as on a scoresheet.
 const LABELS = {
-  brilliant: { name: "Brilliant", glyph: "!!", c: "#0a0a0a", fg: "#fff" },
-  great: { name: "Great", glyph: "!", c: "#0a0a0a", fg: "#fff" },
+  brilliant: { name: "Brilliant", glyph: "!!", c: "var(--ink)", fg: "var(--on-ink)" },
+  great: { name: "Great", glyph: "!", c: "var(--ink)", fg: "var(--on-ink)" },
   book: { name: "Book" },
   best: { name: "Best" },
   excellent: { name: "Excellent" },
@@ -272,7 +294,7 @@ let current = DATA.key[0] - 1; // index into DATA.moves
 function drawBoard() {
   const m = DATA.moves[current];
   const rows = m.fen.split(" ")[0].split("/");
-  const highlight = ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "rgba(10, 10, 10, .12)";
+  const highlight = ERRORS.includes(m.label) ? "rgba(255, 13, 80, .28)" : "color-mix(in srgb, var(--ink) 14%, transparent)";
   let html = "";
   for (let r = 0; r < 8; r++) {
     let file = 0;
@@ -319,7 +341,7 @@ function drawGraph() {
   const points = [[0, h / 2]];
   DATA.moves.forEach((m, i) => points.push([((i + 1) / n) * w, h - share(m.cpWhite) * h]));
   const line = points.map(p => p.join(",")).join(" ");
-  svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" fill="#ffffff" stroke="#b5b5b5" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" style="fill: var(--graph-fill); stroke: var(--ink-4)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
 
   // A small pink tick under each key moment, sized by the points lost.
   const graph = document.getElementById("graph");
@@ -374,7 +396,7 @@ function drawCounts() {
     const a = DATA.white.counts[key], b = DATA.black.counts[key];
     const cell = (n) => {
       let bg = "transparent";
-      if (n > 0) bg = ERRORS.includes(key) ? heat(0.04 * n) : `rgba(10,10,10,${0.03 + n * 0.025})`;
+      if (n > 0) bg = ERRORS.includes(key) ? heat(0.04 * n) : `color-mix(in srgb, var(--ink) ${3 + n * 2.5}%, transparent)`;
       return `<td class="n ${n ? "" : "zero"}"><span class="pill" style="background:${bg}">${n}</span></td>`;
     };
     html += `<tr><td>${LABELS[key].name}</td>${cell(a)}${cell(b)}</tr>`;
@@ -421,6 +443,16 @@ document.getElementById("accw").textContent = DATA.white.accuracy.toFixed(1);
 document.getElementById("accb").textContent = DATA.black.accuracy.toFixed(1);
 drawGraph(); drawCounts(); drawGames(); select(current);
 setMode(new URLSearchParams(location.search).get("mode") || "full");
+
+// ---------- theme ----------
+// Follows the system until toggled. ?theme=dark|light forces one.
+const forced = new URLSearchParams(location.search).get("theme");
+if (forced) document.documentElement.dataset.theme = forced;
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
 </script>
 </body>
 </html>
