@@ -301,7 +301,7 @@ async function explain(id: string, ply: number): Promise<string> {
   // Runs outside the repo with no tools and no MCP servers, so it starts fast and only writes text.
   const claude = Bun.spawn(
     ["claude", "-p", facts.join("\n"), "--model", "opus", "--system-prompt", instructions, "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
-    { cwd: tmpdir(), stdout: "pipe", stderr: "pipe" },
+    { cwd: tmpdir(), stdout: "pipe", stderr: "pipe", env: process.env }, // env: so the PATH desktop.ts sets is used
   );
   const text = (await new Response(claude.stdout).text()).trim();
   if ((await claude.exited) !== 0 || !text) {

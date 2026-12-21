@@ -8,7 +8,7 @@ export type Line = {
 };
 
 export class Engine {
-  private proc = Bun.spawn(["stockfish"], { stdin: "pipe", stdout: "pipe" });
+  private proc = Bun.spawn(["stockfish"], { stdin: "pipe", stdout: "pipe", env: process.env }); // env: so the PATH desktop.ts sets is used
   private reader = this.proc.stdout.getReader();
   private buffer = "";
   private decoder = new TextDecoder();
