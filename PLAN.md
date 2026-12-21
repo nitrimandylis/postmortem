@@ -1,0 +1,73 @@
+# Plan
+
+Decisions from the 2026-12-21 grill. Work top to bottom. Each item is done when it works in `bun run web`, `bunx tsc --noEmit` passes, and PRODUCT.md is updated.
+
+Design rules that still hold (from the approved app, commit bae4b82): ademark.dev look, Nippo for all text, one surface split by hairlines, 10px corners, black only for the main button, fluid motion (fades, press states). Code stays plain and readable, no frameworks.
+
+## 1. Release: done
+v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on the next release.
+
+## 2. Settings sheet
+- Gear button in the titlebar next to sound and theme. Opens a native `<dialog>` card over the dimmed app. Esc closes. Changes apply live.
+- Three groups split by hairlines:
+  - **Review:** Label colors (Two ramps / chess.com, default Two ramps), Best-move arrow (on/off, default on), Analysis quality (Fast / Normal / Deep, default Fast), Rating override ("judge moves as a ___ player", empty by default).
+  - **Explain:** on/off (off hides the button).
+  - **App:** Appearance (System / Light / Dark, default System), Sound (on/off), UI size (− / + buttons, current %, Reset), Check for updates on launch (on/off), Cache (size + Clear button).
+- Storage: page-only settings (colors, arrow, explain, appearance, sound, UI size) in `localStorage`, every access wrapped in try/catch. Quality, rating override, updates and cache in `settings.json` in the cache folder's parent, read by `server.ts` and `desktop.ts`.
+- Cache key includes quality: `<id>.<quality>.json`, like the CLI does.
+- Titlebar sound and theme toggles stay. The theme toggle cycles, and Settings is where System is picked.
+
+## 3. Native menu and shortcuts
+- Electrobun 2.0.8 `setApplicationMenu` (electrobun/main). Menu clicks message the page, the page applies and saves.
+  - **postmortem:** About, Settings… ⌘, , Check for Updates…, Hide, Quit ⌘Q
+  - **Edit:** standard roles
+  - **View:** Actual Size ⌘0, Zoom In ⌘=, Zoom Out ⌘−, Toggle Dark Mode, Mute Sound
+  - **Window:** Minimize ⌘M, Zoom, Bring All to Front
+- Same menu on Windows and Linux (Ctrl).
+- Web version fallback: the page handles ⌘/Ctrl + , − = 0, plus bare − and + when no text field has focus.
+- UI size steps: 80, 90, 100, 110, 125, 150%, applied with CSS `zoom` on the window.
+
+## 4. Label colors
+- Two palettes, picked in Settings.
+  - **Two ramps:** errors keep the pink ramp (inaccuracy #ffc2d3, mistake #ff6d95, miss #ff3d72, blunder #ff0d50). Good moves get a green ramp, darkest to faintest: brilliant, great, best (mid tone), excellent, good. Book is light grey. Starting point: brilliant #0f6b4a, great #1f9d6b, best #5cc196, excellent #a6dcc3, good #d4eee2. Tune for contrast in light and dark mode.
+  - **chess.com:** their familiar colors (brilliant teal, great blue-grey, best/excellent green, good pale green, book brown, inaccuracy yellow, mistake orange, miss salmon, blunder red). Approximate hexes: #26c2a3, #749bbf, #81b64c, #81b64c, #95b776, #a88865, #f7c631, #ffa459, #ff7769, #fa412d.
+- Shown on all five surfaces:
+  1. Board: from and to squares tinted in the label color. A badge on every move. Annotated labels keep their glyph (!!, !, ?!, ?, ×, ??), the rest show a filled dot in their color.
+  2. Move list: badge or dot after each move.
+  3. Eval graph: a tick per move in its label color.
+  4. Counts table: a color swatch by each label name (it doubles as the legend).
+  5. Key moments: the label name in its color.
+- Restraint: book, good and excellent use the faint end so brilliant and blunder still pop.
+
+## 5. Label walkthrough
+- Move labels tab: clicking a count cell walks that label for that side. Clicking the label name walks it for both sides in game order. Zero cells are not clickable. Clickable cells get hover and a pointer cursor.
+- A pill above the move headline in the label color: `Mistakes by you · 2 of 3`, with ‹ › and ×. Between two hits it reads `between 2 and 3`.
+- ↑ ↓ jump to the previous or next move with that label (taking over from key moments while on). ← → still step move by move and keep the walkthrough on.
+- Starts at the first hit, no wrap at the end.
+- Esc or × ends it. Clicking another cell switches.
+- Eval graph: that label's ticks full strength, the others dimmed.
+
+## 6. Fixture diff script
+- `bun scripts/diff.ts`: for every `fixtures/*.expected.json`, analyse (or read the cached `.normal.json`), then print our count vs chess.com per label and side, plus accuracy. End with the total error per label across all fixtures, signed, so it shows which labels run high.
+- chess.com's "tricky" label: skipped until a fixture shows a nonzero count.
+
+## 7. Calibration
+- Nick sends each new game and its Game Review screenshot by hand. Claude writes the `.pgn` and `.expected.json`.
+- Once the diff shows a clear bias, propose rating-curve changes in `src/score.ts` as a diff for Nick to approve. Never change scoring silently.
+
+## 8. More game sources
+- **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.
+- **PGN paste:** a paste box plus drag-and-drop of a `.pgn` onto the window. "You" is the side whose header matches a saved username, otherwise a White / Black toggle in the paste box (default White).
+- A board flip button swaps "you" and "them" for any game.
+- Pasted games go in a "Pasted" group in the sidebar, are cached, and have a hover × to remove.
+
+## 9. Game list
+- "Load older" at the bottom fetches the previous monthly archive and appends it. No 30-game cap.
+- Opponent search box filtering the loaded list.
+- Skipped: time control and result filters.
+
+## Not doing
+- Notarizing.
+- Explain without `claude` (the setting hides it, the status line names the install).
+- Piece sets, board themes, port and core settings.
+- Browser version (Stockfish WASM): later.
