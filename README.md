@@ -48,7 +48,7 @@ Download the app for Mac, Windows or Linux from [Releases](https://github.com/ni
 | windows | `winget install stockfish` | `irm https://claude.ai/install.ps1 \| iex` |
 | linux | `sudo apt install stockfish` | `curl -fsSL https://claude.ai/install.sh \| bash` |
 
-The Mac build isn't signed yet, so the first launch needs right-click, Open. From source:
+The Mac build is ad-hoc signed, not notarized, so macOS blocks the first launch: open System Settings, Privacy & Security, and click Open Anyway. From source:
 
 ```bash
 git clone https://github.com/nitrimandylis/postmortem.git

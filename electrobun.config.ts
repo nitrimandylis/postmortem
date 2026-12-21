@@ -15,7 +15,11 @@ export default {
       "data/openings.tsv": "data/openings.tsv",
     },
     // Made by `bun scripts/icon.ts`. The Mac one has light and dark variants (actool also makes a .icns fallback).
-    mac: { icons: "postmortem.icon" },
+    mac: {
+      icons: "postmortem.icon",
+      // Ad-hoc signed: the build script sets ELECTROBUN_DEVELOPER_ID to "-" (no Apple account) and skips notarizing.
+      codesign: true,
+    },
     win: { icon: "icon.png" },
     linux: { icon: "icon.png" },
   },

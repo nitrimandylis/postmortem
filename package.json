@@ -18,6 +18,6 @@
   "scripts": {
     "web": "bun src/server.ts",
     "desktop": "electrobun dev",
-    "build": "electrobun build --env=stable"
+    "build": "ELECTROBUN_DEVELOPER_ID=- ELECTROBUN_SKIP_NOTARIZATION=1 electrobun build --env=stable"
   }
 }

@@ -79,10 +79,10 @@ const iconJson = {
 await Bun.write("postmortem.icon/icon.json", JSON.stringify(iconJson, null, 2) + "\n");
 console.log("wrote postmortem.icon/");
 
-// Windows and Linux take one flat PNG: the light version on a rounded square.
+// Windows and Linux take one flat PNG: the light version on a rounded square. 256px is the most Windows accepts.
 const inner = (svg: string) => svg.replace(/<svg[^>]*>/, "").replace("</svg>\n", "");
 const flat = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
 <rect width="${size}" height="${size}" rx="230" fill="#ffffff"/>${inner(dotsSvg(false, "#e6e6e6"))}${inner(dotsSvg(true, "#ff0d50"))}</svg>`;
-const converted = Bun.spawnSync(["rsvg-convert", "-w", "512", "-h", "512", "-o", "icon.png"], { stdin: new TextEncoder().encode(flat) });
+const converted = Bun.spawnSync(["rsvg-convert", "-w", "256", "-h", "256", "-o", "icon.png"], { stdin: new TextEncoder().encode(flat) });
 if (converted.exitCode !== 0) throw new Error(`rsvg-convert failed: ${converted.stderr}`);
 console.log("wrote icon.png");
