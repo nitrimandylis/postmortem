@@ -23,7 +23,8 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
   - **Edit:** standard roles
   - **View:** Actual Size ⌘0, Zoom In ⌘=, Zoom Out ⌘−, Toggle Dark Mode, Mute Sound
   - **Window:** Minimize ⌘M, Zoom, Bring All to Front
-- Windows and Linux: the page handles the Ctrl shortcuts (the native menu is Mac only, since it can't be tested there).
+- Windows: the same menu to click (File, View), without accelerators so the page's Ctrl shortcuts don't fire twice. Untested, there is no Windows machine here.
+- Linux: no menu bar. Electrobun leaves application menus unwired on Linux on purpose (its proc/linux.md), so the page's Ctrl shortcuts cover it.
 - Web version fallback: the page handles ⌘/Ctrl + , − = 0, plus bare − and + when no text field has focus.
 - UI size steps: 80, 90, 100, 110, 125, 150%, applied with CSS `zoom` on the window.
 
@@ -51,9 +52,10 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - `bun scripts/diff.ts`: for every `fixtures/*.expected.json`, analyse (or read the cached `.normal.json`), then print our count vs chess.com per label and side, plus accuracy. End with the total error per label across all fixtures, signed, so it shows which labels run high.
 - chess.com's "tricky" label: skipped until a fixture shows a nonzero count.
 
-## 7. Calibration: waiting for games
+## 7. Calibration: proposal ready, waiting for Nick's approval and more games
 - Nick sends each new game and its Game Review screenshot by hand. Claude writes the `.pgn` and `.expected.json`.
 - Once the diff shows a clear bias, propose rating-curve changes in `src/score.ts` as a diff for Nick to approve. Never change scoring silently.
+- Proposal (2026-12-21, from `bun scripts/diff.ts` on 5 games): rating factor `rating / 2000` -> `rating / 1000`, good cutoff 0.05 -> 0.04, inaccuracy cutoff 0.10 -> 0.07. Total label error 137 -> 103, mistakes -25 -> 0, inaccuracy +11 -> +1. Excellent stays +14 (a best/excellent split issue, separate). All fixtures are rated 550-1100, so higher ratings are untested. Not applied.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.

@@ -91,6 +91,39 @@ if (isMac) {
     },
   ]);
 
+}
+
+// ---------- menu bar (Windows) ----------
+// The same actions to click, but no accelerators: on Windows the page handles Ctrl+, Ctrl+= Ctrl+- Ctrl+0
+// itself, and a menu shortcut as well would fire each one twice. Linux gets no menu: Electrobun leaves
+// application menus unwired there on purpose (see its proc/linux.md), so the page shortcuts are all it has.
+if (process.platform === "win32") {
+  ApplicationMenu.setApplicationMenu([
+    {
+      label: "File",
+      submenu: [
+        { label: "Settings…", action: "settings" },
+        { label: "Check for Updates…", action: "check-updates" },
+        { type: "divider" },
+        { role: "quit", label: "Exit" },
+      ],
+    },
+    {
+      label: "View",
+      submenu: [
+        { label: "Actual Size", action: "zoomReset" },
+        { label: "Zoom In", action: "zoomIn" },
+        { label: "Zoom Out", action: "zoomOut" },
+        { type: "divider" },
+        { label: "Toggle Dark Mode", action: "toggleTheme" },
+        { label: "Mute Sound", action: "toggleSound" },
+      ],
+    },
+  ]);
+}
+
+// Clicks from either menu bar.
+if (isMac || process.platform === "win32") {
   ApplicationMenu.on("application-menu-clicked", (event) => {
     const action = (event as { data: { action: string } }).data.action;
     if (action === "check-updates") {
