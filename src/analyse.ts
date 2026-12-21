@@ -2,7 +2,7 @@
 
 import { Chess } from "chess.js";
 import { availableParallelism } from "node:os";
-import { Engine, type Line, type Score } from "./engine";
+import { Engine, requireProgram, type Line, type Score } from "./engine";
 import type { MoveInput } from "./score";
 
 const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -51,6 +51,7 @@ export type Quality = keyof typeof QUALITY;
 type Report = (progress: string) => void;
 
 async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string, report?: Report): Promise<Line[][]> {
+  requireProgram("stockfish", "brew install stockfish");
   const results: Line[][] = new Array(fens.length);
   const workers = Math.max(1, availableParallelism() - 1);
   let next = 0;

@@ -340,7 +340,9 @@ function heat(loss) {
   return `rgba(255, 13, 80, ${(0.10 + strength * 0.55).toFixed(2)})`;
 }
 function setStatus(text) {
-  document.getElementById("status").textContent = text;
+  const status = document.getElementById("status");
+  status.textContent = text;
+  status.title = text; // full text on hover when a narrow window cuts it off
 }
 async function api(path) {
   const response = await fetch(path);

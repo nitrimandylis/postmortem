@@ -7,6 +7,14 @@ export type Line = {
   moves: string[]; // principal variation in UCI notation, e.g. ["e2e4", "e7e5"]
 };
 
+// Throws a readable error when a program the app runs is not installed, instead of Bun's "Executable not found".
+// PATH is passed in because Bun.which, like Bun.spawn, ignores changes desktop.ts makes to process.env.PATH.
+export function requireProgram(name: string, install: string) {
+  if (!Bun.which(name, { PATH: process.env.PATH })) {
+    throw new Error(`${name} is not installed. Install it with: ${install}`);
+  }
+}
+
 export class Engine {
   private proc = Bun.spawn(["stockfish"], { stdin: "pipe", stdout: "pipe", env: process.env }); // env: so the PATH desktop.ts sets is used
   private reader = this.proc.stdout.getReader();

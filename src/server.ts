@@ -5,7 +5,7 @@ import { Chess } from "chess.js";
 import { tmpdir } from "node:os";
 import { analysePgn, materialBalance } from "./analyse";
 import { countBookPlies } from "./book";
-import type { Score } from "./engine";
+import { requireProgram, type Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
@@ -299,6 +299,7 @@ async function explain(id: string, ply: number): Promise<string> {
     "The player is 'you', the other side is 'they'.";
 
   // Runs outside the repo with no tools and no MCP servers, so it starts fast and only writes text.
+  requireProgram("claude", "brew install --cask claude-code");
   const claude = Bun.spawn(
     ["claude", "-p", facts.join("\n"), "--model", "opus", "--system-prompt", instructions, "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
     { cwd: tmpdir(), stdout: "pipe", stderr: "pipe", env: process.env }, // env: so the PATH desktop.ts sets is used
