@@ -1,60 +1,80 @@
 // The local web app. Run `bun src/server.ts`, then open http://localhost:4747
-// Serves app.html and three JSON routes: recent games, one game's review, one move explained.
+// Serves app.html and the JSON routes below: game lists (chess.com, Lichess, pasted PGNs),
+// one game's review, one move explained, and the settings the server needs.
 
 import { Chess } from "chess.js";
+import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { analysePgn, materialBalance } from "./analyse";
+import { analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
 import { countBookPlies } from "./book";
 import { requireProgram, type Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
-// The desktop app points this at its own data folder (see desktop.ts).
-const CACHE = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.url).pathname;
+// Everything the app saves lives here. The desktop app points it at its own data folder (see desktop.ts).
+// games/ holds engine results (the part "Clear cache" deletes), settings.json and pasted.json sit beside it.
+const DATA = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.url).pathname;
+const GAMES_DIR = `${DATA}games/`;
+const SETTINGS_FILE = `${DATA}settings.json`;
+const PASTED_FILE = `${DATA}pasted.json`;
 
-// ---------- chess.com ----------
+// ---------- settings ----------
+// Only the settings the server needs. The rest (colors, sound, size...) live in the page.
 
-// The parts of chess.com's public game JSON that we use.
-type Player = { username: string; rating: number; result: string };
-type Game = {
-  url: string;
-  pgn: string;
-  rules: string; // "chess", or a variant like "chess960"
-  time_control: string; // "180", "600+5", or "1/86400" for daily games
-  end_time: number; // seconds since 1970
-  white: Player;
-  black: Player;
+type Settings = {
+  quality: Quality; // how hard the engine looks at each position
+  rating: number | null; // "judge moves as a ___ player", null = use the players' own ratings
+  updates: boolean; // the desktop app checks for a new release on launch
 };
+const DEFAULT_SETTINGS: Settings = { quality: "fast", rating: null, updates: true };
 
-// Every game we have listed, by id, with the username it was listed for.
-// Reviews look games up here, so the browser never sends us a PGN or a file name.
-const known = new Map<string, { game: Game; user: string }>();
-
-async function fetchJson(url: string): Promise<any> {
-  const response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)" } });
-  if (response.status === 404) throw new Error("chess.com does not know that username");
-  if (!response.ok) throw new Error(`chess.com answered ${response.status}`);
-  return response.json();
-}
-
-// "https://www.chess.com/game/live/123" -> "live-123"
-function gameId(game: Game): string {
-  return game.url.split("/").slice(-2).join("-");
-}
-
-// The newest 30 standard games, from the last two monthly archives.
-async function recentGames(user: string): Promise<Game[]> {
-  const list = await fetchJson(`https://api.chess.com/pub/player/${user}/games/archives`);
-  const months: string[] = list.archives.slice(-2);
-  const games: Game[] = [];
-  for (const month of months) {
-    const archive = await fetchJson(month);
-    for (const game of archive.games as Game[]) {
-      if (game.rules === "chess" && game.pgn) games.push(game);
-    }
+async function readSettings(): Promise<Settings> {
+  try {
+    return { ...DEFAULT_SETTINGS, ...(await Bun.file(SETTINGS_FILE).json()) };
+  } catch {
+    return { ...DEFAULT_SETTINGS }; // no file yet, or a broken one
   }
-  games.sort((a, b) => b.end_time - a.end_time);
-  return games.slice(0, 30);
+}
+
+// Checks every field, since this comes from the page.
+async function saveSettings(input: any): Promise<Settings> {
+  const settings = await readSettings();
+  if (input.quality !== undefined) {
+    if (!(input.quality in QUALITY)) throw new Error("Quality must be fast, normal or deep");
+    settings.quality = input.quality;
+  }
+  if (input.rating !== undefined) {
+    if (input.rating !== null && !(Number.isInteger(input.rating) && input.rating >= 100 && input.rating <= 3500)) {
+      throw new Error("Rating must be a whole number from 100 to 3500");
+    }
+    settings.rating = input.rating;
+  }
+  if (input.updates !== undefined) settings.updates = Boolean(input.updates);
+  await Bun.write(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+  return settings;
+}
+
+// ---------- games, from any site ----------
+
+type Side = { name: string; rating: number };
+type Site = "chesscom" | "lichess" | "pgn";
+// One game, whatever site it came from. Reviews look games up by id, so the page never sends us a file name.
+type Entry = {
+  pgn: string;
+  site: Site;
+  white: Side;
+  black: Side;
+  you: "w" | "b";
+  outcome: string; // "Won by resignation", from your side
+  timeControl: string; // "10 min", "3+2", "daily", or "" when unknown
+  date: string; // "Dec 21", or "" when unknown
+};
+const known = new Map<string, Entry>();
+
+// One row of the sidebar list.
+function row(id: string, entry: Entry, accuracy: number | null) {
+  const opponent = entry.you === "w" ? entry.black.name : entry.white.name;
+  return { id, opponent, outcome: entry.outcome, date: entry.date, accuracy };
 }
 
 const ENDINGS: Record<string, string> = {
@@ -63,37 +83,245 @@ const ENDINGS: Record<string, string> = {
   "50move": "the 50-move rule", timevsinsufficient: "timeout vs insufficient material",
 };
 
-// "Won by resignation", "Lost by checkmate", "Draw by repetition", from `you`'s side.
-function outcome(game: Game, you: "w" | "b"): string {
-  const mine = you === "w" ? game.white.result : game.black.result;
-  const theirs = you === "w" ? game.black.result : game.white.result;
-  if (mine === "win") return `Won by ${ENDINGS[theirs] ?? theirs}`;
-  if (theirs === "win") return `Lost by ${ENDINGS[mine] ?? mine}`;
-  return `Draw by ${ENDINGS[mine] ?? mine}`;
-}
-
+// "180" -> "3 min", "180+2" -> "3+2", "15+0" -> "15 s+0", "1/86400" -> "daily". Anything else -> "".
 function timeControl(text: string): string {
   if (text.includes("/")) return "daily";
   const [base, increment] = text.split("+");
-  const minutes = Number(base) / 60;
-  return increment ? `${minutes}+${increment}` : `${minutes} min`;
+  const seconds = Number(base);
+  if (!Number.isFinite(seconds) || seconds <= 0) return "";
+  const start = seconds < 60 ? `${seconds} s` : `${seconds / 60}`; // bullet under a minute reads "15 s+0"
+  if (increment) return `${start}+${increment}`;
+  return seconds < 60 ? start : `${start} min`;
 }
 
-function shortDate(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleDateString("en", { month: "short", day: "numeric" });
+function shortDate(milliseconds: number): string {
+  return new Date(milliseconds).toLocaleDateString("en", { month: "short", day: "numeric" });
 }
 
-function sideOf(game: Game, user: string): "w" | "b" {
-  return game.white.username.toLowerCase() === user.toLowerCase() ? "w" : "b";
+async function fetchJson(url: string, site: string): Promise<any> {
+  const response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)" } });
+  if (response.status === 404) throw new Error(`${site} does not know that username`);
+  if (!response.ok) throw new Error(`${site} answered ${response.status}`);
+  return response.json();
+}
+
+// ---------- chess.com ----------
+
+// The parts of chess.com's public game JSON that we use.
+type ChesscomPlayer = { username: string; rating: number; result: string };
+type ChesscomGame = {
+  url: string; pgn: string; rules: string; time_control: string; end_time: number;
+  white: ChesscomPlayer; black: ChesscomPlayer;
+};
+
+function chesscomEntry(game: ChesscomGame, user: string): Entry {
+  const you = game.white.username.toLowerCase() === user.toLowerCase() ? "w" : "b";
+  const mine = you === "w" ? game.white.result : game.black.result;
+  const theirs = you === "w" ? game.black.result : game.white.result;
+  let outcome = `Draw by ${ENDINGS[mine] ?? mine}`;
+  if (mine === "win") outcome = `Won by ${ENDINGS[theirs] ?? theirs}`;
+  if (theirs === "win") outcome = `Lost by ${ENDINGS[mine] ?? mine}`;
+  return {
+    pgn: game.pgn,
+    site: "chesscom",
+    white: { name: game.white.username, rating: game.white.rating },
+    black: { name: game.black.username, rating: game.black.rating },
+    you,
+    outcome,
+    timeControl: timeControl(game.time_control),
+    date: shortDate(game.end_time * 1000),
+  };
+}
+
+// chess.com keeps one archive per month, and a month can hold no standard games at all.
+// A page reads months from newest to oldest until it has 20 games or runs out:
+// at least two months on the first page, at least one after that.
+// `cursor` is how many months earlier pages already read.
+async function chesscomGames(user: string, cursor: string | null) {
+  const list = await fetchJson(`https://api.chess.com/pub/player/${user}/games/archives`, "chess.com");
+  const archives: string[] = list.archives;
+  let loaded = cursor ? Number(cursor) : 0;
+  const atLeast = loaded === 0 ? 2 : 1;
+
+  const games: ChesscomGame[] = [];
+  let read = 0;
+  while (loaded < archives.length && (read < atLeast || games.length < 20)) {
+    const month = archives[archives.length - 1 - loaded]!;
+    const archive = await fetchJson(month, "chess.com");
+    for (const game of archive.games as ChesscomGame[]) {
+      if (game.rules === "chess" && game.pgn) games.push(game);
+    }
+    loaded++;
+    read++;
+  }
+  games.sort((a, b) => b.end_time - a.end_time);
+
+  const rows = [];
+  for (const game of games) {
+    const id = game.url.split("/").slice(-2).join("-"); // ".../game/live/123" -> "live-123"
+    const entry = chesscomEntry(game, user);
+    known.set(id, entry);
+    rows.push(row(id, entry, await cachedAccuracy(id)));
+  }
+  return { games: rows, next: loaded < archives.length ? String(loaded) : null };
+}
+
+// ---------- Lichess ----------
+
+type LichessPlayer = { user?: { name: string }; rating?: number; aiLevel?: number };
+type LichessGame = {
+  id: string; variant: string; status: string; createdAt: number; lastMoveAt: number; pgn?: string;
+  winner?: "white" | "black"; clock?: { initial: number; increment: number };
+  players: { white: LichessPlayer; black: LichessPlayer };
+};
+
+const LICHESS_ENDINGS: Record<string, string> = {
+  mate: "checkmate", resign: "resignation", outoftime: "timeout", timeout: "abandonment",
+  draw: "agreement", stalemate: "stalemate",
+};
+// ponytail: Lichess ratings run roughly 350 above chess.com's at club level. The labels were tuned on
+// chess.com ratings, so a Lichess rating is lowered by this much before scoring. A real per-rating
+// conversion table would be better if Lichess reviews look off.
+const LICHESS_OFFSET = 350;
+
+function lichessSide(player: LichessPlayer): Side {
+  if (player.user) return { name: player.user.name, rating: player.rating ?? 1500 };
+  return { name: `Stockfish level ${player.aiLevel ?? "?"}`, rating: 1500 };
+}
+
+function lichessEntry(game: LichessGame, user: string): Entry {
+  const white = lichessSide(game.players.white);
+  const black = lichessSide(game.players.black);
+  const you = white.name.toLowerCase() === user.toLowerCase() ? "w" : "b";
+  const how = LICHESS_ENDINGS[game.status] ?? game.status;
+  let outcome = `Draw by ${how}`;
+  if (game.winner) outcome = (game.winner === "white") === (you === "w") ? `Won by ${how}` : `Lost by ${how}`;
+  const clock = game.clock ? timeControl(`${game.clock.initial}+${game.clock.increment}`) : "daily";
+  return { pgn: game.pgn!, site: "lichess", white, black, you, outcome, timeControl: clock, date: shortDate(game.lastMoveAt) };
+}
+
+// 30 games a page, newest first. `cursor` is a time: the next page holds games started before it.
+async function lichessGames(user: string, cursor: string | null) {
+  let url = `https://lichess.org/api/games/user/${user}?max=30&pgnInJson=true&clocks=false&evals=false`;
+  if (cursor) url += `&until=${Number(cursor)}`;
+  const response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)", Accept: "application/x-ndjson" } });
+  if (response.status === 404) throw new Error("Lichess does not know that username");
+  if (!response.ok) throw new Error(`Lichess answered ${response.status}`);
+  // One game per line.
+  const lines = (await response.text()).split("\n").filter((line) => line.trim() !== "");
+  const games = lines.map((line) => JSON.parse(line) as LichessGame);
+
+  const rows = [];
+  for (const game of games) {
+    if (game.variant !== "standard" || !game.pgn || game.status === "aborted" || game.status === "noStart") continue;
+    const id = `lichess-${game.id}`;
+    const entry = lichessEntry(game, user);
+    known.set(id, entry);
+    rows.push(row(id, entry, await cachedAccuracy(id)));
+  }
+  const oldest = games[games.length - 1];
+  return { games: rows, next: games.length === 30 && oldest ? String(oldest.createdAt - 1) : null };
+}
+
+// ---------- pasted PGNs ----------
+// Kept in pasted.json, so they stay in the sidebar after a restart.
+
+type Pasted = { id: string; pgn: string; you: "w" | "b"; added: number };
+
+async function readPasted(): Promise<Pasted[]> {
+  try {
+    return await Bun.file(PASTED_FILE).json();
+  } catch {
+    return [];
+  }
+}
+
+function pastedEntry(pgn: string, you: "w" | "b"): Entry {
+  const chess = new Chess();
+  chess.loadPgn(pgn); // throws on a PGN it can't read
+  const headers = chess.getHeaders();
+  const side = (name: string | undefined, elo: string | undefined, fallback: string): Side => ({
+    name: name && name !== "?" ? name : fallback,
+    rating: Number(elo) || 1500,
+  });
+  const result = headers.Result ?? "*";
+  let outcome = "Unfinished";
+  if (result === "1/2-1/2") outcome = "Draw";
+  if (result === "1-0") outcome = you === "w" ? "Won" : "Lost";
+  if (result === "0-1") outcome = you === "b" ? "Won" : "Lost";
+  // PGN dates look like "2026.12.21", with ?? for unknown parts.
+  const [year, month, day] = (headers.Date ?? "").split(".").map(Number);
+  const date = year && month && day ? shortDate(new Date(year, month - 1, day).getTime()) : "";
+  return {
+    pgn,
+    site: "pgn",
+    white: side(headers.White, headers.WhiteElo, "White"),
+    black: side(headers.Black, headers.BlackElo, "Black"),
+    you,
+    outcome,
+    timeControl: timeControl(headers.TimeControl ?? ""),
+    date,
+  };
+}
+
+// Adds a pasted game. `names` are the usernames saved in the page: if one matches a player,
+// that side is you. Otherwise `fallback` (the White / Black toggle in the paste box) decides.
+async function addPasted(pgn: string, names: string[], fallback: "w" | "b") {
+  if (typeof pgn !== "string" || pgn.length > 200_000) throw new Error("That PGN is too long");
+  let entry: Entry;
+  try {
+    entry = pastedEntry(pgn, fallback);
+  } catch {
+    throw new Error("That doesn't look like a PGN");
+  }
+  const chess = new Chess();
+  chess.loadPgn(pgn);
+  if (chess.history().length < 2) throw new Error("That game has no moves to review");
+  const lower = names.filter((n) => typeof n === "string" && n !== "").map((n) => n.toLowerCase());
+  let you = fallback;
+  if (lower.includes(entry.white.name.toLowerCase())) you = "w";
+  else if (lower.includes(entry.black.name.toLowerCase())) you = "b";
+  entry = pastedEntry(pgn, you);
+
+  const id = `pgn-${Bun.hash(pgn).toString(36)}`;
+  const pasted = (await readPasted()).filter((p) => p.id !== id);
+  pasted.unshift({ id, pgn, you, added: Date.now() });
+  await Bun.write(PASTED_FILE, JSON.stringify(pasted));
+  known.set(id, entry);
+  return row(id, entry, await cachedAccuracy(id));
+}
+
+async function listPasted() {
+  const rows = [];
+  for (const p of await readPasted()) {
+    const entry = pastedEntry(p.pgn, p.you);
+    known.set(p.id, entry);
+    rows.push(row(p.id, entry, await cachedAccuracy(p.id)));
+  }
+  return rows;
+}
+
+async function removePasted(id: string) {
+  const pasted = (await readPasted()).filter((p) => p.id !== id);
+  await Bun.write(PASTED_FILE, JSON.stringify(pasted));
+  known.delete(id);
 }
 
 // ---------- review ----------
 
-function cacheFile(id: string) {
-  return Bun.file(`${CACHE}${id}.json`);
+// Engine results, one file per game and quality, like the CLI does.
+async function cacheFile(id: string) {
+  const { quality } = await readSettings();
+  return Bun.file(`${GAMES_DIR}${id}.${quality}.json`);
 }
 
-// Engine results are cached per game, like the CLI does, so only the first open is slow.
+// The sidebar shows your accuracy only for games already analysed at the current quality.
+async function cachedAccuracy(id: string): Promise<number | null> {
+  if (!(await (await cacheFile(id)).exists())) return null;
+  const reviewed = await review(id);
+  return reviewed.you === "w" ? reviewed.white.accuracy : reviewed.black.accuracy;
+}
+
 // One analysis runs at a time: each already uses every core.
 let queue: Promise<unknown> = Promise.resolve();
 let wanted = ""; // the game the browser asked for last
@@ -101,16 +329,16 @@ let progress = ""; // how far the running analysis is, e.g. "pass 1 12/57"
 
 async function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
   // A cached game answers straight away, without waiting behind a running analysis.
-  const file = cacheFile(id);
+  const file = await cacheFile(id);
   if (await file.exists()) {
     const cached = (await file.json()) as MoveInput[];
     if (cached[0]?.bestLine) return cached; // older caches have no engine lines: analyse again
   }
+  const { quality } = await readSettings();
   const run = queue.then(async () => {
     // Clicking through several games queues them all. Only the last one clicked is worth analysing.
     if (id !== wanted) throw new Error("Skipped, another game was picked");
-    // "fast" (300k nodes a position) keeps a first open to a few seconds.
-    const inputs = await analysePgn(pgn, "fast", (text) => (progress = text));
+    const inputs = await analysePgn(pgn, quality, (text) => (progress = text));
     progress = "";
     await Bun.write(file, JSON.stringify(inputs));
     return inputs;
@@ -119,38 +347,51 @@ async function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
   return run;
 }
 
-function moveNumber(ply: number, color: "w" | "b"): string {
-  return color === "w" ? `${Math.ceil(ply / 2)}.` : `${Math.ceil(ply / 2)}...`;
+// The rating a move is judged at: the override from Settings, or the player's own rating
+// (lowered for Lichess, see LICHESS_OFFSET).
+function judgeRating(entry: Entry, color: "w" | "b", override: number | null): number {
+  if (override !== null) return override;
+  const rating = color === "w" ? entry.white.rating : entry.black.rating;
+  return entry.site === "lichess" ? rating - LICHESS_OFFSET : rating;
 }
 
-async function review(id: string) {
+// `you` lets the board's flip button swap sides; without it the game's own side is used.
+async function review(id: string, you?: "w" | "b") {
   const entry = known.get(id);
   if (!entry) throw new Error("Unknown game, reload the list");
-  const { game, user } = entry;
+  const me = you ?? entry.you;
 
   const chess = new Chess();
-  chess.loadPgn(game.pgn);
+  chess.loadPgn(entry.pgn);
   const history = chess.history({ verbose: true });
   if (history.length < 2) throw new Error("This game has no moves to review");
 
-  const inputs = await engineResults(id, game.pgn);
-  const bookPlies = await countBookPlies(game.pgn);
-  for (const m of inputs) m.book = m.ply <= bookPlies;
+  const inputs = await engineResults(id, entry.pgn);
+  const bookPlies = await countBookPlies(entry.pgn);
+  const { rating } = await readSettings();
+  for (const m of inputs) {
+    m.book = m.ply <= bookPlies;
+    m.rating = judgeRating(entry, m.color, rating);
+  }
   const results = scoreMoves(inputs);
 
-  const you = sideOf(game, user);
   const key = keyMoments(results);
   const side = (color: "w" | "b") => ({
-    name: color === "w" ? game.white.username : game.black.username,
-    elo: color === "w" ? game.white.rating : game.black.rating,
+    name: color === "w" ? entry.white.name : entry.black.name,
+    elo: color === "w" ? entry.white.rating : entry.black.rating,
     accuracy: gameAccuracy(results, color),
     counts: countLabels(results, color),
   });
 
+  // The outcome is written from the game's own side, so it is rewritten when the board is flipped.
+  let outcome = entry.outcome;
+  if (me !== entry.you && outcome.startsWith("Won")) outcome = "Lost" + outcome.slice(3);
+  else if (me !== entry.you && outcome.startsWith("Lost")) outcome = "Won" + outcome.slice(4);
+
   return {
     id,
-    you,
-    meta: [outcome(game, you), timeControl(game.time_control), `${Math.ceil(history.length / 2)} moves`, shortDate(game.end_time)].join(" · "),
+    you: me,
+    meta: [outcome, entry.timeControl, `${Math.ceil(history.length / 2)} moves`, entry.date].filter(Boolean).join(" · "),
     white: side("w"),
     black: side("b"),
     moves: results.map((r, i) => {
@@ -178,28 +419,16 @@ async function review(id: string) {
   };
 }
 
-// The sidebar list. Accuracy is filled in only for games already analysed.
-async function listGames(user: string) {
-  const games = await recentGames(user);
-  const rows = [];
-  for (const game of games) {
-    const id = gameId(game);
-    known.set(id, { game, user });
-    const you = sideOf(game, user);
-    let accuracy: number | null = null;
-    if (await cacheFile(id).exists()) {
-      const reviewed = await review(id);
-      accuracy = you === "w" ? reviewed.white.accuracy : reviewed.black.accuracy;
-    }
-    rows.push({
-      id,
-      opponent: you === "w" ? game.black.username : game.white.username,
-      outcome: outcome(game, you),
-      date: shortDate(game.end_time),
-      accuracy,
-    });
+// ---------- cache ----------
+
+async function cacheBytes(): Promise<number> {
+  let total = 0;
+  try {
+    for (const name of await readdir(GAMES_DIR)) total += (await stat(GAMES_DIR + name)).size;
+  } catch {
+    // no games analysed yet
   }
-  return rows;
+  return total;
 }
 
 // ---------- engine lines as text ----------
@@ -250,13 +479,12 @@ function materialChange(fen: string, sans: string[], color: "w" | "b"): number {
 // Asks Claude about one move. Claude gets the position, the engine's two lines and the material
 // count at the end of each, all checked here, so it explains the engine's verdict in words
 // instead of inventing its own chess.
-async function explain(id: string, ply: number): Promise<string> {
-  const reviewed = await review(id);
+async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string> {
+  const reviewed = await review(id, you);
   const move = reviewed.moves[ply - 1];
   if (!move) throw new Error("No such move");
-  const { game } = known.get(id)!;
   const chess = new Chess();
-  chess.loadPgn(game.pgn);
+  chess.loadPgn(known.get(id)!.pgn);
   const history = chess.history({ verbose: true });
   const played = history[ply - 1]!;
   const mover = played.color;
@@ -313,6 +541,18 @@ async function explain(id: string, ply: number): Promise<string> {
 
 // ---------- server ----------
 
+function sideParam(url: URL): "w" | "b" | undefined {
+  const you = url.searchParams.get("you");
+  return you === "w" || you === "b" ? you : undefined;
+}
+
+await mkdir(GAMES_DIR, { recursive: true });
+// Before v0.1.2 every analysis was "fast" and sat straight in the data folder as <id>.json.
+for (const name of await readdir(DATA)) {
+  if (!name.endsWith(".json") || name === "settings.json" || name === "pasted.json") continue;
+  await rename(DATA + name, `${GAMES_DIR}${name.replace(/\.json$/, "")}.fast.json`);
+}
+
 Bun.serve({
   hostname: "127.0.0.1", // this machine only
   port: PORT,
@@ -320,24 +560,60 @@ Bun.serve({
   async fetch(request) {
     const url = new URL(request.url);
     try {
+      // Anything that changes something must send JSON. A browser only sends that cross-site after asking
+      // first (a preflight we never answer), so other websites can't post to this server.
+      if (request.method === "POST" && request.headers.get("content-type") !== "application/json") {
+        return Response.json({ error: "Send JSON" }, { status: 415 });
+      }
+      const body = request.method === "POST" ? await request.json() : {};
+
       if (url.pathname === "/") {
         return new Response(Bun.file(new URL("./app.html", import.meta.url)));
       }
       if (url.pathname === "/api/games") {
         const user = url.searchParams.get("user") ?? "";
-        if (!/^[\w-]+$/.test(user)) throw new Error("That is not a chess.com username");
-        return Response.json(await listGames(user));
+        const site = url.searchParams.get("site") === "lichess" ? "lichess" : "chesscom";
+        const cursor = url.searchParams.get("cursor");
+        if (!/^[\w-]+$/.test(user)) throw new Error("That is not a username");
+        if (cursor !== null && !/^\d+$/.test(cursor)) throw new Error("Bad page");
+        return Response.json(site === "lichess" ? await lichessGames(user, cursor) : await chesscomGames(user, cursor));
+      }
+      if (url.pathname === "/api/pasted" && request.method === "GET") {
+        return Response.json(await listPasted());
+      }
+      if (url.pathname === "/api/pasted" && request.method === "POST") {
+        const fallback = body.you === "b" ? "b" : "w";
+        const names = Array.isArray(body.names) ? body.names : [];
+        return Response.json(await addPasted(body.pgn, names, fallback));
+      }
+      if (url.pathname === "/api/pasted/remove" && request.method === "POST") {
+        await removePasted(String(body.id));
+        return Response.json({ ok: true });
       }
       if (url.pathname === "/api/review") {
         wanted = url.searchParams.get("id") ?? "";
-        return Response.json(await review(wanted));
+        return Response.json(await review(wanted, sideParam(url)));
       }
       if (url.pathname === "/api/progress") {
         return Response.json({ text: progress });
       }
       if (url.pathname === "/api/explain") {
-        const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")));
+        const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")), sideParam(url));
         return Response.json({ text });
+      }
+      if (url.pathname === "/api/settings" && request.method === "GET") {
+        return Response.json(await readSettings());
+      }
+      if (url.pathname === "/api/settings" && request.method === "POST") {
+        return Response.json(await saveSettings(body));
+      }
+      if (url.pathname === "/api/cache" && request.method === "GET") {
+        return Response.json({ bytes: await cacheBytes() });
+      }
+      if (url.pathname === "/api/cache/clear" && request.method === "POST") {
+        await rm(GAMES_DIR, { recursive: true, force: true });
+        await mkdir(GAMES_DIR, { recursive: true });
+        return Response.json({ bytes: 0 });
       }
       return new Response("Not found", { status: 404 });
     } catch (error) {

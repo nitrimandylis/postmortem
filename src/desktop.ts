@@ -1,7 +1,7 @@
 // The desktop app: starts the same local server as `bun src/server.ts`, then opens it in a native window.
 // Run with `bunx electrobun dev`, package with `bunx electrobun build --env=stable`.
 
-import { BrowserWindow, Updater, Utils } from "electrobun/main";
+import { ApplicationMenu, BrowserWindow, Updater, Utils } from "electrobun/main";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
@@ -13,8 +13,9 @@ const extraFolders = [join(homedir(), ".local", "bin")];
 if (isMac) extraFolders.push("/opt/homebrew/bin", "/usr/local/bin");
 if (process.platform === "linux") extraFolders.push("/usr/local/bin", "/usr/games");
 process.env.PATH = [...extraFolders, process.env.PATH].join(delimiter);
-// Engine results go in the app's own data folder, not inside the app bundle.
-process.env.POSTMORTEM_CACHE = join(Utils.paths.userData, "cache") + "/";
+// Engine results and settings go in the app's own data folder, not inside the app bundle.
+const dataFolder = join(Utils.paths.userData, "cache") + "/";
+process.env.POSTMORTEM_CACHE = dataFolder;
 
 // Imported here, not at the top, so the two settings above are in place before the server reads them.
 try {
@@ -24,20 +25,95 @@ try {
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
 }
 
-new BrowserWindow({
+// ?app=1 tells the page it runs in the desktop app (so it shows the updates setting).
+// On the Mac the page's own titlebar sits beside the traffic lights, and the menu bar owns the ⌘ shortcuts
+// (?desktop=1 does both). Windows and Linux keep the system titlebar and the page handles Ctrl shortcuts.
+const win = new BrowserWindow({
   title: "postmortem",
-  // On the Mac the page's own titlebar sits beside the traffic lights (?desktop=1 makes room for them).
-  // Windows and Linux have no inset controls, so they keep the normal system titlebar.
-  url: isMac ? "http://localhost:4747/?desktop=1" : "http://localhost:4747/",
+  url: isMac ? "http://localhost:4747/?desktop=1&app=1" : "http://localhost:4747/?app=1",
   frame: { width: 1280, height: 860 },
   titleBarStyle: isMac ? "hiddenInset" : "default",
 });
 
+// ---------- menu bar (Mac) ----------
+// Items with an `action` are handled by the page: the click is passed on to window.menuAction in app.html.
+// Items with a `role` are the system's own (copy, paste, minimize...).
+if (isMac) {
+  ApplicationMenu.setApplicationMenu([
+    {
+      label: "postmortem",
+      submenu: [
+        { role: "about", label: "About postmortem" },
+        { type: "divider" },
+        { label: "Settings…", action: "settings", accelerator: "CommandOrControl+," },
+        { label: "Check for Updates…", action: "check-updates" },
+        { type: "divider" },
+        { role: "hide", label: "Hide postmortem", accelerator: "CommandOrControl+h" },
+        { role: "hideOthers", accelerator: "CommandOrControl+Alt+h" },
+        { role: "showAll" },
+        { type: "divider" },
+        { role: "quit", label: "Quit postmortem", accelerator: "CommandOrControl+q" },
+      ],
+    },
+    {
+      label: "Edit",
+      submenu: [
+        { role: "undo", accelerator: "CommandOrControl+z" },
+        { role: "redo", accelerator: "CommandOrControl+Shift+z" },
+        { type: "divider" },
+        { role: "cut", accelerator: "CommandOrControl+x" },
+        { role: "copy", accelerator: "CommandOrControl+c" },
+        { role: "paste", accelerator: "CommandOrControl+v" },
+        { role: "selectAll", accelerator: "CommandOrControl+a" },
+      ],
+    },
+    {
+      label: "View",
+      submenu: [
+        { label: "Actual Size", action: "zoomReset", accelerator: "CommandOrControl+0" },
+        { label: "Zoom In", action: "zoomIn", accelerator: "CommandOrControl+=" },
+        { label: "Zoom Out", action: "zoomOut", accelerator: "CommandOrControl+-" },
+        { type: "divider" },
+        { label: "Toggle Dark Mode", action: "toggleTheme" },
+        { label: "Mute Sound", action: "toggleSound" },
+        { type: "divider" },
+        { role: "toggleFullScreen", accelerator: "CommandOrControl+Control+f" },
+      ],
+    },
+    {
+      label: "Window",
+      submenu: [
+        { role: "minimize", accelerator: "CommandOrControl+m" },
+        { role: "zoom" },
+        { type: "divider" },
+        { role: "bringAllToFront" },
+      ],
+    },
+  ]);
+
+  ApplicationMenu.on("application-menu-clicked", (event) => {
+    const action = (event as { data: { action: string } }).data.action;
+    if (action === "check-updates") {
+      offerUpdate(true).catch((error) => console.error("update check failed:", error));
+      return;
+    }
+    // The page's own function, called with the action's name (see "menu and keys" in app.html).
+    win.webview.executeJavascript(`window.menuAction(${JSON.stringify(action)})`);
+  });
+}
+
+// ---------- updates ----------
 // Look for a newer release on GitHub (release.baseUrl in electrobun.config.ts). Once it has
 // downloaded, ask before restarting. "Later" just means it asks again on the next launch.
-async function offerUpdate() {
+// `fromMenu` is true for "Check for Updates…", which also says when there is nothing new.
+async function offerUpdate(fromMenu: boolean) {
   const info = await Updater.checkForUpdate();
-  if (!info.updateAvailable) return;
+  if (!info.updateAvailable) {
+    if (fromMenu) {
+      await Utils.showMessageBox({ title: "No update", message: "postmortem is up to date.", buttons: ["OK"] });
+    }
+    return;
+  }
   await Updater.downloadUpdate();
   if (!Updater.updateInfo().updateReady) return;
   const choice = await Utils.showMessageBox({
@@ -50,4 +126,14 @@ async function offerUpdate() {
   });
   if (choice.response === 0) await Updater.applyUpdate();
 }
-offerUpdate().catch((error) => console.error("update check failed:", error));
+
+// The launch check can be turned off in Settings, which the server saves in settings.json.
+async function checkOnLaunch(): Promise<boolean> {
+  try {
+    const settings = await Bun.file(dataFolder + "settings.json").json();
+    return settings.updates !== false;
+  } catch {
+    return true; // no settings saved yet
+  }
+}
+if (await checkOnLaunch()) offerUpdate(false).catch((error) => console.error("update check failed:", error));

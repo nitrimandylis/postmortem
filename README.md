@@ -14,7 +14,7 @@
 
 ## ♟️ What is this
 
-postmortem is a local stand-in for chess.com's Game Review. Type a chess.com username, pick one of the last 30 games, and Stockfish running on your computer labels every move: Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder. The thresholds come from chess.com's published expected-points rules, adjusted for rating.
+postmortem is a local stand-in for chess.com's Game Review. Type a chess.com or Lichess username (or paste a PGN), pick a game, and Stockfish running on your computer labels every move: Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder. The thresholds come from chess.com's published expected-points rules, adjusted for rating.
 
 Accuracy uses Lichess's open formula, because chess.com's CAPS2 is secret. The main screen shows the five biggest swings in the game and a scorecard, with the full walkthrough below. An Explain button hands one moment to Claude with the engine lines and the material count, and gets back two sentences a coach might say.
 
@@ -36,7 +36,11 @@ white: accuracy 74.0   (chess.com 74.4)
 | 04 | **per-move lines** | the line that was played and the line the engine wanted, each with its eval, plus an arrow on the board |
 | 05 | **explain** | `claude -p` (Opus, no tools) gets the position and both lines, answers in about 6 s |
 | 06 | **cache** | engine results saved per game, so the second open is instant (the first is about 10 s at "fast") |
-| 07 | **auto-update** | the desktop app checks the latest GitHub release on launch and asks before restarting |
+| 07 | **label colors** | every move gets its color on the board, move list, graph and scorecard. Two palettes: green and pink ramps, or chess.com's |
+| 08 | **label walkthrough** | click a count (your 3 mistakes) or a label name, then up/down steps through just those moves |
+| 09 | **more sources** | chess.com, Lichess (ratings lowered 350 to match chess.com's scale), or a pasted or dropped PGN. Load older goes back month by month |
+| 10 | **settings** | ⌘, opens them: colors, arrow, analysis quality, a rating to judge moves at, appearance, sound, UI size (⌘− ⌘= ⌘0), cache |
+| 11 | **auto-update** | the desktop app checks the latest GitHub release on launch (can be turned off) and asks before restarting |
 
 ## 🚀 Run it
 
@@ -64,7 +68,7 @@ If a program is missing, the status line says which one and how to install it (i
 
 ```mermaid
 flowchart LR
-    A[chess.com public API] --> B[server.ts]
+    A[chess.com · Lichess · pasted PGN] --> B[server.ts]
     B --> C[analyse.ts: one Stockfish per core]
     C --> D[score.ts: labels + accuracy]
     D --> E[app.html]
@@ -77,10 +81,11 @@ flowchart LR
 | `src/analyse.ts` | runs one single-threaded Stockfish per cpu core over every position |
 | `src/engine.ts` | talks UCI to the native Stockfish binary |
 | `src/book.ts` | book-move matching by position |
-| `src/server.ts` | fetches games, caches results, serves the page on port 4747 |
+| `src/server.ts` | fetches games (chess.com, Lichess, pasted PGNs), caches results, keeps settings, serves the page on port 4747 |
 | `src/app.html` | the whole interface, one file |
-| `src/desktop.ts` | electrobun window around the same server, plus the updater |
+| `src/desktop.ts` | electrobun window around the same server, the Mac menu bar, plus the updater |
 | `src/cli.ts` | prints every label and, if a `.expected.json` sits beside the PGN, chess.com's numbers next to ours |
+| `scripts/diff.ts` | runs every fixture against chess.com's numbers and totals the difference per label |
 | `scripts/icon.ts` | draws the app icon (light and dark) |
 
 Releases: `bun pm version patch && git push --follow-tags`. GitHub Actions builds on all three systems and publishes the release.

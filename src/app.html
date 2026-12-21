@@ -27,6 +27,9 @@
     color-scheme: light;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* starts fast, so the UI answers at once */
     --ease-move: cubic-bezier(0.25, 0.8, 0.25, 1); /* a piece sliding to its square */
+    /* UI size: the whole page is scaled with `zoom`, and 100vh grows with it, so heights divide it back out */
+    --zoom: 1;
+    --vh: calc(100vh / var(--zoom));
   }
   /* dark: same system inverted, white's share of the graph stays the light side */
   @media (prefers-color-scheme: dark) {
@@ -41,6 +44,7 @@
     --line: #2a2a2a; --line-soft: #222222; --sq-light: #858585; --sq-dark: #5c5c5c;
     --on-ink: #0a0a0a; --graph-bg: #2b2b2b; --graph-fill: #d6d6d6; color-scheme: dark;
   }
+  html { zoom: var(--zoom); }
 
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -50,14 +54,14 @@
     -webkit-font-smoothing: antialiased;
     background: var(--page);
   }
-  button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
   button { cursor: pointer; }
   /* everything pressable gives a little under the pointer */
-  .step, .explain, .game, .theme { transition: transform .12s var(--ease-out), background-color .12s, border-color .12s; }
-  .step:active, .explain:active, .game:active, .theme:active { transform: scale(.97); }
+  .step, .explain, .game, .theme, .btn, .count, .lname { transition: transform .12s var(--ease-out), background-color .12s, border-color .12s; }
+  .step:active, .explain:active, .game:active, .theme:active, .btn:active, .count:active, .lname:active { transform: scale(.97); }
 
   /* ---------- window ---------- */
-  .window { display: grid; min-height: 100vh; }
+  .window { display: grid; min-height: var(--vh); }
   .titlebar {
     grid-area: title; height: 44px; display: flex; align-items: center; gap: 8px;
     padding: 0 10px 0 16px; border-bottom: 1px solid var(--line);
@@ -69,7 +73,8 @@
   .status { margin-left: auto; color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .user { width: 150px; height: 26px; padding: 0 9px; border-radius: 7px; background: var(--line-soft); font-size: 12px; font-weight: 500; outline: 0; }
   .user::placeholder { color: var(--ink-3); font-weight: 400; }
-  .user:focus { box-shadow: 0 0 0 1px var(--ink-4); }
+  .user:focus, .site:focus-visible { box-shadow: 0 0 0 1px var(--ink-4); }
+  .site { height: 26px; padding: 0 8px; border-radius: 7px; background: var(--line-soft); font-size: 12px; color: var(--ink-2); outline: 0; cursor: pointer; }
   .theme { width: 28px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-2); margin-left: 4px; }
   .theme:hover { background: var(--line-soft); }
   .theme.off { color: var(--ink-4); }
@@ -92,8 +97,8 @@
   .sq { position: relative; }
   .sq.l { background: var(--sq-light); }
   .sq.d { background: var(--sq-dark); }
-  /* last-move tint: always there, faded in and out */
-  .sq::after { content: ""; position: absolute; inset: 0; background: var(--hl); opacity: 0; transition: opacity .15s; }
+  /* last-move tint, in the label's color: always there, faded in and out */
+  .sq::after { content: ""; position: absolute; inset: 0; background: var(--hl); opacity: 0; transition: opacity .15s, background-color .15s; }
   .sq.hl::after { opacity: 1; }
 
   /* pieces live in their own layer and slide to their square. A new piece fades in, a captured one fades out. */
@@ -110,6 +115,7 @@
     transition: opacity .15s .08s, transform .15s .08s var(--ease-out);
     @starting-style { opacity: 0; transform: scale(.8); }
   }
+  .dot.boardnag { width: 13px; height: 13px; margin: 5px 5px 0 0; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .coord { position: absolute; font-size: 11px; font-weight: 500; z-index: 1; color: var(--ink-3); }
   .coord.file { right: 4px; bottom: 2px; }
   .coord.rank { left: 4px; top: 2px; }
@@ -125,21 +131,24 @@
   .graph { position: relative; flex: 1; height: 44px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
   .graph svg { display: block; width: 100%; height: 100%; }
   .graph .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pink); pointer-events: none; transition: left .14s cubic-bezier(.2,.8,.2,1); }
-  .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 6px; pointer-events: none; }
+  .graph .tick { position: absolute; bottom: 0; width: 2px; margin-left: -1px; height: 4px; pointer-events: none; transition: opacity .2s; }
+  .graph .tick.dim { opacity: .15; }
 
-  /* under the board: step back, the graph, step forward */
+  /* under the board: step back, the graph, step forward, flip */
   .scrub { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .step { width: 36px; height: 44px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); }
   .step:hover { border-color: var(--ink-4); }
   .explain { height: 32px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 12px; }
   .explain:disabled { opacity: .5; cursor: default; }
+  .explain[hidden] { display: none; }
 
-  /* chess annotation glyph, only on moves that earn one */
+  /* label marks: a chess annotation glyph on annotated moves, a plain dot on the rest */
   .nag {
     display: inline-grid; place-items: center; flex: none;
     min-width: 18px; height: 18px; padding: 0 3px; border-radius: 6px;
     background: var(--c); color: var(--fg); font-size: 11px; font-weight: 700; letter-spacing: -0.04em;
   }
+  .dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 
   /* ---------- side panel: one surface, sections split by hairlines ---------- */
   .panel { grid-area: panel; background: var(--card); }
@@ -151,8 +160,23 @@
   .movetitle { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
   .movetitle .san { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
   .movetitle .nag { min-width: 22px; height: 22px; font-size: 13px; border-radius: 7px; }
+  .movetitle .dot { width: 12px; height: 12px; }
   .movetitle .what { color: var(--ink-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #explanation { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+
+  /* a label walkthrough: which label, where you are in it, step and close */
+  .walk {
+    display: flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%;
+    margin-top: 12px; height: 30px; padding: 0 3px 0 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 16%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, var(--card));
+    @starting-style { opacity: 0; transform: translateY(-3px); }
+    transition: opacity .15s, transform .15s var(--ease-out);
+  }
+  .walk[hidden] { display: none; }
+  .walk .text { font-weight: 500; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 6px 0 4px; }
+  .walk .where { color: var(--ink-2); font-weight: 400; }
+  .walk button { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); flex: none; }
+  .walk button:hover { background: color-mix(in srgb, var(--c) 22%, var(--card)); color: var(--ink); }
 
   table { width: 100%; border-collapse: collapse; }
   td { padding: 0 8px; height: 34px; white-space: nowrap; }
@@ -166,6 +190,7 @@
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; }
   .mrow .num { color: var(--ink-3); width: 36px; padding-left: 4px; }
   .mrow .san { font-weight: 500; width: 52px; }
+  .mrow .lab { display: flex; align-items: center; gap: 7px; }
   .mrow .who { color: var(--ink-3); }
   .mrow .loss { text-align: right; width: 60px; }
 
@@ -183,12 +208,19 @@
   @media (prefers-reduced-motion: reduce) {
     .pieces piece { transition: opacity .14s; }
     #explanation.pending { animation: none; }
+    dialog[open] { animation: none; }
   }
 
+  /* the scorecard: click a count to walk that label for that side, a name to walk it for both */
   .counts td { height: 28px; }
   .counts .n { text-align: center; width: 52px; }
   .counts .n.zero { color: var(--ink-4); }
   .counts th { font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: center; padding-bottom: 4px; }
+  .count { min-width: 30px; }
+  .count:hover { box-shadow: 0 0 0 1px var(--ink-4); }
+  .count.on, .lname.on { box-shadow: 0 0 0 1.5px var(--ink); }
+  .lname { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; margin-left: -8px; border-radius: 8px; }
+  .lname:hover { background: var(--line-soft); }
 
   .moves { display: grid; grid-template-columns: 28px 1fr 1fr; row-gap: 1px; }
   .moves .no { color: var(--ink-3); padding: 3px 0; }
@@ -196,15 +228,33 @@
   .moves button:hover { background: var(--line-soft); }
   .moves button.on { background: var(--line-soft); font-weight: 500; }
   .moves .nag { min-width: 15px; height: 15px; font-size: 9px; }
+  .moves .dot { width: 7px; height: 7px; }
 
   /* ---------- sidebar: games as table rows ---------- */
   .sidebar { grid-area: side; }
   .sidebar h3 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 16px 20px 8px; }
+  .sidehead { display: flex; align-items: center; justify-content: space-between; padding-right: 12px; }
+  .search { display: block; width: calc(100% - 16px); margin: 0 8px 8px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--line-soft); font-size: 12px; outline: 0; }
+  .search::placeholder { color: var(--ink-3); }
+  .search:focus { box-shadow: 0 0 0 1px var(--ink-4); }
+  .gamewrap { position: relative; }
   .game { display: block; width: calc(100% - 16px); margin: 0 8px 2px; text-align: left; padding: 9px 12px; border-radius: 10px; }
   .game:hover { background: var(--line-soft); }
   .game.on { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
   .game .top { display: flex; justify-content: space-between; font-weight: 500; }
   .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
+  /* a pasted game can be removed: the × shows on hover, over the accuracy */
+  .remove { position: absolute; right: 14px; top: 8px; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .12s; background: var(--line-soft); }
+  .gamewrap:hover .remove, .remove:focus-visible { opacity: 1; }
+  .remove:hover { color: var(--ink); }
+  .older { display: block; margin: 8px auto 16px; }
+  .older[hidden], .sidebar [hidden] { display: none; }
+
+  /* small secondary buttons: Paste PGN, Load older, Clear, Reset */
+  .btn { height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--ink-2); }
+  .btn:hover { border-color: var(--ink-4); color: var(--ink); }
+  .btn.ghost { border-color: transparent; background: none; }
+  .btn.ghost:hover { background: var(--line-soft); }
 
   /* ---------- tabs: one of the three lists shows at a time ---------- */
   .tabs { display: flex; background: var(--line-soft); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
@@ -215,6 +265,49 @@
   .tab { display: none; }
   .tab.on { display: block; }
 
+  /* ---------- sheets: settings and paste, over the dimmed app ---------- */
+  dialog {
+    margin: auto; border: 0; padding: 0; border-radius: 14px; background: var(--card); color: var(--ink);
+    width: min(440px, calc(100vw / var(--zoom) - 32px)); max-height: calc(var(--vh) - 64px);
+    box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(0, 0, 0, .18);
+  }
+  dialog[open] { animation: rise .2s var(--ease-out); }
+  dialog::backdrop { background: rgba(0, 0, 0, .28); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .dhead { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 14px 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+  .group { padding: 6px 20px 10px; }
+  .group + .group { border-top: 1px solid var(--line); }
+  .group h4 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 8px 0 2px; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 3px 0; }
+  .setting[hidden] { display: none; }
+  .setting .hint { display: block; color: var(--ink-3); font-size: 12px; }
+  .setting .end { display: flex; align-items: center; gap: 6px; }
+  .seg { display: flex; background: var(--line-soft); border-radius: 9px; padding: 2px; flex: none; }
+  .seg button { height: 26px; padding: 0 10px; border-radius: 7px; color: var(--ink-2); font-size: 12px; transition: background-color .12s, color .12s; }
+  .seg button.on { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+  .switch {
+    appearance: none; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer;
+    transition: background-color .15s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .18s var(--ease-out);
+  }
+  .switch:checked { background: var(--ink); }
+  .switch:checked::after { transform: translateX(14px); }
+  .switch:focus-visible, .seg button:focus-visible, .btn:focus-visible, .iconbtn:focus-visible, .remove:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--ink-4); }
+  .field { width: 96px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--line-soft); text-align: right; outline: 0; }
+  .field::placeholder { color: var(--ink-3); }
+  .field:focus { box-shadow: 0 0 0 1px var(--ink-4); }
+  .size { min-width: 44px; text-align: center; font-weight: 500; }
+  .iconbtn { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); }
+  .iconbtn:hover { background: var(--line-soft); color: var(--ink); }
+  .pastebody { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .pastebody textarea { height: 180px; resize: none; padding: 10px 12px; border-radius: 10px; background: var(--line-soft); font-size: 12px; line-height: 1.5; outline: 0; }
+  .pastebody textarea:focus { box-shadow: 0 0 0 1px var(--ink-4); }
+  .pastebody .error { color: var(--pink); font-size: 12px; }
+  .pastebody .error:empty { display: none; }
+
   /* ---------- compact: a narrow window is one column, games at the bottom ---------- */
   @media (max-width: 999px) {
     .window { max-width: 480px; margin: 0 auto; grid-template-areas: "title" "board" "panel" "side"; align-content: start; }
@@ -222,19 +315,20 @@
     .panel { border-top: 1px solid var(--line); }
     .tab { max-height: 340px; overflow: auto; } /* a long move list scrolls inside its tab */
     .sidebar { border-top: 1px solid var(--line); padding-bottom: 12px; }
+    .user { width: 110px; }
   }
 
   /* ---------- full: a wide window is games, big board, panel ---------- */
   @media (min-width: 1000px) {
     .window {
-      height: 100vh;
+      height: var(--vh);
       grid-template-columns: 232px 1fr 380px; grid-template-rows: 44px 1fr;
       grid-template-areas: "title title title" "side board panel";
     }
     .sidebar { border-right: 1px solid var(--line); overflow: auto; }
     .boardarea { padding: 16px 24px; justify-content: center; align-items: center; min-width: 0; }
     /* the board also has to fit the window's height: 208px is everything else in this column */
-    .boardarea > * { width: min(100%, 100vh - 208px); }
+    .boardarea > * { width: min(100%, var(--vh) - 208px); }
     /* the move section keeps its place and the open tab takes the rest, scrolling on its own */
     .panel { border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; }
     .panel section:last-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -247,14 +341,25 @@
   <div class="titlebar electrobun-webkit-app-region-drag">
     <span class="wordmark">postmortem<b>.</b></span>
     <span class="status" id="status"></span>
+    <select class="site electrobun-webkit-app-region-no-drag" id="site" aria-label="Site">
+      <option value="chesscom">chess.com</option>
+      <option value="lichess">Lichess</option>
+    </select>
     <input class="user electrobun-webkit-app-region-no-drag" id="user" placeholder="chess.com username" spellcheck="false" autocomplete="off">
     <button class="theme electrobun-webkit-app-region-no-drag" id="sound" aria-label="Toggle sound"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5.25h2.25L7.5 2.5v9L4.25 8.75H2z" fill="currentColor"/><path d="M9.75 4.75a3.2 3.2 0 0 1 0 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <button class="theme electrobun-webkit-app-region-no-drag" id="theme" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor"/></svg></button>
+    <button class="theme electrobun-webkit-app-region-no-drag" id="gear" aria-label="Settings"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M5.9 1.5h2.2l.35 1.6 1.2.7 1.55-.5 1.1 1.9-1.2 1.1v1.4l1.2 1.1-1.1 1.9-1.55-.5-1.2.7-.35 1.6H5.9l-.35-1.6-1.2-.7-1.55.5-1.1-1.9 1.2-1.1V6.3L1.7 5.2l1.1-1.9 1.55.5 1.2-.7z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
   </div>
 
   <aside class="sidebar">
-    <h3>Games</h3>
+    <div id="pastedgroup" hidden>
+      <h3>Pasted</h3>
+      <div id="pasted"></div>
+    </div>
+    <div class="sidehead"><h3>Games</h3><button class="btn ghost" id="pastebutton">Paste PGN</button></div>
+    <input class="search" id="search" placeholder="Search opponent" spellcheck="false" autocomplete="off">
     <div id="games"></div>
+    <button class="btn older" id="older" hidden>Load older</button>
   </aside>
 
   <div class="boardarea">
@@ -265,12 +370,14 @@
       <button class="step" id="prev" aria-label="Previous move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="graph" id="graph"><svg id="graphsvg" preserveAspectRatio="none"></svg><div class="cursor" id="cursor"></div></div>
       <button class="step" id="next" aria-label="Next move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="step" id="flip" aria-label="Flip board" title="Flip board"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M4.5 2v10M4.5 2 2.5 4M4.5 2l2 2M9.5 12V2M9.5 12l-2-2M9.5 12l2-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 
   <div class="panel">
     <section>
       <div class="meta" id="meta"></div>
+      <div class="walk" id="walk" hidden></div>
       <div class="movehead">
         <div class="movetitle" id="movetitle"></div>
         <button class="explain" id="explain">Explain</button>
@@ -291,45 +398,213 @@
   </div>
 </div>
 
+<dialog id="settings" aria-label="Settings">
+  <div class="dhead">Settings <button class="iconbtn" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+  <div class="group">
+    <h4>Review</h4>
+    <div class="setting"><span>Label colors</span>
+      <div class="seg" data-pref="palette"><button data-value="ramps">Two ramps</button><button data-value="chesscom">chess.com</button></div></div>
+    <div class="setting"><span>Best-move arrow</span><input type="checkbox" class="switch" data-pref="arrow" aria-label="Best-move arrow"></div>
+    <div class="setting"><span>Analysis quality<span class="hint">Deeper is slower the first time</span></span>
+      <div class="seg" data-server="quality"><button data-value="fast">Fast</button><button data-value="normal">Normal</button><button data-value="deep">Deep</button></div></div>
+    <div class="setting"><span>Judge moves as<span class="hint">Empty uses the players' ratings</span></span>
+      <input class="field" id="rating" inputmode="numeric" placeholder="rating" aria-label="Rating to judge moves at"></div>
+  </div>
+  <div class="group">
+    <h4>Explain</h4>
+    <div class="setting"><span>Explain button<span class="hint">Asks Claude about a move, needs the claude CLI</span></span><input type="checkbox" class="switch" data-pref="explain" aria-label="Explain button"></div>
+  </div>
+  <div class="group">
+    <h4>App</h4>
+    <div class="setting"><span>Appearance</span>
+      <div class="seg" data-pref="appearance"><button data-value="system">System</button><button data-value="light">Light</button><button data-value="dark">Dark</button></div></div>
+    <div class="setting"><span>Sound</span><input type="checkbox" class="switch" data-pref="sound" aria-label="Sound"></div>
+    <div class="setting"><span>UI size</span>
+      <div class="end"><button class="iconbtn" id="smaller" aria-label="Smaller">−</button><span class="size" id="size"></span><button class="iconbtn" id="bigger" aria-label="Bigger">+</button><button class="btn" id="resetsize">Reset</button></div></div>
+    <div class="setting" id="updatesrow" hidden><span>Check for updates on launch</span><input type="checkbox" class="switch" data-server="updates" aria-label="Check for updates on launch"></div>
+    <div class="setting"><span>Cache<span class="hint" id="cachesize"></span></span><button class="btn" id="clearcache">Clear</button></div>
+  </div>
+</dialog>
+
+<dialog id="paste" aria-label="Paste a PGN">
+  <div class="dhead">Paste a PGN <button class="iconbtn" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+  <div class="pastebody">
+    <textarea id="pgn" placeholder="[White &quot;...&quot;]&#10;&#10;1. e4 e5 2. Nf3 ..." spellcheck="false"></textarea>
+    <div class="setting"><span>I played<span class="hint">Unless a player matches your username</span></span>
+      <div class="seg" id="pasteside"><button data-value="w">White</button><button data-value="b">Black</button></div></div>
+    <p class="error" id="pasteerror"></p>
+    <button class="explain" id="addgame">Review game</button>
+  </div>
+</dialog>
+
 <script>
-// Everything shown comes from server.ts: GAMES from /api/games, DATA from /api/review.
-let GAMES = [];
+// Everything shown comes from server.ts: the game lists from /api/games and /api/pasted, DATA from /api/review.
+let GAMES = []; // the site's games loaded so far, newest first
+let PASTED = []; // pasted PGNs
+let nextPage = null; // cursor for "Load older", null when there is nothing older
 let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
 let current = -1; // index into DATA.moves, or -1 for the position before move 1
+const sides = {}; // gameId -> "w" | "b" once the board has been flipped
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
-const explanations = {}; // "gameId:ply" -> Claude's text
-let thinking = null; // the "gameId:ply" Claude is working on
+const explanations = {}; // "gameId:side:ply" -> Claude's text
+let thinking = null; // the "gameId:side:ply" Claude is working on
 
-// Only moves that earn a chess annotation get a glyph. Best, excellent, good and book stay unmarked, as on a scoresheet.
+const params = new URLSearchParams(location.search);
+const nativeMenu = params.has("desktop"); // the Mac app has a real menu bar that owns ⌘ shortcuts
+const isApp = params.has("app"); // any desktop build (it can check for updates)
+
+// Annotated labels get a chess glyph, the rest a dot in their color.
 const LABELS = {
-  brilliant: { name: "Brilliant", glyph: "!!", c: "var(--ink)", fg: "var(--on-ink)" },
-  great: { name: "Great", glyph: "!", c: "var(--ink)", fg: "var(--on-ink)" },
-  book: { name: "Book" },
-  best: { name: "Best" },
-  excellent: { name: "Excellent" },
-  good: { name: "Good" },
-  inaccuracy: { name: "Inaccuracy", glyph: "?!", c: "#ffc2d3", fg: "#0a0a0a" },
-  mistake: { name: "Mistake", glyph: "?", c: "#ff6d95", fg: "#fff" },
-  miss: { name: "Miss", glyph: "×", c: "#ff3d72", fg: "#fff" },
-  blunder: { name: "Blunder", glyph: "??", c: "#ff0d50", fg: "#fff" },
+  brilliant: { name: "Brilliant", plural: "Brilliant moves", glyph: "!!" },
+  great: { name: "Great", plural: "Great moves", glyph: "!" },
+  book: { name: "Book", plural: "Book moves" },
+  best: { name: "Best", plural: "Best moves" },
+  excellent: { name: "Excellent", plural: "Excellent moves" },
+  good: { name: "Good", plural: "Good moves" },
+  inaccuracy: { name: "Inaccuracy", plural: "Inaccuracies", glyph: "?!" },
+  mistake: { name: "Mistake", plural: "Mistakes", glyph: "?" },
+  miss: { name: "Miss", plural: "Misses", glyph: "×" },
+  blunder: { name: "Blunder", plural: "Blunders", glyph: "??" },
 };
 const ORDER = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
 const ERRORS = ["inaccuracy", "mistake", "miss", "blunder"];
 const PIECES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
+// Label colors, picked in Settings. Each label is [mark color, text on the mark, square tint on the board].
+// Two ramps: green for good moves, darkest for the rarest, pink for errors. The faint end is mixed with
+// the card color, so it stays faint in dark mode too.
+const GREEN = "#1f9d6b";
+const greenMix = (percent) => `color-mix(in srgb, ${GREEN} ${percent}%, var(--card))`;
+const greenTint = (alpha) => `rgba(31, 157, 107, ${alpha})`;
+const pinkTint = (alpha) => `rgba(255, 13, 80, ${alpha})`;
+// chess.com's familiar colors. ponytail: picked by eye from their review screen, not from their CSS.
+const chesscomColor = (hex, text = "#fff") => [hex, text, `color-mix(in srgb, ${hex} 50%, transparent)`];
+const PALETTES = {
+  ramps: {
+    brilliant: ["#0f6b4a", "#fff", greenTint(0.5)],
+    great: [GREEN, "#fff", greenTint(0.42)],
+    best: [greenMix(66), "var(--ink)", greenTint(0.3)],
+    excellent: [greenMix(42), "var(--ink)", greenTint(0.22)],
+    good: [greenMix(26), "var(--ink)", greenTint(0.16)],
+    book: ["var(--ink-4)", "var(--ink)", "color-mix(in srgb, var(--ink) 16%, transparent)"],
+    inaccuracy: ["#ffc2d3", "#0a0a0a", pinkTint(0.2)],
+    mistake: ["#ff6d95", "#fff", pinkTint(0.28)],
+    miss: ["#ff3d72", "#fff", pinkTint(0.34)],
+    blunder: ["#ff0d50", "#fff", pinkTint(0.42)],
+  },
+  chesscom: {
+    brilliant: chesscomColor("#26c2a3"),
+    great: chesscomColor("#749bbf"),
+    best: chesscomColor("#81b64c"),
+    excellent: chesscomColor("#96bc4b"),
+    good: chesscomColor("#95af8a"),
+    book: chesscomColor("#a88865"),
+    inaccuracy: chesscomColor("#f7c631", "#0a0a0a"),
+    mistake: chesscomColor("#ffa459"),
+    miss: chesscomColor("#ff7769"),
+    blunder: chesscomColor("#fa412d"),
+  },
+};
+
 const win = document.getElementById("window");
 const userInput = document.getElementById("user");
+const siteInput = document.getElementById("site");
 const explainButton = document.getElementById("explain");
 
-// Names come from chess.com, so they are escaped before going into innerHTML.
+// ---------- settings ----------
+// Page settings live in this browser. Storage can be blocked (private windows), so every
+// read and write is guarded and the defaults are used instead.
+function load(key, fallback) {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+const prefs = {
+  palette: load("palette", "ramps"), // "ramps" | "chesscom"
+  arrow: load("arrow", "on"),
+  explain: load("explain", "on"),
+  appearance: load("appearance", "system"), // "system" | "light" | "dark"
+  sound: load("sound", "on"),
+  zoom: Number(load("zoom", "1")) || 1,
+};
+// Settings the server needs (see server.ts). Filled from /api/settings on start.
+let serverPrefs = { quality: "fast", rating: null, updates: true };
+
+function setPref(key, value) {
+  prefs[key] = value;
+  save(key, String(value));
+  applyPrefs();
+}
+function applyPrefs() {
+  applyTheme();
+  document.documentElement.style.setProperty("--zoom", prefs.zoom);
+  explainButton.hidden = prefs.explain !== "on";
+  document.getElementById("sound").classList.toggle("off", prefs.sound !== "on");
+  if (DATA) drawReview(); // colors and the arrow show on most of the screen
+  drawSettings();
+}
+
+// Every label color on screen comes from here, so a palette change only needs a redraw.
+function colors(label) {
+  return PALETTES[prefs.palette][label] ?? PALETTES.ramps[label];
+}
+
+async function setServerPref(key, value) {
+  let saved;
+  try {
+    saved = await api("/api/settings", { [key]: value });
+  } catch (error) {
+    setStatus(error.message);
+    drawSettings();
+    return;
+  }
+  serverPrefs = saved;
+  drawSettings();
+  // A new quality or rating changes the review: reload the list's accuracies and the open game.
+  if (key === "quality" || key === "rating") {
+    refreshList();
+    if (gameId) loadGame(gameId, current);
+  }
+}
+
+// ---------- theme ----------
+// Follows the system unless Settings or the titlebar button picked one. ?theme=dark|light forces one.
+function applyTheme() {
+  const choice = params.get("theme") ?? prefs.appearance;
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+}
+function toggleTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  setPref("appearance", dark ? "light" : "dark");
+}
+document.getElementById("theme").onclick = toggleTheme;
+
+// ---------- UI size ----------
+const SIZES = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+function resize(direction) {
+  // The nearest step to the current size, then one step bigger or smaller.
+  let index = 0;
+  SIZES.forEach((size, i) => { if (Math.abs(size - prefs.zoom) < Math.abs(SIZES[index] - prefs.zoom)) index = i; });
+  index = Math.max(0, Math.min(SIZES.length - 1, index + direction));
+  setPref("zoom", SIZES[index]);
+}
+function resetSize() { setPref("zoom", 1); }
+
+// ---------- small helpers ----------
+// Names come from chess.com, Lichess and pasted PGNs, so they are escaped before going into innerHTML.
 function esc(text) {
   return String(text).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 }
-function nag(label) {
+// A label's mark: its glyph on a colored tile, or a dot. `extra` adds a class and inline style.
+function mark(label, extraClass = "", extraStyle = "") {
+  const [c, fg] = colors(label);
   const l = LABELS[label];
-  if (!l.glyph) return "";
-  return `<span class="nag" style="--c:${l.c};--fg:${l.fg}" title="${l.name}">${l.glyph}</span>`;
+  if (l.glyph) return `<span class="nag ${extraClass}" style="--c:${c};--fg:${fg};${extraStyle}" title="${l.name}">${l.glyph}</span>`;
+  return `<span class="dot ${extraClass}" style="--c:${c};${extraStyle}" title="${l.name}"></span>`;
 }
 function moveNumber(m) {
   return m.color === "w" ? `${Math.ceil(m.ply / 2)}.` : `${Math.ceil(m.ply / 2)}...`;
@@ -344,11 +619,13 @@ function setStatus(text) {
   status.textContent = text;
   status.title = text; // full text on hover when a narrow window cuts it off
 }
-async function api(path) {
-  const response = await fetch(path);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error);
-  return body;
+// GET, or POST when a body is given. Errors come back as { error }.
+async function api(path, body) {
+  const options = body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
 }
 
 // ---------- board ----------
@@ -442,18 +719,15 @@ function drawBoard() {
     return;
   }
   const m = DATA.moves[current];
-  board.style.setProperty("--hl", ERRORS.includes(m.label) ? "rgba(255, 13, 80, .32)" : "color-mix(in srgb, var(--ink) 24%, transparent)");
+  board.style.setProperty("--hl", colors(m.label)[2]);
   board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
   movePieces(readFen(m.fen));
 
-  // The arrow and the label badge are drawn fresh for each move, so they fade in.
+  // The arrow and the label mark are drawn fresh for each move, so they fade in.
   let marks = "";
-  if (m.best && m.label !== "book") marks += arrow(m.best.from, m.best.to);
-  const l = LABELS[m.label];
-  if (l.glyph) {
-    const [col, row] = place(m.to);
-    marks += `<span class="nag boardnag" style="--c:${l.c};--fg:${l.fg};right:${(7 - col) * 12.5}%;top:${row * 12.5}%">${l.glyph}</span>`;
-  }
+  if (prefs.arrow === "on" && m.best && m.label !== "book") marks += arrow(m.best.from, m.best.to);
+  const [col, row] = place(m.to);
+  marks += mark(m.label, "boardnag", `right:${(7 - col) * 12.5}%;top:${row * 12.5}%`);
   board.insertAdjacentHTML("beforeend", marks);
 }
 // An arrow from one square to another. The SVG is 8 units wide, so a square is 1 unit.
@@ -486,18 +760,19 @@ function drawGraph() {
   const line = points.map(p => p.join(",")).join(" ");
   svg.innerHTML = `<polygon points="0,${h} ${line} ${w},${h}" style="fill: var(--graph-fill); stroke: var(--ink-4)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
 
-  // A small pink tick under each key moment, sized by the points lost.
+  // A tick under every move in its label's color. Errors stand taller, sized by the points lost.
   const graph = document.getElementById("graph");
   graph.querySelectorAll(".tick").forEach(t => t.remove());
-  for (const ply of DATA.key) {
-    const m = DATA.moves[ply - 1];
+  DATA.moves.forEach((m, i) => {
     const tick = document.createElement("span");
     tick.className = "tick";
-    tick.style.left = `${(ply / n) * 100}%`;
-    tick.style.background = heat(m.loss);
-    tick.style.height = `${6 + Math.round(Math.min(m.loss, 0.5) * 60)}px`;
+    tick.dataset.i = i;
+    tick.style.left = `${((i + 1) / n) * 100}%`;
+    tick.style.background = colors(m.label)[0];
+    if (ERRORS.includes(m.label)) tick.style.height = `${6 + Math.round(Math.min(m.loss, 0.5) * 60)}px`;
     graph.appendChild(tick);
-  }
+  });
+  dimTicks();
   // Click or drag along the graph to scrub through the game.
   graph.onpointerdown = graph.onpointermove = e => {
     if (e.type === "pointermove" && !e.buttons) return;
@@ -510,8 +785,64 @@ function drawCursor() {
   document.getElementById("cursor").style.left = `${((current + 1) / DATA.moves.length) * 100}%`;
 }
 
+// ---------- label walkthrough ----------
+// Click a count to step through every move with that label, for one side or (label name) both.
+let walk = null; // { label, side: "w" | "b" | null, hits: [move indexes] }
+
+function startWalk(label, side) {
+  const hits = [];
+  DATA.moves.forEach((m, i) => { if (m.label === label && (side === null || m.color === side)) hits.push(i); });
+  if (hits.length === 0) return;
+  walk = { label, side, hits };
+  drawCounts();
+  dimTicks();
+  select(hits[0], true);
+}
+function endWalk() {
+  if (!walk) return;
+  walk = null;
+  drawCounts(); dimTicks(); drawWalk();
+}
+// The next (1) or previous (-1) move with the label. No wrapping at the ends.
+function walkStep(direction) {
+  const target = direction > 0 ? walk.hits.find(i => i > current) : [...walk.hits].reverse().find(i => i < current);
+  if (target !== undefined) select(target, true);
+}
+function drawWalk() {
+  const box = document.getElementById("walk");
+  if (!walk) { box.hidden = true; box.innerHTML = ""; return; }
+  const { label, side, hits } = walk;
+  let who = "";
+  if (side) who = side === DATA.you ? " by you" : " by them";
+  // Where we are: on a hit ("2 of 3"), or between two of them after stepping move by move.
+  const at = hits.indexOf(current);
+  const before = hits.filter(i => i < current).length;
+  let where = `${at + 1} of ${hits.length}`;
+  if (at < 0 && before === 0) where = "before 1";
+  else if (at < 0 && before === hits.length) where = `after ${hits.length}`;
+  else if (at < 0) where = `between ${before} and ${before + 1}`;
+  box.style.setProperty("--c", colors(label)[0]);
+  box.innerHTML = `${mark(label)}<span class="text">${LABELS[label].plural}${who} <span class="where">· ${where}</span></span>` +
+    `<button id="walkprev" aria-label="Previous ${LABELS[label].name}"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
+    `<button id="walknext" aria-label="Next ${LABELS[label].name}"><svg width="12" height="12" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
+    `<button id="walkend" aria-label="End walkthrough"><svg width="10" height="10" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+  box.hidden = false;
+  document.getElementById("walkprev").onclick = () => walkStep(-1);
+  document.getElementById("walknext").onclick = () => walkStep(1);
+  document.getElementById("walkend").onclick = endWalk;
+}
+// During a walkthrough, the graph keeps that label's ticks and fades the rest.
+function dimTicks() {
+  document.querySelectorAll(".graph .tick").forEach(tick => {
+    tick.classList.toggle("dim", walk !== null && !walk.hits.includes(Number(tick.dataset.i)));
+  });
+}
+
 // ---------- panel ----------
 // The selected move: what followed it, what the engine wanted, and Claude's explanation once asked for.
+function explanationKey(m) {
+  return `${DATA.id}:${DATA.you}:${m.ply}`;
+}
 function drawMoveInfo() {
   explainButton.disabled = current < 0 || thinking !== null;
   if (current < 0) {
@@ -524,7 +855,7 @@ function drawMoveInfo() {
   const m = DATA.moves[current];
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("movetitle").innerHTML =
-    `<span class="san">${moveNumber(m)} ${m.san}</span>${nag(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+    `<span class="san">${moveNumber(m)} ${m.san}</span>${mark(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
 
   // One table row per line: its name, the moves (first one bold), the eval it leads to.
   const row = (name, line, evaluation) => {
@@ -535,7 +866,7 @@ function drawMoveInfo() {
   if (m.best && m.label !== "book") html += row("Best", m.bestLine, m.evalBest);
   document.getElementById("lines").innerHTML = html;
 
-  const key = `${DATA.id}:${m.ply}`;
+  const key = explanationKey(m);
   const box = document.getElementById("explanation");
   box.textContent = thinking === key ? "Thinking…" : explanations[key] ?? "";
   box.classList.toggle("pending", thinking === key);
@@ -546,7 +877,7 @@ function drawMoments() {
     const who = m.color === DATA.you ? "you" : "them";
     return `<tr class="mrow" data-i="${ply - 1}">` +
       `<td class="num">${moveNumber(m)}</td><td class="san">${m.san}</td>` +
-      `<td>${LABELS[m.label].name} <span class="who">by ${who}</span></td>` +
+      `<td><span class="lab">${mark(m.label)}${LABELS[m.label].name} <span class="who">by ${who}</span></span></td>` +
       `<td class="loss"><span class="pill" style="background:${heat(m.loss)}">−${Math.round(m.loss * 100)}%</span></td></tr>`;
   }).join("") || `<tr><td class="who">No swing above 5%.</td></tr>`;
   document.querySelectorAll(".mrow").forEach(row => row.onclick = () => select(Number(row.dataset.i), true));
@@ -558,35 +889,64 @@ function drawMoves() {
     for (const j of [i, i + 1]) {
       const m = DATA.moves[j];
       if (!m) { html += "<span></span>"; continue; }
-      html += `<button data-i="${j}">${m.san}${nag(m.label)}</button>`;
+      html += `<button data-i="${j}">${m.san}${mark(m.label)}</button>`;
     }
   }
   document.getElementById("moves").innerHTML = html;
   document.querySelectorAll(".moves button").forEach(b => b.onclick = () => select(Number(b.dataset.i), true));
+  markCurrent();
 }
 function drawCounts() {
-  const you = DATA.you === "w" ? DATA.white : DATA.black;
-  const them = DATA.you === "w" ? DATA.black : DATA.white;
+  const youColor = DATA.you, themColor = DATA.you === "w" ? "b" : "w";
+  const counts = color => (color === "w" ? DATA.white : DATA.black).counts;
   let html = `<tr><th></th><th>You</th><th>Them</th></tr>`;
   for (const key of ORDER) {
-    const cell = (n) => {
-      let bg = "transparent";
-      if (n > 0) bg = ERRORS.includes(key) ? heat(0.04 * n) : `color-mix(in srgb, var(--ink) ${Math.min(30, 3 + n * 2.5)}%, transparent)`;
-      return `<td class="n ${n ? "" : "zero"}"><span class="pill" style="background:${bg}">${n}</span></td>`;
+    const [c] = colors(key);
+    const cell = (color) => {
+      const n = counts(color)[key];
+      if (n === 0) return `<td class="n zero"><span class="pill">0</span></td>`;
+      const on = walk && walk.label === key && walk.side === color ? "on" : "";
+      const strength = Math.min(70, 30 + n * 6);
+      return `<td class="n"><button class="pill count ${on}" style="background:color-mix(in srgb, ${c} ${strength}%, transparent)" ` +
+        `data-label="${key}" data-side="${color}" aria-label="Walk through ${LABELS[key].plural.toLowerCase()} by ${color === youColor ? "you" : "them"}">${n}</button></td>`;
     };
-    html += `<tr><td>${LABELS[key].name}</td>${cell(you.counts[key])}${cell(them.counts[key])}</tr>`;
+    const total = counts("w")[key] + counts("b")[key];
+    const nameOn = walk && walk.label === key && walk.side === null ? "on" : "";
+    const name = total > 0
+      ? `<button class="lname ${nameOn}" data-label="${key}">${mark(key)}${LABELS[key].name}</button>`
+      : `<span class="lname">${mark(key)}${LABELS[key].name}</span>`;
+    html += `<tr><td>${name}</td>${cell(youColor)}${cell(themColor)}</tr>`;
   }
   document.getElementById("counts").innerHTML = html;
+  document.querySelectorAll(".count").forEach(b => b.onclick = () => startWalk(b.dataset.label, b.dataset.side));
+  document.querySelectorAll("button.lname").forEach(b => b.onclick = () => startWalk(b.dataset.label, null));
 }
-function drawGames() {
-  document.getElementById("games").innerHTML = GAMES.map(g =>
-    `<button class="game ${g.id === gameId ? "on" : ""}" data-id="${g.id}">` +
-    `<div class="top"><span>${esc(g.opponent)}</span><span>${g.accuracy === null ? "" : g.accuracy.toFixed(1)}</span></div>` +
-    `<div class="bottom"><span>${esc(g.outcome)}</span><span>${g.date}</span></div></button>`
-  ).join("");
-  document.querySelectorAll(".game").forEach(b => b.onclick = () => loadGame(b.dataset.id));
+// Everything that depends on the review and the settings. Called on load, flip and palette change.
+function drawReview() {
+  drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); drawBoard(); drawCursor(); drawMoveInfo(); drawWalk();
 }
 
+// ---------- sidebar ----------
+function gameRow(g, removable) {
+  const remove = removable ? `<button class="remove" data-remove="${g.id}" aria-label="Remove this game">×</button>` : "";
+  return `<div class="gamewrap"><button class="game ${g.id === gameId ? "on" : ""}" data-id="${g.id}">` +
+    `<div class="top"><span>${esc(g.opponent)}</span><span>${g.accuracy === null ? "" : g.accuracy.toFixed(1)}</span></div>` +
+    `<div class="bottom"><span>${esc(g.outcome)}</span><span>${g.date}</span></div></button>${remove}</div>`;
+}
+function drawGames() {
+  const query = document.getElementById("search").value.trim().toLowerCase();
+  const matches = g => g.opponent.toLowerCase().includes(query);
+  const pasted = PASTED.filter(matches);
+  document.getElementById("pasted").innerHTML = pasted.map(g => gameRow(g, true)).join("");
+  document.getElementById("pastedgroup").hidden = pasted.length === 0;
+  document.getElementById("games").innerHTML = GAMES.filter(matches).map(g => gameRow(g, false)).join("");
+  document.getElementById("older").hidden = nextPage === null;
+  document.querySelectorAll(".game").forEach(b => b.onclick = () => loadGame(b.dataset.id));
+  document.querySelectorAll(".remove").forEach(b => b.onclick = () => removePasted(b.dataset.remove));
+}
+document.getElementById("search").oninput = drawGames;
+
+// ---------- the review on screen ----------
 // The key-moment rows and move buttons are built once per game. Selecting a move only moves
 // the "on" class, so the highlight can fade instead of the whole list being redrawn.
 function markCurrent() {
@@ -604,7 +964,7 @@ function followMove() {
 // `sound` is true when you picked the move yourself, false when a game has just loaded.
 function select(i, sound = false) {
   current = i;
-  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent(); followMove();
+  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
   if (sound && i >= 0) playSound(DATA.moves[i].san);
 }
 
@@ -613,7 +973,6 @@ function select(i, sound = false) {
 // is the knock of a piece on wood. A capture is lower and louder, a check adds a soft high note.
 // ponytail: synthesised, tuned without hearing it. Swap for recorded .mp3 files if it sounds cheap.
 let audio = null;
-let soundOn = localStorage.getItem("sound") !== "off";
 
 function knock(at, pitch, volume) {
   const length = 0.07;
@@ -643,42 +1002,94 @@ function ping(at, pitch, volume) {
   tone.stop(at + 0.2);
 }
 function playSound(san) {
-  if (!soundOn) return;
+  if (prefs.sound !== "on") return;
   audio ??= new AudioContext(); // browsers only allow this after a click or a key press
   const now = audio.currentTime;
   if (san.includes("x")) { knock(now, 700, 0.9); knock(now + 0.04, 1100, 0.5); }
   else knock(now, 1300, 0.6);
   if (san.includes("+") || san.includes("#")) ping(now + 0.03, 880, 0.12);
 }
-function drawSoundButton() {
-  document.getElementById("sound").classList.toggle("off", !soundOn);
-}
-document.getElementById("sound").onclick = () => {
-  soundOn = !soundOn;
-  localStorage.setItem("sound", soundOn ? "on" : "off");
-  drawSoundButton();
+function toggleSound() {
+  setPref("sound", prefs.sound === "on" ? "off" : "on");
   playSound("e4");
-};
-drawSoundButton();
+}
+document.getElementById("sound").onclick = toggleSound;
 
 // ---------- loading ----------
-async function loadGames() {
+// Each site remembers its own username.
+function userKey() {
+  return siteInput.value === "lichess" ? "user-lichess" : "user";
+}
+function siteName() {
+  return siteInput.value === "lichess" ? "Lichess" : "chess.com";
+}
+function gamesUrl(cursor) {
+  let url = `/api/games?site=${siteInput.value}&user=${encodeURIComponent(userInput.value.trim())}`;
+  if (cursor) url += `&cursor=${cursor}`;
+  return url;
+}
+
+// The first page of the site's games. `openFirst` opens the newest one.
+async function loadGames(openFirst = true) {
   const user = userInput.value.trim();
-  localStorage.setItem("user", user);
-  if (!user) { setStatus("Enter your chess.com username"); return; }
+  save(userKey(), user);
+  GAMES = [];
+  nextPage = null;
+  drawGames();
+  if (!user) { setStatus(`Enter your ${siteName()} username`); return; }
   setStatus("Loading games…");
+  let page;
   try {
-    GAMES = await api(`/api/games?user=${encodeURIComponent(user)}`);
+    page = await api(gamesUrl(null));
   } catch (error) {
     setStatus(error.message);
     return;
   }
-  setStatus(GAMES.length ? "" : "No games in the last two months");
+  GAMES = page.games;
+  nextPage = page.next;
+  setStatus(GAMES.length ? "" : "No recent games");
   drawGames();
-  if (GAMES[0]) loadGame(GAMES[0].id);
+  if (openFirst && GAMES[0]) loadGame(GAMES[0].id);
+}
+// Reload the lists without opening anything, e.g. after the quality changed.
+function refreshList() {
+  loadPasted();
+  loadGames(false);
+}
+async function loadOlder() {
+  const button = document.getElementById("older");
+  button.disabled = true;
+  button.textContent = "Loading…";
+  try {
+    const page = await api(gamesUrl(nextPage));
+    GAMES = GAMES.concat(page.games);
+    nextPage = page.next;
+  } catch (error) {
+    setStatus(error.message);
+  }
+  button.disabled = false;
+  button.textContent = "Load older";
+  drawGames();
+}
+document.getElementById("older").onclick = loadOlder;
+
+async function loadPasted() {
+  try {
+    PASTED = await api("/api/pasted");
+  } catch (error) {
+    setStatus(error.message);
+  }
+  drawGames();
+}
+async function removePasted(id) {
+  await api("/api/pasted/remove", { id });
+  PASTED = PASTED.filter(g => g.id !== id);
+  drawGames();
 }
 
-async function loadGame(id) {
+// Opens a game. `keepMove` stays on that move instead of the start (used by flip and settings).
+async function loadGame(id, keepMove = null) {
+  if (gameId !== id) endWalk();
   gameId = id;
   drawGames();
   win.classList.add("busy");
@@ -690,7 +1101,7 @@ async function loadGame(id) {
   }, 500);
   let data;
   try {
-    data = await api(`/api/review?id=${id}`);
+    data = await api(`/api/review?id=${id}&you=${sides[id] ?? ""}`);
   } catch (error) {
     if (gameId === id) { setStatus(error.message); win.classList.remove("busy"); }
     return;
@@ -699,23 +1110,46 @@ async function loadGame(id) {
   }
   if (gameId !== id) return; // another game was picked while this one was analysing
 
+  const firstOpen = DATA === null || DATA.id !== id || DATA.you !== data.you;
   DATA = data;
   const you = DATA.you === "w" ? DATA.white : DATA.black;
-  GAMES.find(g => g.id === id).accuracy = you.accuracy;
+  const listed = GAMES.find(g => g.id === id) ?? PASTED.find(g => g.id === id);
+  if (listed && !sides[id]) listed.accuracy = you.accuracy;
+  if (walk) startWalkAgain();
   win.classList.remove("busy", "empty");
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
-  drawGames(); drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); buildBoard();
-  select(-1);
+  drawGames();
+  if (firstOpen) buildBoard();
+  current = keepMove ?? -1;
+  if (current >= DATA.moves.length) current = -1;
+  drawReview();
+  followMove();
+}
+// After a re-score (new rating or quality) the labels may have changed, so the walkthrough's hits are found again.
+function startWalkAgain() {
+  const { label, side } = walk;
+  walk.hits = [];
+  DATA.moves.forEach((m, i) => { if (m.label === label && (side === null || m.color === side)) walk.hits.push(i); });
+  if (walk.hits.length === 0) walk = null;
 }
 
+// Flip swaps who is "you": the board turns, the counts swap columns, "by you" becomes "by them".
+function flip() {
+  if (!DATA) return;
+  sides[DATA.id] = DATA.you === "w" ? "b" : "w";
+  loadGame(DATA.id, current);
+}
+document.getElementById("flip").onclick = flip;
+
 explainButton.onclick = async () => {
-  const id = DATA.id, m = DATA.moves[current];
-  thinking = `${id}:${m.ply}`;
+  const m = DATA.moves[current];
+  const key = explanationKey(m);
+  thinking = key;
   drawMoveInfo();
   try {
-    const answer = await api(`/api/explain?id=${id}&ply=${m.ply}`);
-    explanations[`${id}:${m.ply}`] = answer.text;
+    const answer = await api(`/api/explain?id=${DATA.id}&ply=${m.ply}&you=${DATA.you}`);
+    explanations[key] = answer.text;
   } catch (error) {
     setStatus(error.message);
   }
@@ -723,7 +1157,110 @@ explainButton.onclick = async () => {
   drawMoveInfo();
 };
 
-// ---------- controls ----------
+// ---------- paste a PGN ----------
+const pasteDialog = document.getElementById("paste");
+let pasteSide = "w";
+function openPaste(text = "") {
+  document.getElementById("pgn").value = text;
+  document.getElementById("pasteerror").textContent = "";
+  drawPasteSide();
+  pasteDialog.showModal();
+  document.getElementById("pgn").focus();
+}
+function drawPasteSide() {
+  document.querySelectorAll("#pasteside button").forEach(b => b.classList.toggle("on", b.dataset.value === pasteSide));
+}
+document.querySelectorAll("#pasteside button").forEach(b => b.onclick = () => { pasteSide = b.dataset.value; drawPasteSide(); });
+document.getElementById("pastebutton").onclick = () => openPaste();
+document.getElementById("addgame").onclick = async () => {
+  const names = [load("user", ""), load("user-lichess", "")];
+  let added;
+  try {
+    added = await api("/api/pasted", { pgn: document.getElementById("pgn").value, names, you: pasteSide });
+  } catch (error) {
+    document.getElementById("pasteerror").textContent = error.message;
+    return;
+  }
+  pasteDialog.close();
+  PASTED = [added, ...PASTED.filter(g => g.id !== added.id)];
+  loadGame(added.id);
+};
+// Dropping a .pgn file anywhere on the window opens it in the paste sheet, so you can pick your side.
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", async e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file) openPaste(await file.text());
+});
+
+// ---------- settings sheet ----------
+const settingsDialog = document.getElementById("settings");
+function drawSettings() {
+  document.querySelectorAll(".seg[data-pref]").forEach(seg => {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.value === prefs[seg.dataset.pref]));
+  });
+  document.querySelectorAll(".seg[data-server]").forEach(seg => {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.value === serverPrefs[seg.dataset.server]));
+  });
+  document.querySelectorAll(".switch[data-pref]").forEach(s => s.checked = prefs[s.dataset.pref] === "on");
+  document.querySelectorAll(".switch[data-server]").forEach(s => s.checked = Boolean(serverPrefs[s.dataset.server]));
+  const rating = document.getElementById("rating");
+  if (document.activeElement !== rating) rating.value = serverPrefs.rating ?? "";
+  document.getElementById("size").textContent = `${Math.round(prefs.zoom * 100)}%`;
+}
+async function drawCacheSize() {
+  const { bytes } = await api("/api/cache");
+  document.getElementById("cachesize").textContent = bytes < 1e6 ? `${Math.round(bytes / 1e3)} KB of engine results` : `${(bytes / 1e6).toFixed(1)} MB of engine results`;
+}
+function openSettings() {
+  if (settingsDialog.open) return;
+  pasteDialog.close();
+  drawSettings();
+  drawCacheSize();
+  settingsDialog.showModal();
+}
+document.getElementById("gear").onclick = openSettings;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+// A click on the dimmed backdrop closes a sheet. The card's content fills it edge to edge,
+// so a click whose target is the <dialog> itself landed on the backdrop.
+for (const dialog of [settingsDialog, pasteDialog]) {
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+}
+document.querySelectorAll(".seg[data-pref] button").forEach(b => b.onclick = () => setPref(b.parentElement.dataset.pref, b.dataset.value));
+document.querySelectorAll(".seg[data-server] button").forEach(b => b.onclick = () => setServerPref(b.parentElement.dataset.server, b.dataset.value));
+document.querySelectorAll(".switch[data-pref]").forEach(s => s.onchange = () => setPref(s.dataset.pref, s.checked ? "on" : "off"));
+document.querySelectorAll(".switch[data-server]").forEach(s => s.onchange = () => setServerPref(s.dataset.server, s.checked));
+document.getElementById("rating").onchange = e => {
+  const text = e.target.value.trim();
+  if (text === "") { setServerPref("rating", null); return; }
+  const rating = Number(text);
+  if (!Number.isInteger(rating) || rating < 100 || rating > 3500) {
+    setStatus("Rating must be a whole number from 100 to 3500");
+    e.target.value = serverPrefs.rating ?? "";
+    return;
+  }
+  setServerPref("rating", rating);
+};
+document.getElementById("smaller").onclick = () => resize(-1);
+document.getElementById("bigger").onclick = () => resize(1);
+document.getElementById("resetsize").onclick = resetSize;
+document.getElementById("clearcache").onclick = async () => {
+  await api("/api/cache/clear", {});
+  drawCacheSize();
+  refreshList();
+};
+document.getElementById("updatesrow").hidden = !isApp;
+
+// ---------- menu and keys ----------
+// The Mac app's menu bar calls this (see desktop.ts), so its items and ⌘ shortcuts are native.
+window.menuAction = name => {
+  const actions = {
+    settings: openSettings, zoomIn: () => resize(1), zoomOut: () => resize(-1), zoomReset: resetSize,
+    toggleTheme, toggleSound,
+  };
+  actions[name]?.();
+};
+
 function step(by) {
   if (DATA) select(Math.max(-1, Math.min(DATA.moves.length - 1, current + by)), true);
 }
@@ -735,41 +1272,61 @@ function jump(direction) {
   const target = direction > 0 ? indexes.find(i => i > current) : indexes.reverse().find(i => i < current);
   if (target !== undefined) select(target, true);
 }
-// Left and right step one move, up and down jump between key moments, Home and End go to the ends.
+
 document.addEventListener("keydown", e => {
-  if (e.target === userInput || !DATA) return;
+  const typing = e.target.matches("input:not([type=checkbox]), textarea, select");
+  const command = e.metaKey || e.ctrlKey;
+  if (command) {
+    // In the Mac app the menu bar owns these. The web version and Windows/Linux handle them here.
+    if (nativeMenu) return;
+    const shortcuts = { ",": openSettings, "=": () => resize(1), "+": () => resize(1), "-": () => resize(-1), "0": resetSize };
+    if (!shortcuts[e.key]) return;
+    e.preventDefault();
+    shortcuts[e.key]();
+    return;
+  }
+  if (typing || settingsDialog.open || pasteDialog.open) return;
+  // Bare − and + also change the size, when you are not typing.
+  if (e.key === "-") { resize(-1); return; }
+  if (e.key === "+" || e.key === "=") { resize(1); return; }
+  if (!DATA) return;
+  // Left and right step one move. Up and down jump between key moments, or between the walked label's moves.
+  // Home and End go to the ends, Esc ends a walkthrough.
   const actions = {
     ArrowLeft: () => step(-1), ArrowRight: () => step(1),
-    ArrowUp: () => jump(-1), ArrowDown: () => jump(1),
+    ArrowUp: () => walk ? walkStep(-1) : jump(-1), ArrowDown: () => walk ? walkStep(1) : jump(1),
     Home: () => select(-1), End: () => select(DATA.moves.length - 1, true),
+    Escape: endWalk,
   };
   if (!actions[e.key]) return;
   e.preventDefault(); // these keys would scroll the page otherwise
   actions[e.key]();
 });
-userInput.onchange = loadGames;
+userInput.onchange = () => loadGames();
+siteInput.onchange = () => {
+  save("site", siteInput.value);
+  userInput.placeholder = `${siteName()} username`;
+  userInput.value = load(userKey(), "");
+  loadGames();
+};
 
 // The tabs under the move section. The last one picked is remembered.
 function showTab(name) {
-  localStorage.setItem("tab", name);
+  save("tab", name);
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === `tab-${name}`));
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { showTab(b.dataset.tab); followMove(); });
-showTab(localStorage.getItem("tab") ?? "labels");
+showTab(load("tab", "labels"));
 
-// ---------- theme ----------
-// Follows the system until toggled. ?theme=dark|light forces one.
-const forced = new URLSearchParams(location.search).get("theme");
-if (forced) document.documentElement.dataset.theme = forced;
-document.getElementById("theme").onclick = () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-};
-
-if (new URLSearchParams(location.search).has("desktop")) document.documentElement.classList.add("desktop");
-userInput.value = localStorage.getItem("user") ?? "";
+// ---------- start ----------
+if (nativeMenu) document.documentElement.classList.add("desktop");
+siteInput.value = load("site", "chesscom") === "lichess" ? "lichess" : "chesscom";
+userInput.placeholder = `${siteName()} username`;
+userInput.value = load(userKey(), "");
+applyPrefs();
+api("/api/settings").then(saved => { serverPrefs = saved; drawSettings(); }).catch(() => {});
+loadPasted();
 loadGames();
 </script>
 </body>

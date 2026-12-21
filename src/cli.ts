@@ -3,8 +3,8 @@
 // it also prints chess.com's numbers beside ours.
 
 import { countBookPlies } from "./book";
-import { analysePgn, QUALITY, type Quality } from "./analyse";
-import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type Label, type MoveInput } from "./score";
+import { analyseFile, QUALITY, type Quality } from "./analyse";
+import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type Label } from "./score";
 
 const args = process.argv.slice(2);
 const pgnPath = args[0];
@@ -20,16 +20,7 @@ if (!(quality in QUALITY)) {
 }
 
 // Engine results are cached next to the PGN, so re-scoring (e.g. tuning thresholds) is instant.
-const cachePath = pgnPath.replace(/\.pgn$/, `.${quality}.json`);
-const cacheFile = Bun.file(cachePath);
-const pgn = await Bun.file(pgnPath).text();
-let inputs: MoveInput[];
-if (await cacheFile.exists()) {
-  inputs = await cacheFile.json();
-} else {
-  inputs = await analysePgn(pgn, quality);
-  await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
-}
+const { pgn, inputs } = await analyseFile(pgnPath, quality);
 // Book is marked here, not in the engine cache, so older caches pick it up too.
 const bookPlies = await countBookPlies(pgn);
 for (const m of inputs) m.book = m.ply <= bookPlies;

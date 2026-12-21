@@ -140,3 +140,15 @@ export async function analysePgn(pgn: string, quality: Quality, report?: Report)
   }
   return moves;
 }
+
+// Engine results for a PGN file, cached next to it as game.<quality>.json, so re-scoring
+// (e.g. while tuning thresholds) is instant. Used by the CLI and scripts/diff.ts.
+export async function analyseFile(pgnPath: string, quality: Quality): Promise<{ pgn: string; inputs: MoveInput[] }> {
+  const pgn = await Bun.file(pgnPath).text();
+  const cachePath = pgnPath.replace(/\.pgn$/, `.${quality}.json`);
+  const cacheFile = Bun.file(cachePath);
+  if (await cacheFile.exists()) return { pgn, inputs: await cacheFile.json() };
+  const inputs = await analysePgn(pgn, quality);
+  await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
+  return { pgn, inputs };
+}
