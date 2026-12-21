@@ -12,5 +12,7 @@ export default {
       "src/app.html": "bun/app.html",
       "data/openings.tsv": "data/openings.tsv",
     },
+    // Made by `bun scripts/icon.ts` from icon.svg.
+    mac: { icons: "icon.iconset" },
   },
 } satisfies ElectrobunConfig;

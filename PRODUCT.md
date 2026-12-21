@@ -17,7 +17,8 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: per-move info. The panel shows the line that followed the move and the line the engine wanted, each with its eval, and an arrow on the board marks the engine's move. Keys: left/right step, up/down jump between key moments, Home/End; the graph scrubs on drag. A game opens on the start position, the Moves tab scrolls to follow the selection, and moves make a synthesised knock (Web Audio, no files, mute in the titlebar).
 - Done: Explain. `claude -p` (Opus, no tools, no MCP) gets the position, both engine lines and the material count at the end of each, and answers in two coach-style sentences. About 6 s per move.
 - Done: desktop app with Electrobun 2 (`src/desktop.ts`). `bun run desktop` opens the dev app, `bun run build` packages it into `build/`. It starts the same server and shows it in a native window with the traffic lights in the page's titlebar. Engine results live in `~/Library/Application Support/dev.nick.postmortem/`. Electrobun's toolchain (Hutch) downloads into `~/.hutch` on first run. Stockfish and `claude` still have to be installed with Homebrew; when one is missing, the status line names it and the install command.
-- Next: more fixtures to calibrate the rating curve (inaccuracy counts run high against chess.com), then an app icon and signing.
+- Done: app icon. `bun scripts/icon.ts` draws `icon.svg` (the blunder glyph ?? lit pink on a grey dot grid, like the Doto wordmark) and writes `icon.iconset/`, which the build packs.
+- Next: more fixtures to calibrate the rating curve once there are more games (inaccuracy counts run high against chess.com), then signing.
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
