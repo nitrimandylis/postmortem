@@ -1,0 +1,4997 @@
+[
+ {
+  "ply": 1,
+  "san": "e4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 26
+  },
+  "secondBest": {
+   "cp": 25
+  },
+  "after": {
+   "cp": 33
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e2e4",
+   "c7c5",
+   "g1f3",
+   "b8c6",
+   "f1b5",
+   "g7g6",
+   "e1g1",
+   "f8g7",
+   "c2c3",
+   "g8f6"
+  ],
+  "replyLine": [
+   "e7e5",
+   "g1f3"
+  ]
+ },
+ {
+  "ply": 2,
+  "san": "e5",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -33
+  },
+  "secondBest": {
+   "cp": -34
+  },
+  "after": {
+   "cp": -31
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7e5",
+   "g1f3"
+  ],
+  "replyLine": [
+   "g1f3",
+   "b8c6"
+  ]
+ },
+ {
+  "ply": 3,
+  "san": "Nf3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 31
+  },
+  "secondBest": {
+   "cp": 13
+  },
+  "after": {
+   "cp": 21
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g1f3",
+   "b8c6"
+  ],
+  "replyLine": [
+   "b8c6",
+   "f1b5"
+  ]
+ },
+ {
+  "ply": 4,
+  "san": "Nc6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -21
+  },
+  "secondBest": {
+   "cp": -47
+  },
+  "after": {
+   "cp": -22
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b8c6",
+   "f1b5"
+  ],
+  "replyLine": [
+   "f1b5",
+   "g8f6",
+   "e1g1",
+   "f6e4",
+   "f1e1",
+   "e4d6",
+   "b5f1",
+   "f8e7",
+   "f3e5",
+   "c6e5"
+  ]
+ },
+ {
+  "ply": 5,
+  "san": "Nc3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 22
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 7
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1b5",
+   "g8f6",
+   "e1g1",
+   "f6e4",
+   "f1e1",
+   "e4d6",
+   "b5f1",
+   "f8e7",
+   "f3e5",
+   "c6e5"
+  ],
+  "replyLine": [
+   "g8f6",
+   "f1b5",
+   "c6d4",
+   "f3d4",
+   "e5d4",
+   "e4e5",
+   "d4c3",
+   "e5f6",
+   "d8f6",
+   "d2c3"
+  ]
+ },
+ {
+  "ply": 6,
+  "san": "d6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -7
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -60
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g8f6",
+   "f1b5",
+   "c6d4",
+   "f3d4",
+   "e5d4",
+   "e4e5",
+   "d4c3",
+   "e5f6",
+   "d8f6",
+   "d2c3"
+  ],
+  "replyLine": [
+   "d2d4",
+   "g8f6"
+  ]
+ },
+ {
+  "ply": 7,
+  "san": "Bb5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 60
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 68
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d2d4",
+   "g8f6"
+  ],
+  "replyLine": [
+   "g8f6",
+   "d2d4"
+  ]
+ },
+ {
+  "ply": 8,
+  "san": "Ne7",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -68
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -72
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g8f6",
+   "d2d4"
+  ],
+  "replyLine": [
+   "d2d4",
+   "a7a6",
+   "b5e2",
+   "d6d5",
+   "e4d5",
+   "e7d5",
+   "d4e5",
+   "f8b4",
+   "c1d2",
+   "b4c3"
+  ]
+ },
+ {
+  "ply": 9,
+  "san": "O-O",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 72
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 43
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d2d4",
+   "a7a6",
+   "b5e2",
+   "d6d5",
+   "e4d5",
+   "e7d5",
+   "d4e5",
+   "f8b4",
+   "c1d2",
+   "b4c3"
+  ],
+  "replyLine": [
+   "a7a6",
+   "b5c4"
+  ]
+ },
+ {
+  "ply": 10,
+  "san": "a6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -43
+  },
+  "secondBest": {
+   "cp": -74
+  },
+  "after": {
+   "cp": -37
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a7a6",
+   "b5c4"
+  ],
+  "replyLine": [
+   "b5a4",
+   "c8d7"
+  ]
+ },
+ {
+  "ply": 11,
+  "san": "Bxc6+",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 37
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 1
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b5a4",
+   "c8d7"
+  ],
+  "replyLine": [
+   "e7c6",
+   "c3d5"
+  ]
+ },
+ {
+  "ply": 12,
+  "san": "Nxc6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -1
+  },
+  "secondBest": {
+   "cp": -20
+  },
+  "after": {
+   "cp": -9
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7c6",
+   "c3d5"
+  ],
+  "replyLine": [
+   "c3d5",
+   "f8e7",
+   "d2d4",
+   "e8g8",
+   "c2c3",
+   "f8e8",
+   "f1e1",
+   "h7h6",
+   "b2b3",
+   "c8g4"
+  ]
+ },
+ {
+  "ply": 13,
+  "san": "Nd5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 9
+  },
+  "secondBest": {
+   "cp": -16
+  },
+  "after": {
+   "cp": 8
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c3d5",
+   "f8e7",
+   "d2d4",
+   "e8g8",
+   "c2c3",
+   "f8e8",
+   "f1e1",
+   "h7h6",
+   "b2b3",
+   "c8g4"
+  ],
+  "replyLine": [
+   "f8e7",
+   "d2d4",
+   "e8g8",
+   "c2c3",
+   "h7h6",
+   "f1e1",
+   "f8e8",
+   "h2h3",
+   "e7f8",
+   "b2b3"
+  ]
+ },
+ {
+  "ply": 14,
+  "san": "Bg4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -8
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -19
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f8e7",
+   "d2d4",
+   "e8g8",
+   "c2c3",
+   "h7h6",
+   "f1e1",
+   "f8e8",
+   "h2h3",
+   "e7f8",
+   "b2b3"
+  ],
+  "replyLine": [
+   "c2c3",
+   "f8e7",
+   "h2h3",
+   "g4h5",
+   "f1e1",
+   "e8g8",
+   "d2d3",
+   "h5g6",
+   "d1b3",
+   "a8b8"
+  ]
+ },
+ {
+  "ply": 15,
+  "san": "h3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 19
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c2c3",
+   "f8e7",
+   "h2h3",
+   "g4h5",
+   "f1e1",
+   "e8g8",
+   "d2d3",
+   "h5g6",
+   "d1b3",
+   "a8b8"
+  ],
+  "replyLine": [
+   "g4f3",
+   "d1f3",
+   "c6d4",
+   "f3d1",
+   "c7c6",
+   "d5e3",
+   "d4e6",
+   "c2c3",
+   "d8h4",
+   "d2d4"
+  ]
+ },
+ {
+  "ply": 16,
+  "san": "Bxf3",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": -19
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g4f3",
+   "d1f3",
+   "c6d4",
+   "f3d1",
+   "c7c6",
+   "d5e3",
+   "d4e6",
+   "c2c3",
+   "d8h4",
+   "d2d4"
+  ],
+  "replyLine": [
+   "d1f3",
+   "c6d4",
+   "f3d1",
+   "c7c6",
+   "c2c3",
+   "d4e6",
+   "d5e3",
+   "d8h4",
+   "d2d4",
+   "h4e4"
+  ]
+ },
+ {
+  "ply": 17,
+  "san": "gxf3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -100
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d1f3",
+   "c6d4",
+   "f3d1",
+   "c7c6",
+   "c2c3",
+   "d4e6",
+   "d5e3",
+   "d8h4",
+   "d2d4",
+   "h4e4"
+  ],
+  "replyLine": [
+   "c6d4",
+   "c2c3"
+  ]
+ },
+ {
+  "ply": 18,
+  "san": "Qg5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 100
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 2
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c6d4",
+   "c2c3"
+  ],
+  "replyLine": [
+   "g1h2",
+   "g5d8"
+  ]
+ },
+ {
+  "ply": 19,
+  "san": "Kh1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -2
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -83
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g1h2",
+   "g5d8"
+  ],
+  "replyLine": [
+   "e8c8",
+   "d2d3",
+   "g5h5",
+   "h1g2",
+   "c6d4",
+   "c2c3",
+   "d4e6",
+   "f3f4",
+   "h5d1",
+   "f1d1"
+  ]
+ },
+ {
+  "ply": 20,
+  "san": "f5",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 83
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -119
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e8c8",
+   "d2d3",
+   "g5h5",
+   "h1g2",
+   "c6d4",
+   "c2c3",
+   "d4e6",
+   "f3f4",
+   "h5d1",
+   "f1d1"
+  ],
+  "replyLine": [
+   "d5c7",
+   "e8d7"
+  ]
+ },
+ {
+  "ply": 21,
+  "san": "d3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 119
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -34
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d5c7",
+   "e8d7"
+  ],
+  "replyLine": [
+   "g5h5",
+   "h1g2"
+  ]
+ },
+ {
+  "ply": 22,
+  "san": "f4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 34
+  },
+  "secondBest": {
+   "cp": 29
+  },
+  "after": {
+   "cp": -470
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "g5h5",
+   "h1g2"
+  ],
+  "replyLine": [
+   "d5c7",
+   "e8f7",
+   "c7a8",
+   "d6d5",
+   "f1g1",
+   "g5h4",
+   "d1f1",
+   "h7h5",
+   "c2c3",
+   "d5e4"
+  ]
+ },
+ {
+  "ply": 23,
+  "san": "Nxc7+",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 470
+  },
+  "secondBest": {
+   "cp": 112
+  },
+  "after": {
+   "cp": 427
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d5c7",
+   "e8f7",
+   "c7a8",
+   "d6d5",
+   "f1g1",
+   "g5h4",
+   "d1f1",
+   "h7h5",
+   "c2c3",
+   "d5e4"
+  ],
+  "replyLine": [
+   "e8f7",
+   "c7a8",
+   "g5d8",
+   "h1g2",
+   "d8a8",
+   "f1h1",
+   "f8e7",
+   "c2c3",
+   "c6d8",
+   "d3d4"
+  ]
+ },
+ {
+  "ply": 24,
+  "san": "Kd8",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -427
+  },
+  "secondBest": {
+   "cp": -469
+  },
+  "after": {
+   "cp": -918
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "e8f7",
+   "c7a8",
+   "g5d8",
+   "h1g2",
+   "d8a8",
+   "f1h1",
+   "f8e7",
+   "c2c3",
+   "c6d8",
+   "d3d4"
+  ],
+  "replyLine": [
+   "c7e6",
+   "d8e7",
+   "e6g5",
+   "h7h6",
+   "g5e6",
+   "e7e6",
+   "c2c3",
+   "e6e7",
+   "f1g1",
+   "b7b5"
+  ]
+ },
+ {
+  "ply": 25,
+  "san": "Nxa8",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 918
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 536
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c7e6",
+   "d8e7",
+   "e6g5",
+   "h7h6",
+   "g5e6",
+   "e7e6",
+   "c2c3",
+   "e6e7",
+   "f1g1",
+   "b7b5"
+  ],
+  "replyLine": [
+   "g5h4",
+   "h1g2",
+   "d6d5",
+   "c2c3",
+   "f8c5",
+   "d3d4",
+   "e5d4",
+   "d1b3",
+   "h4g5",
+   "g2h1"
+  ]
+ },
+ {
+  "ply": 26,
+  "san": "Qh4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -536
+  },
+  "secondBest": {
+   "cp": -548
+  },
+  "after": {
+   "cp": -497
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g5h4",
+   "h1g2",
+   "d6d5",
+   "c2c3",
+   "f8c5",
+   "d3d4",
+   "e5d4",
+   "d1b3",
+   "h4g5",
+   "g2h1"
+  ],
+  "replyLine": [
+   "h1h2",
+   "h8g8",
+   "c2c3",
+   "g7g5",
+   "f1g1",
+   "h7h5",
+   "d1e2",
+   "c6b8",
+   "c1d2",
+   "b8d7"
+  ]
+ },
+ {
+  "ply": 27,
+  "san": "Rb1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 497
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -864
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h1h2",
+   "h8g8",
+   "c2c3",
+   "g7g5",
+   "f1g1",
+   "h7h5",
+   "d1e2",
+   "c6b8",
+   "c1d2",
+   "b8d7"
+  ],
+  "replyLine": [
+   "h4h3",
+   "h1g1",
+   "c6d4",
+   "c1d2",
+   "f8e7",
+   "f1e1",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "e1e3"
+  ]
+ },
+ {
+  "ply": 28,
+  "san": "Qxh3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 864
+  },
+  "secondBest": {
+   "cp": -227
+  },
+  "after": {
+   "mate": 6
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h4h3",
+   "h1g1",
+   "c6d4",
+   "c1d2",
+   "f8e7",
+   "f1e1",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "e1e3"
+  ],
+  "replyLine": [
+   "h1g1",
+   "h7h5",
+   "c1f4",
+   "e5f4",
+   "d1d2",
+   "h8h6",
+   "d2f4",
+   "h6g6",
+   "f4g3",
+   "c6d4"
+  ]
+ },
+ {
+  "ply": 29,
+  "san": "Kg1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "mate": -6
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -863
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h1g1",
+   "h7h5",
+   "c1f4",
+   "e5f4",
+   "d1d2",
+   "h8h6",
+   "d2f4",
+   "h6g6",
+   "f4g3",
+   "c6d4"
+  ],
+  "replyLine": [
+   "c6d4",
+   "f1e1",
+   "f8e7",
+   "e1e3",
+   "f4e3",
+   "c1e3",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "g1h2"
+  ]
+ },
+ {
+  "ply": 30,
+  "san": "Nd4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 863
+  },
+  "secondBest": {
+   "cp": 879
+  },
+  "after": {
+   "cp": 938
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c6d4",
+   "f1e1",
+   "f8e7",
+   "e1e3",
+   "f4e3",
+   "c1e3",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "g1h2"
+  ],
+  "replyLine": [
+   "a8b6",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "f1e1",
+   "f8e7",
+   "e1e3",
+   "f4e3",
+   "c1e3",
+   "h8f8"
+  ]
+ },
+ {
+  "ply": 31,
+  "san": "Bxf4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -938
+  },
+  "secondBest": {
+   "cp": -966
+  },
+  "after": {
+   "cp": -1051
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "a8b6",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "f1e1",
+   "f8e7",
+   "e1e3",
+   "f4e3",
+   "c1e3",
+   "h8f8"
+  ],
+  "replyLine": [
+   "e5f4",
+   "a8b6",
+   "f8e7",
+   "b6d5",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "d5f4",
+   "f3f4",
+   "b1e1"
+  ]
+ },
+ {
+  "ply": 32,
+  "san": "Nxf3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 1051
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 627
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e5f4",
+   "a8b6",
+   "f8e7",
+   "b6d5",
+   "d4f3",
+   "d1f3",
+   "h3f3",
+   "d5f4",
+   "f3f4",
+   "b1e1"
+  ],
+  "replyLine": [
+   "d1f3",
+   "h3f3",
+   "f4g5",
+   "d8e8",
+   "g5e3",
+   "f8e7",
+   "g1h2",
+   "e7g5",
+   "f1g1",
+   "g5e3"
+  ]
+ },
+ {
+  "ply": 33,
+  "san": "Qxf3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -627
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -680
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "d1f3",
+   "h3f3",
+   "f4g5",
+   "d8e8",
+   "g5e3",
+   "f8e7",
+   "g1h2",
+   "e7g5",
+   "f1g1",
+   "g5e3"
+  ],
+  "replyLine": [
+   "h3f3",
+   "f4d2",
+   "f8e7",
+   "b1e1",
+   "f3g4",
+   "g1h1",
+   "h8f8",
+   "d2a5",
+   "d8d7",
+   "a8b6"
+  ]
+ },
+ {
+  "ply": 34,
+  "san": "Qxf3",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 680
+  },
+  "secondBest": {
+   "cp": -847
+  },
+  "after": {
+   "cp": 664
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h3f3",
+   "f4d2",
+   "f8e7",
+   "b1e1",
+   "f3g4",
+   "g1h1",
+   "h8f8",
+   "d2a5",
+   "d8d7",
+   "a8b6"
+  ],
+  "replyLine": [
+   "f4e3",
+   "f8e7",
+   "b1e1",
+   "d6d5",
+   "e3b6",
+   "d8d7",
+   "e1e3",
+   "f3f6",
+   "a8c7",
+   "f6b6"
+  ]
+ },
+ {
+  "ply": 35,
+  "san": "Bg5+",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -664
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -716
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f4e3",
+   "f8e7",
+   "b1e1",
+   "d6d5",
+   "e3b6",
+   "d8d7",
+   "e1e3",
+   "f3f6",
+   "a8c7",
+   "f6b6"
+  ],
+  "replyLine": [
+   "d8d7",
+   "a8b6",
+   "d7e8",
+   "g5h4",
+   "h7h5",
+   "b6d5",
+   "f3g4",
+   "h4g3",
+   "h5h4",
+   "g1g2"
+  ]
+ },
+ {
+  "ply": 36,
+  "san": "Be7",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 716
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 604
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d8d7",
+   "a8b6",
+   "d7e8",
+   "g5h4",
+   "h7h5",
+   "b6d5",
+   "f3g4",
+   "h4g3",
+   "h5h4",
+   "g1g2"
+  ],
+  "replyLine": [
+   "g5e7",
+   "d8e7",
+   "a8b6",
+   "h7h5",
+   "b6d5",
+   "e7e8",
+   "g1h2",
+   "h8f8",
+   "b1e1",
+   "f3g4"
+  ]
+ },
+ {
+  "ply": 37,
+  "san": "Bxe7+",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -604
+  },
+  "secondBest": {
+   "cp": -907
+  },
+  "after": {
+   "cp": -629
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g5e7",
+   "d8e7",
+   "a8b6",
+   "h7h5",
+   "b6d5",
+   "e7e8",
+   "g1h2",
+   "h8f8",
+   "b1e1",
+   "f3g4"
+  ],
+  "replyLine": [
+   "d8e7",
+   "a8b6",
+   "h7h5",
+   "g1h2",
+   "f3f4",
+   "h2h1",
+   "f4h4",
+   "h1g2",
+   "h4g4",
+   "g2h2"
+  ]
+ },
+ {
+  "ply": 38,
+  "san": "Kxe7",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 629
+  },
+  "secondBest": {
+   "cp": 491
+  },
+  "after": {
+   "cp": 571
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d8e7",
+   "a8b6",
+   "h7h5",
+   "g1h2",
+   "f3f4",
+   "h2h1",
+   "f4h4",
+   "h1g2",
+   "h4g4",
+   "g2h2"
+  ],
+  "replyLine": [
+   "a8b6",
+   "h7h5",
+   "b6d5",
+   "e7e6",
+   "g1h2",
+   "h8c8",
+   "b1e1",
+   "c8c2",
+   "h2g1",
+   "c2e2"
+  ]
+ },
+ {
+  "ply": 39,
+  "san": "Nc7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -571
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -585
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a8b6",
+   "h7h5",
+   "b6d5",
+   "e7e6",
+   "g1h2",
+   "h8c8",
+   "b1e1",
+   "c8c2",
+   "h2g1",
+   "c2e2"
+  ],
+  "replyLine": [
+   "h7h5",
+   "g1h2",
+   "h8c8",
+   "c7d5",
+   "e7e6",
+   "b1e1",
+   "c8c2",
+   "h2g1",
+   "h5h4",
+   "e1e3"
+  ]
+ },
+ {
+  "ply": 40,
+  "san": "Qg4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 585
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 590
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h7h5",
+   "g1h2",
+   "h8c8",
+   "c7d5",
+   "e7e6",
+   "b1e1",
+   "c8c2",
+   "h2g1",
+   "h5h4",
+   "e1e3"
+  ],
+  "replyLine": [
+   "g1h2",
+   "g4h4"
+  ]
+ },
+ {
+  "ply": 41,
+  "san": "Kh2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -590
+  },
+  "secondBest": {
+   "cp": -634
+  },
+  "after": {
+   "cp": -514
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g1h2",
+   "g4h4"
+  ],
+  "replyLine": [
+   "h8f8",
+   "c7d5",
+   "e7e8",
+   "b1e1",
+   "g4h4",
+   "h2g2",
+   "h4g5",
+   "g2h2",
+   "g5d2",
+   "h2g2"
+  ]
+ },
+ {
+  "ply": 42,
+  "san": "Qh4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 514
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 627
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h8f8",
+   "c7d5",
+   "e7e8",
+   "b1e1",
+   "g4h4",
+   "h2g2",
+   "h4g5",
+   "g2h2",
+   "g5d2",
+   "h2g2"
+  ],
+  "replyLine": [
+   "h2g2",
+   "e7d8",
+   "c7d5",
+   "h4g4",
+   "g2h2",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3"
+  ]
+ },
+ {
+  "ply": 43,
+  "san": "Kg2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -627
+  },
+  "secondBest": {
+   "cp": -636
+  },
+  "after": {
+   "cp": -668
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h2g2",
+   "e7d8",
+   "c7d5",
+   "h4g4",
+   "g2h2",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3"
+  ],
+  "replyLine": [
+   "h4g4",
+   "g2h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1"
+  ]
+ },
+ {
+  "ply": 44,
+  "san": "Qg4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 668
+  },
+  "secondBest": {
+   "cp": 570
+  },
+  "after": {
+   "cp": 660
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h4g4",
+   "g2h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1"
+  ],
+  "replyLine": [
+   "g2h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1",
+   "f3f2"
+  ]
+ },
+ {
+  "ply": 45,
+  "san": "Kh1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -660
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -621
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g2h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1",
+   "f3f2"
+  ],
+  "replyLine": [
+   "e7d7",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f8f3",
+   "e1e3",
+   "h7h5",
+   "b2b4",
+   "g7g5",
+   "h1h2"
+  ]
+ },
+ {
+  "ply": 46,
+  "san": "Qh3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 621
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 629
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d7",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f8f3",
+   "e1e3",
+   "h7h5",
+   "b2b4",
+   "g7g5",
+   "h1h2"
+  ],
+  "replyLine": [
+   "h1g1",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "h3g4",
+   "g1h2",
+   "h7h5",
+   "e1e3",
+   "f8f3"
+  ]
+ },
+ {
+  "ply": 47,
+  "san": "Kg1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -629
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -617
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h1g1",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "h3g4",
+   "g1h2",
+   "h7h5",
+   "e1e3",
+   "f8f3"
+  ],
+  "replyLine": [
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "h3g4",
+   "g1h2",
+   "f8f3",
+   "e1e3",
+   "g7g5",
+   "a2a4"
+  ]
+ },
+ {
+  "ply": 48,
+  "san": "Qg4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 617
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 614
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "h3g4",
+   "g1h2",
+   "f8f3",
+   "e1e3",
+   "g7g5",
+   "a2a4"
+  ],
+  "replyLine": [
+   "g1h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1",
+   "f3f2"
+  ]
+ },
+ {
+  "ply": 49,
+  "san": "Kh1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -614
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -639
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g1h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "f2f3",
+   "f8f3",
+   "f1f3",
+   "g4f3",
+   "b1g1",
+   "f3f2"
+  ],
+  "replyLine": [
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "g7g5",
+   "e1e3",
+   "f8f3",
+   "e3f3",
+   "g4f3",
+   "h1g1"
+  ]
+ },
+ {
+  "ply": 50,
+  "san": "Qf3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 639
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 653
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "g7g5",
+   "e1e3",
+   "f8f3",
+   "e3f3",
+   "g4f3",
+   "h1g1"
+  ],
+  "replyLine": [
+   "h1h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ]
+ },
+ {
+  "ply": 51,
+  "san": "Kh2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -653
+  },
+  "secondBest": {
+   "cp": -637
+  },
+  "after": {
+   "cp": -588
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h1h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ],
+  "replyLine": [
+   "h8c8",
+   "c7d5",
+   "e7e6",
+   "c2c4",
+   "f3d3",
+   "f2f3",
+   "d3d2",
+   "h2g3",
+   "c8c4",
+   "f1f2"
+  ]
+ },
+ {
+  "ply": 52,
+  "san": "Qf4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 588
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 657
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h8c8",
+   "c7d5",
+   "e7e6",
+   "c2c4",
+   "f3d3",
+   "f2f3",
+   "d3d2",
+   "h2g3",
+   "c8c4",
+   "f1f2"
+  ],
+  "replyLine": [
+   "h2g1",
+   "f4g4",
+   "g1h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f8f3",
+   "e1e3",
+   "h7h5"
+  ]
+ },
+ {
+  "ply": 53,
+  "san": "Kh3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -657
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -642
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h2g1",
+   "f4g4",
+   "g1h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f8f3",
+   "e1e3",
+   "h7h5"
+  ],
+  "replyLine": [
+   "f4f3",
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2"
+  ]
+ },
+ {
+  "ply": 54,
+  "san": "Qf3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 642
+  },
+  "secondBest": {
+   "cp": 524
+  },
+  "after": {
+   "cp": 687
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f4f3",
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2"
+  ],
+  "replyLine": [
+   "h3h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ]
+ },
+ {
+  "ply": 55,
+  "san": "Kh4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -687
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -3
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h3h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ],
+  "replyLine": [
+   "g7g5",
+   "h4g5",
+   "h8g8",
+   "g5h6",
+   "f3h3"
+  ]
+ },
+ {
+  "ply": 56,
+  "san": "Qf4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "mate": 3
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 660
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g7g5",
+   "h4g5",
+   "h8g8",
+   "g5h6",
+   "f3h3"
+  ],
+  "replyLine": [
+   "h4h3",
+   "f4f3",
+   "h3h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "f3h5",
+   "h2g1",
+   "f8f3"
+  ]
+ },
+ {
+  "ply": 57,
+  "san": "Kh3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -660
+  },
+  "secondBest": {
+   "mate": -1
+  },
+  "after": {
+   "cp": -680
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h4h3",
+   "f4f3",
+   "h3h2",
+   "h8f8",
+   "c7d5",
+   "e7d8",
+   "b1e1",
+   "f3h5",
+   "h2g1",
+   "f8f3"
+  ],
+  "replyLine": [
+   "f4f3",
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g1",
+   "h5g4",
+   "g1h2"
+  ]
+ },
+ {
+  "ply": 58,
+  "san": "Qf3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 680
+  },
+  "secondBest": {
+   "cp": 504
+  },
+  "after": {
+   "cp": 652
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f4f3",
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g1",
+   "h5g4",
+   "g1h2"
+  ],
+  "replyLine": [
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ]
+ },
+ {
+  "ply": 59,
+  "san": "Kh2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -652
+  },
+  "secondBest": {
+   "mate": -3
+  },
+  "after": {
+   "cp": -676
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h3h2",
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h2",
+   "f8f3"
+  ],
+  "replyLine": [
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h1",
+   "f8f3",
+   "e1e3"
+  ]
+ },
+ {
+  "ply": 60,
+  "san": "Qh5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 676
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 574
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d8",
+   "c7d5",
+   "h8f8",
+   "b1e1",
+   "f3h5",
+   "h2g2",
+   "h5g4",
+   "g2h1",
+   "f8f3",
+   "e1e3"
+  ],
+  "replyLine": [
+   "h2g3",
+   "e7d8",
+   "c7d5",
+   "h5g5",
+   "g3h3",
+   "h8f8",
+   "f2f3",
+   "g5d2",
+   "b2b4",
+   "h7h5"
+  ]
+ },
+ {
+  "ply": 61,
+  "san": "Kg3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -574
+  },
+  "secondBest": {
+   "cp": -498
+  },
+  "after": {
+   "cp": -518
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h2g3",
+   "e7d8",
+   "c7d5",
+   "h5g5",
+   "g3h3",
+   "h8f8",
+   "f2f3",
+   "g5d2",
+   "b2b4",
+   "h7h5"
+  ],
+  "replyLine": [
+   "h5g5",
+   "g3h3",
+   "g5h6",
+   "h3g2",
+   "e7d8",
+   "c7d5",
+   "h6d2",
+   "b1e1",
+   "h8f8",
+   "e1e3"
+  ]
+ },
+ {
+  "ply": 62,
+  "san": "Qg5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 518
+  },
+  "secondBest": {
+   "cp": 412
+  },
+  "after": {
+   "cp": 491
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h5g5",
+   "g3h3",
+   "g5h6",
+   "h3g2",
+   "e7d8",
+   "c7d5",
+   "h6d2",
+   "b1e1",
+   "h8f8",
+   "e1e3"
+  ],
+  "replyLine": [
+   "g3h3",
+   "h8f8",
+   "f2f3",
+   "h7h5",
+   "c7d5",
+   "e7e6",
+   "h3h2",
+   "g5d2",
+   "h2g1",
+   "d2c2"
+  ]
+ },
+ {
+  "ply": 63,
+  "san": "Kf3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -491
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -559
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g3h3",
+   "h8f8",
+   "f2f3",
+   "h7h5",
+   "c7d5",
+   "e7e6",
+   "h3h2",
+   "g5d2",
+   "h2g1",
+   "d2c2"
+  ],
+  "replyLine": [
+   "g5d2",
+   "c7d5",
+   "e7d8",
+   "f3g3",
+   "h7h5",
+   "f2f4",
+   "d2c2",
+   "b1d1",
+   "e5f4",
+   "d5f4"
+  ]
+ },
+ {
+  "ply": 64,
+  "san": "Qf4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 559
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 138
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "g5d2",
+   "c7d5",
+   "e7d8",
+   "f3g3",
+   "h7h5",
+   "f2f4",
+   "d2c2",
+   "b1d1",
+   "e5f4",
+   "d5f4"
+  ],
+  "replyLine": [
+   "f3e2",
+   "f4g4"
+  ]
+ },
+ {
+  "ply": 65,
+  "san": "Ke2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -138
+  },
+  "secondBest": {
+   "cp": -624
+  },
+  "after": {
+   "cp": -140
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f3e2",
+   "f4g4"
+  ],
+  "replyLine": [
+   "f4g4",
+   "f2f3",
+   "g4h3",
+   "c7d5",
+   "e7f7",
+   "f3f4",
+   "h3g4",
+   "e2e3",
+   "g4g3",
+   "e3e2"
+  ]
+ },
+ {
+  "ply": 66,
+  "san": "Qg4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 140
+  },
+  "secondBest": {
+   "cp": 142
+  },
+  "after": {
+   "cp": 169
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f4g4",
+   "f2f3",
+   "g4h3",
+   "c7d5",
+   "e7f7",
+   "f3f4",
+   "h3g4",
+   "e2e3",
+   "g4g3",
+   "e3e2"
+  ],
+  "replyLine": [
+   "f2f3",
+   "g4d7",
+   "c7d5",
+   "e7f7",
+   "d5e3",
+   "h8f8",
+   "f1h1",
+   "f7g8",
+   "b1g1",
+   "g7g6"
+  ]
+ },
+ {
+  "ply": 67,
+  "san": "Kd2",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -169
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -335
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f2f3",
+   "g4d7",
+   "c7d5",
+   "e7f7",
+   "d5e3",
+   "h8f8",
+   "f1h1",
+   "f7g8",
+   "b1g1",
+   "g7g6"
+  ],
+  "replyLine": [
+   "h8f8",
+   "c7d5"
+  ]
+ },
+ {
+  "ply": 68,
+  "san": "Qf4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 335
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 140
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h8f8",
+   "c7d5"
+  ],
+  "replyLine": [
+   "d2e2",
+   "f4g4",
+   "f2f3",
+   "g4h3",
+   "c7d5",
+   "e7e8",
+   "a2a4",
+   "h8f8",
+   "d5e3",
+   "f8f7"
+  ]
+ },
+ {
+  "ply": 69,
+  "san": "Kc3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -140
+  },
+  "secondBest": {
+   "cp": -333
+  },
+  "after": {
+   "cp": -773
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "d2e2",
+   "f4g4",
+   "f2f3",
+   "g4h3",
+   "c7d5",
+   "e7e8",
+   "a2a4",
+   "h8f8",
+   "d5e3",
+   "f8f7"
+  ],
+  "replyLine": [
+   "h8c8",
+   "b2b3",
+   "c8c7",
+   "c3b2",
+   "f4d2",
+   "b1c1",
+   "b7b5",
+   "b2b1",
+   "d2c3",
+   "f1h1"
+  ]
+ },
+ {
+  "ply": 70,
+  "san": "Rc8",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 773
+  },
+  "secondBest": {
+   "cp": 324
+  },
+  "after": {
+   "cp": 777
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "h8c8",
+   "b2b3",
+   "c8c7",
+   "c3b2",
+   "f4d2",
+   "b1c1",
+   "b7b5",
+   "b2b1",
+   "d2c3",
+   "f1h1"
+  ],
+  "replyLine": [
+   "c3b3",
+   "c8c7",
+   "b1c1",
+   "f4f3",
+   "b3a3",
+   "h7h6",
+   "c2c3",
+   "e7e8",
+   "f1h1",
+   "f3f8"
+  ]
+ },
+ {
+  "ply": 71,
+  "san": "Kb4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -777
+  },
+  "secondBest": {
+   "cp": -777
+  },
+  "after": {
+   "cp": -830
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "c3b3",
+   "c8c7",
+   "b1c1",
+   "f4f3",
+   "b3a3",
+   "h7h6",
+   "c2c3",
+   "e7e8",
+   "f1h1",
+   "f3f8"
+  ],
+  "replyLine": [
+   "f4d2",
+   "c2c3",
+   "c8c7",
+   "f1h1",
+   "h7h6",
+   "b4a3",
+   "e7e8",
+   "b1c1",
+   "d2d3",
+   "b2b3"
+  ]
+ },
+ {
+  "ply": 72,
+  "san": "Rxc7",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 830
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 800
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f4d2",
+   "c2c3",
+   "c8c7",
+   "f1h1",
+   "h7h6",
+   "b4a3",
+   "e7e8",
+   "b1c1",
+   "d2d3",
+   "b2b3"
+  ],
+  "replyLine": [
+   "b1c1",
+   "f4d2",
+   "b4b3",
+   "c7c2",
+   "c1c2",
+   "d2d3",
+   "c2c3",
+   "d3f1",
+   "a2a3",
+   "e7d8"
+  ]
+ },
+ {
+  "ply": 73,
+  "san": "Ka5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -800
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -894
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b1c1",
+   "f4d2",
+   "b4b3",
+   "c7c2",
+   "c1c2",
+   "d2d3",
+   "c2c3",
+   "d3f1",
+   "a2a3",
+   "e7d8"
+  ],
+  "replyLine": [
+   "c7c2",
+   "a5b6",
+   "f4d2",
+   "b6a7",
+   "e7d8",
+   "f1d1",
+   "d2f2",
+   "d3d4",
+   "h7h5",
+   "b1c1"
+  ]
+ },
+ {
+  "ply": 74,
+  "san": "Qf8",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 894
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 791
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c7c2",
+   "a5b6",
+   "f4d2",
+   "b6a7",
+   "e7d8",
+   "f1d1",
+   "d2f2",
+   "d3d4",
+   "h7h5",
+   "b1c1"
+  ],
+  "replyLine": [
+   "c2c4",
+   "b7b5",
+   "f1h1",
+   "b5c4",
+   "b1g1",
+   "f8g8",
+   "g1g3",
+   "c4d3",
+   "a5b4",
+   "c7c4"
+  ]
+ },
+ {
+  "ply": 75,
+  "san": "Kb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -791
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -5
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c2c4",
+   "b7b5",
+   "f1h1",
+   "b5c4",
+   "b1g1",
+   "f8g8",
+   "g1g3",
+   "c4d3",
+   "a5b4",
+   "c7c4"
+  ],
+  "replyLine": [
+   "f8d8",
+   "f1g1",
+   "c7c6",
+   "b6a7",
+   "d8b6",
+   "a7b8",
+   "e7d8",
+   "g1g7",
+   "c6c8"
+  ]
+ },
+ {
+  "ply": 76,
+  "san": "Rc6+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "mate": 5
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 895
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f8d8",
+   "f1g1",
+   "c7c6",
+   "b6a7",
+   "d8b6",
+   "a7b8",
+   "e7d8",
+   "g1g7",
+   "c6c8"
+  ],
+  "replyLine": [
+   "b6a5",
+   "d6d5",
+   "f1h1",
+   "e7e8",
+   "a5a4",
+   "d5e4",
+   "b1c1",
+   "b7b5",
+   "a4b3",
+   "h7h6"
+  ]
+ },
+ {
+  "ply": 77,
+  "san": "Kxb7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -895
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -3
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b6a5",
+   "d6d5",
+   "f1h1",
+   "e7e8",
+   "a5a4",
+   "d5e4",
+   "b1c1",
+   "b7b5",
+   "a4b3",
+   "h7h6"
+  ],
+  "replyLine": [
+   "f8c8",
+   "b7a7",
+   "c8d7",
+   "a7b8",
+   "c6c8"
+  ]
+ },
+ {
+  "ply": 78,
+  "san": "Qc8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "mate": 3
+  },
+  "secondBest": {
+   "mate": 3
+  },
+  "after": {
+   "mate": 2
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f8c8",
+   "b7a7",
+   "c8d7",
+   "a7b8",
+   "c6c8"
+  ],
+  "replyLine": [
+   "b7a7",
+   "a6a5",
+   "f2f4",
+   "c6a6"
+  ]
+ },
+ {
+  "ply": 79,
+  "san": "Ka7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "mate": -2
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -2
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b7a7",
+   "a6a5",
+   "f2f4",
+   "c6a6"
+  ],
+  "replyLine": [
+   "a6a5",
+   "f2f4",
+   "c6a6"
+  ]
+ },
+ {
+  "ply": 80,
+  "san": "Rb6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "mate": 2
+  },
+  "secondBest": {
+   "mate": 2
+  },
+  "after": {
+   "cp": 58
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "a6a5",
+   "f2f4",
+   "c6a6"
+  ],
+  "replyLine": [
+   "a7b6",
+   "e7d7"
+  ]
+ },
+ {
+  "ply": 81,
+  "san": "Kxb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -58
+  },
+  "secondBest": {
+   "mate": -1
+  },
+  "after": {
+   "cp": -73
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a7b6",
+   "e7d7"
+  ],
+  "replyLine": [
+   "e7d7",
+   "b6a5"
+  ]
+ },
+ {
+  "ply": 82,
+  "san": "Qb8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 73
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d7",
+   "b6a5"
+  ],
+  "replyLine": [
+   "b6a6",
+   "e7d7",
+   "a6a5",
+   "b8c7",
+   "a5a4",
+   "c7c2",
+   "a4a5",
+   "c2d3",
+   "f1c1",
+   "d3e4"
+  ]
+ },
+ {
+  "ply": 83,
+  "san": "Kxa6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "mate": -6
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b6a6",
+   "e7d7",
+   "a6a5",
+   "b8c7",
+   "a5a4",
+   "c7c2",
+   "a4a5",
+   "c2d3",
+   "f1c1",
+   "d3e4"
+  ],
+  "replyLine": [
+   "e7d7",
+   "a6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f1c1",
+   "c2d3",
+   "b4a5",
+   "d3e4",
+   "b2b4"
+  ]
+ },
+ {
+  "ply": 84,
+  "san": "Qa8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -38
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d7",
+   "a6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f1c1",
+   "c2d3",
+   "b4a5",
+   "d3e4",
+   "b2b4"
+  ],
+  "replyLine": [
+   "a6b5",
+   "d6d5"
+  ]
+ },
+ {
+  "ply": 85,
+  "san": "Kb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 38
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a6b5",
+   "d6d5"
+  ],
+  "replyLine": [
+   "a8b8",
+   "b6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f1c1",
+   "c2d3",
+   "b4a5",
+   "d3e4",
+   "b2b4"
+  ]
+ },
+ {
+  "ply": 86,
+  "san": "Qb8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": 0
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a8b8",
+   "b6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f1c1",
+   "c2d3",
+   "b4a5",
+   "d3e4",
+   "b2b4"
+  ],
+  "replyLine": [
+   "b6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f2f3",
+   "c2d3",
+   "b4a5",
+   "d3d4",
+   "b2b4",
+   "d4a7"
+  ]
+ },
+ {
+  "ply": 87,
+  "san": "Kc6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -178
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b6a5",
+   "b8c7",
+   "a5b4",
+   "c7c2",
+   "f2f3",
+   "c2d3",
+   "b4a5",
+   "d3d4",
+   "b2b4",
+   "d4a7"
+  ],
+  "replyLine": [
+   "b8b4",
+   "d3d4"
+  ]
+ },
+ {
+  "ply": 88,
+  "san": "Qc8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 178
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b8b4",
+   "d3d4"
+  ],
+  "replyLine": [
+   "c6b5",
+   "c8c5",
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c7",
+   "a5a6",
+   "c7c6",
+   "a6a5"
+  ]
+ },
+ {
+  "ply": 89,
+  "san": "Kb5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": -12
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c6b5",
+   "c8c5",
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c7",
+   "a5a6",
+   "c7c6",
+   "a6a5"
+  ],
+  "replyLine": [
+   "c8c5",
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c5",
+   "a5a6",
+   "c5c6",
+   "a6a5"
+  ]
+ },
+ {
+  "ply": 90,
+  "san": "Qc5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": 0
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c8c5",
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c5",
+   "a5a6",
+   "c5c6",
+   "a6a5"
+  ],
+  "replyLine": [
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c7",
+   "a5a6",
+   "c7c6",
+   "a6a5"
+  ]
+ },
+ {
+  "ply": 91,
+  "san": "Ka4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": {
+   "cp": 0
+  },
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b5a4",
+   "c5c2",
+   "a4a5",
+   "c2c7",
+   "a5a6",
+   "c7c6",
+   "a6a5"
+  ],
+  "replyLine": [
+   "c5c2",
+   "a4a5",
+   "c2c5",
+   "a5a6",
+   "c5c6",
+   "a6a5",
+   "c6c5"
+  ]
+ },
+ {
+  "ply": 92,
+  "san": "Qc6+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -135
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c5c2",
+   "a4a5",
+   "c2c5",
+   "a5a6",
+   "c5c6",
+   "a6a5",
+   "c6c5"
+  ],
+  "replyLine": [
+   "a4b3",
+   "d6d5"
+  ]
+ },
+ {
+  "ply": 93,
+  "san": "Kb3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 135
+  },
+  "secondBest": {
+   "cp": -3
+  },
+  "after": {
+   "cp": 123
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a4b3",
+   "d6d5"
+  ],
+  "replyLine": [
+   "d6d5",
+   "a2a4"
+  ]
+ },
+ {
+  "ply": 94,
+  "san": "Qb5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -123
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -185
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d6d5",
+   "a2a4"
+  ],
+  "replyLine": [
+   "b3c3",
+   "d6d5"
+  ]
+ },
+ {
+  "ply": 95,
+  "san": "Kc3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 185
+  },
+  "secondBest": {
+   "cp": 148
+  },
+  "after": {
+   "cp": 190
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b3c3",
+   "d6d5"
+  ],
+  "replyLine": [
+   "b5c5",
+   "c3d2",
+   "c5b4",
+   "c2c3",
+   "b4a4",
+   "a2a3",
+   "g7g6",
+   "f1h1",
+   "h7h5",
+   "h1g1"
+  ]
+ },
+ {
+  "ply": 96,
+  "san": "Qa5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -190
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -322
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b5c5",
+   "c3d2",
+   "c5b4",
+   "c2c3",
+   "b4a4",
+   "a2a3",
+   "g7g6",
+   "f1h1",
+   "h7h5",
+   "h1g1"
+  ],
+  "replyLine": [
+   "b2b4",
+   "a5a7",
+   "c3b3",
+   "e7d8",
+   "a2a4",
+   "h7h5",
+   "f1g1",
+   "a7f7",
+   "b3b2",
+   "d6d5"
+  ]
+ },
+ {
+  "ply": 97,
+  "san": "b4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 322
+  },
+  "secondBest": {
+   "cp": 177
+  },
+  "after": {
+   "cp": 358
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b2b4",
+   "a5a7",
+   "c3b3",
+   "e7d8",
+   "a2a4",
+   "h7h5",
+   "f1g1",
+   "a7f7",
+   "b3b2",
+   "d6d5"
+  ],
+  "replyLine": [
+   "a5a2",
+   "b1a1",
+   "a2g8",
+   "a1a7",
+   "e7f6",
+   "f2f4",
+   "g8c8",
+   "c3b2",
+   "c8b8",
+   "f4e5"
+  ]
+ },
+ {
+  "ply": 98,
+  "san": "Qa3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -358
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -445
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a5a2",
+   "b1a1",
+   "a2g8",
+   "a1a7",
+   "e7f6",
+   "f2f4",
+   "g8c8",
+   "c3b2",
+   "c8b8",
+   "f4e5"
+  ],
+  "replyLine": [
+   "b1b3",
+   "a3a2",
+   "b4b5",
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "e7d8",
+   "h1h7",
+   "d6d5"
+  ]
+ },
+ {
+  "ply": 99,
+  "san": "Rb3",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 445
+  },
+  "secondBest": {
+   "cp": 254
+  },
+  "after": {
+   "cp": 415
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b1b3",
+   "a3a2",
+   "b4b5",
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "e7d8",
+   "h1h7",
+   "d6d5"
+  ],
+  "replyLine": [
+   "a3a2",
+   "b4b5",
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "e7f6",
+   "h1h7",
+   "g7g5",
+   "h7h1"
+  ]
+ },
+ {
+  "ply": 100,
+  "san": "Qxa2",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -415
+  },
+  "secondBest": {
+   "cp": -490
+  },
+  "after": {
+   "cp": -459
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a3a2",
+   "b4b5",
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "e7f6",
+   "h1h7",
+   "g7g5",
+   "h7h1"
+  ],
+  "replyLine": [
+   "b4b5",
+   "a2a5"
+  ]
+ },
+ {
+  "ply": 101,
+  "san": "b5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 459
+  },
+  "secondBest": {
+   "cp": 303
+  },
+  "after": {
+   "cp": 450
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b4b5",
+   "a2a5"
+  ],
+  "replyLine": [
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "h7h6",
+   "b3b4",
+   "e7d7",
+   "h1a1",
+   "d7c8",
+   "a1a6"
+  ]
+ },
+ {
+  "ply": 102,
+  "san": "Qa5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -450
+  },
+  "secondBest": {
+   "cp": -703
+  },
+  "after": {
+   "cp": -421
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a2a5",
+   "c3b2",
+   "a5b6",
+   "f1h1",
+   "h7h6",
+   "b3b4",
+   "e7d7",
+   "h1a1",
+   "d7c8",
+   "a1a6"
+  ],
+  "replyLine": [
+   "c3b2",
+   "a5b6",
+   "f1a1",
+   "h7h5",
+   "a1a6",
+   "b6d4",
+   "b2a2",
+   "d4f2",
+   "b3b2",
+   "f2f7"
+  ]
+ },
+ {
+  "ply": 103,
+  "san": "Rb4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 421
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 305
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c3b2",
+   "a5b6",
+   "f1a1",
+   "h7h5",
+   "a1a6",
+   "b6d4",
+   "b2a2",
+   "d4f2",
+   "b3b2",
+   "f2f7"
+  ],
+  "replyLine": [
+   "a5a3",
+   "b4b3"
+  ]
+ },
+ {
+  "ply": 104,
+  "san": "Qa3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -305
+  },
+  "secondBest": {
+   "cp": -472
+  },
+  "after": {
+   "cp": -273
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a5a3",
+   "b4b3"
+  ],
+  "replyLine": [
+   "b4b3",
+   "a3c5"
+  ]
+ },
+ {
+  "ply": 105,
+  "san": "Kc4",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 273
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 301
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b4b3",
+   "a3c5"
+  ],
+  "replyLine": [
+   "a3a2",
+   "c4c3",
+   "a2a3",
+   "b4b3",
+   "a3c5",
+   "c3d2",
+   "c5b6",
+   "d2e2",
+   "h7h5",
+   "f1h1"
+  ]
+ },
+ {
+  "ply": 106,
+  "san": "d5+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -301
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -454
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a3a2",
+   "c4c3",
+   "a2a3",
+   "b4b3",
+   "a3c5",
+   "c3d2",
+   "c5b6",
+   "d2e2",
+   "h7h5",
+   "f1h1"
+  ],
+  "replyLine": [
+   "e4d5",
+   "a3a2",
+   "c4c3",
+   "a2a3",
+   "b4b3",
+   "a3c5",
+   "c3b2",
+   "c5d4",
+   "b2b1",
+   "d4b6"
+  ]
+ },
+ {
+  "ply": 107,
+  "san": "Kc5",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 454
+  },
+  "secondBest": {
+   "cp": -543
+  },
+  "after": {
+   "cp": -549
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "e4d5",
+   "a3a2",
+   "c4c3",
+   "a2a3",
+   "b4b3",
+   "a3c5",
+   "c3b2",
+   "c5d4",
+   "b2b1",
+   "d4b6"
+  ],
+  "replyLine": [
+   "a3c3",
+   "c5b6",
+   "c3b4",
+   "f1g1",
+   "g7g6",
+   "e4d5",
+   "e5e4",
+   "g1h1",
+   "h7h5",
+   "h1h4"
+  ]
+ },
+ {
+  "ply": 108,
+  "san": "Qc3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 549
+  },
+  "secondBest": {
+   "cp": -56
+  },
+  "after": {
+   "cp": 619
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a3c3",
+   "c5b6",
+   "c3b4",
+   "f1g1",
+   "g7g6",
+   "e4d5",
+   "e5e4",
+   "g1h1",
+   "h7h5",
+   "h1h4"
+  ],
+  "replyLine": [
+   "c5b6",
+   "c3b4",
+   "f1h1",
+   "b4d4",
+   "b6a6",
+   "d4a4",
+   "a6b6",
+   "a4c2",
+   "h1h7",
+   "c2f2"
+  ]
+ },
+ {
+  "ply": 109,
+  "san": "Kb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -619
+  },
+  "secondBest": {
+   "cp": -596
+  },
+  "after": {
+   "cp": -596
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "c5b6",
+   "c3b4",
+   "f1h1",
+   "b4d4",
+   "b6a6",
+   "d4a4",
+   "a6b6",
+   "a4c2",
+   "h1h7",
+   "c2f2"
+  ],
+  "replyLine": [
+   "c3b4",
+   "f1g1",
+   "g7g6",
+   "e4d5",
+   "e5e4",
+   "g1h1",
+   "h7h5",
+   "d3e4",
+   "b4e4",
+   "h1g1"
+  ]
+ },
+ {
+  "ply": 110,
+  "san": "Qxb4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 596
+  },
+  "secondBest": {
+   "cp": 0
+  },
+  "after": {
+   "cp": 556
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c3b4",
+   "f1g1",
+   "g7g6",
+   "e4d5",
+   "e5e4",
+   "g1h1",
+   "h7h5",
+   "d3e4",
+   "b4e4",
+   "h1g1"
+  ],
+  "replyLine": [
+   "e4d5",
+   "b4d6",
+   "b6a5",
+   "d6d5",
+   "c2c4",
+   "d5d3",
+   "f1g1",
+   "d3c4",
+   "g1g7",
+   "e7f6"
+  ]
+ },
+ {
+  "ply": 111,
+  "san": "Ka6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -556
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -775
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e4d5",
+   "b4d6",
+   "b6a5",
+   "d6d5",
+   "c2c4",
+   "d5d3",
+   "f1g1",
+   "d3c4",
+   "g1g7",
+   "e7f6"
+  ],
+  "replyLine": [
+   "d5e4",
+   "f1g1",
+   "b4a4",
+   "a6b6",
+   "a4c2",
+   "g1g7",
+   "e7f6",
+   "g7c7",
+   "e4d3",
+   "f2f4"
+  ]
+ },
+ {
+  "ply": 112,
+  "san": "d4",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 775
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 669
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d5e4",
+   "f1g1",
+   "b4a4",
+   "a6b6",
+   "a4c2",
+   "g1g7",
+   "e7f6",
+   "g7c7",
+   "e4d3",
+   "f2f4"
+  ],
+  "replyLine": [
+   "f1g1",
+   "e7d6",
+   "g1g7",
+   "b4a4",
+   "a6b6",
+   "a4c2",
+   "g7h7",
+   "c2d3",
+   "h7h6",
+   "d6e7"
+  ]
+ },
+ {
+  "ply": 113,
+  "san": "b6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -669
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -3681
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1g1",
+   "e7d6",
+   "g1g7",
+   "b4a4",
+   "a6b6",
+   "a4c2",
+   "g7h7",
+   "c2d3",
+   "h7h6",
+   "d6e7"
+  ],
+  "replyLine": [
+   "e7d6",
+   "c2c3"
+  ]
+ },
+ {
+  "ply": 114,
+  "san": "Qa4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 3681
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 680
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "e7d6",
+   "c2c3"
+  ],
+  "replyLine": [
+   "a6b7",
+   "a4c2",
+   "f1a1",
+   "c2d3",
+   "a1a7",
+   "d3e4",
+   "b7b8",
+   "e7f6",
+   "b6b7",
+   "d4d3"
+  ]
+ },
+ {
+  "ply": 115,
+  "san": "Kb7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -680
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -707
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "a6b7",
+   "a4c2",
+   "f1a1",
+   "c2d3",
+   "a1a7",
+   "d3e4",
+   "b7b8",
+   "e7f6",
+   "b6b7",
+   "d4d3"
+  ],
+  "replyLine": [
+   "a4c2",
+   "f2f3",
+   "c2d3",
+   "f1c1",
+   "d3b5",
+   "c1c7",
+   "e7d6",
+   "c7c8",
+   "d4d3",
+   "c8d8"
+  ]
+ },
+ {
+  "ply": 116,
+  "san": "Qxc2",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 707
+  },
+  "secondBest": {
+   "cp": 570
+  },
+  "after": {
+   "cp": 678
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a4c2",
+   "f2f3",
+   "c2d3",
+   "f1c1",
+   "d3b5",
+   "c1c7",
+   "e7d6",
+   "c7c8",
+   "d4d3",
+   "c8d8"
+  ],
+  "replyLine": [
+   "f1a1",
+   "c2d3",
+   "f2f3",
+   "d3b5",
+   "b7a7",
+   "b5c5",
+   "a7a6",
+   "d4d3",
+   "a1a5",
+   "c5c4"
+  ]
+ },
+ {
+  "ply": 117,
+  "san": "Ka7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -678
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -775
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1a1",
+   "c2d3",
+   "f2f3",
+   "d3b5",
+   "b7a7",
+   "b5c5",
+   "a7a6",
+   "d4d3",
+   "a1a5",
+   "c5c4"
+  ],
+  "replyLine": [
+   "c2d3",
+   "f1a1",
+   "d3c3",
+   "a1h1",
+   "d4d3",
+   "h1h7",
+   "e7f6",
+   "a7b8",
+   "d3d2",
+   "h7h1"
+  ]
+ },
+ {
+  "ply": 118,
+  "san": "Qxd3",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 775
+  },
+  "secondBest": {
+   "cp": 591
+  },
+  "after": {
+   "cp": 757
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c2d3",
+   "f1a1",
+   "d3c3",
+   "a1h1",
+   "d4d3",
+   "h1h7",
+   "e7f6",
+   "a7b8",
+   "d3d2",
+   "h7h1"
+  ],
+  "replyLine": [
+   "f1a1",
+   "d3c3",
+   "a1h1",
+   "c3a5",
+   "a7b7",
+   "d4d3",
+   "h1h7",
+   "e7f6",
+   "h7h1",
+   "a5a4"
+  ]
+ },
+ {
+  "ply": 119,
+  "san": "b7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -757
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -1021
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1a1",
+   "d3c3",
+   "a1h1",
+   "c3a5",
+   "a7b7",
+   "d4d3",
+   "h1h7",
+   "e7f6",
+   "h7h1",
+   "a5a4"
+  ],
+  "replyLine": [
+   "d3f1",
+   "b7b8q",
+   "f1a1",
+   "a7b7",
+   "a1b2",
+   "b7c8",
+   "b2b8",
+   "c8b8",
+   "d4d3",
+   "b8a7"
+  ]
+ },
+ {
+  "ply": 120,
+  "san": "Qa3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 1021
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 850
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d3f1",
+   "b7b8q",
+   "f1a1",
+   "a7b7",
+   "a1b2",
+   "b7c8",
+   "b2b8",
+   "c8b8",
+   "d4d3",
+   "b8a7"
+  ],
+  "replyLine": [
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "d3d2",
+   "g1g7",
+   "e7e6",
+   "g7g1",
+   "a3f8",
+   "b8c7",
+   "f8d6"
+  ]
+ },
+ {
+  "ply": 121,
+  "san": "Kb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -850
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -874
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "d3d2",
+   "g1g7",
+   "e7e6",
+   "g7g1",
+   "a3f8",
+   "b8c7",
+   "f8d6"
+  ],
+  "replyLine": [
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4"
+  ]
+ },
+ {
+  "ply": 122,
+  "san": "Qb3+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 874
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 819
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4"
+  ],
+  "replyLine": [
+   "b6a7",
+   "b3a3",
+   "a7b6",
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6"
+  ]
+ },
+ {
+  "ply": 123,
+  "san": "Ka7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -819
+  },
+  "secondBest": {
+   "cp": -895
+  },
+  "after": {
+   "cp": -849
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b6a7",
+   "b3a3",
+   "a7b6",
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6"
+  ],
+  "replyLine": [
+   "b3a3",
+   "a7b6",
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1"
+  ]
+ },
+ {
+  "ply": 124,
+  "san": "Qa4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 849
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 886
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b3a3",
+   "a7b6",
+   "a3b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1"
+  ],
+  "replyLine": [
+   "a7b6",
+   "a4b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5"
+  ]
+ },
+ {
+  "ply": 125,
+  "san": "Kb6",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -886
+  },
+  "secondBest": {
+   "cp": -864
+  },
+  "after": {
+   "cp": -950
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a7b6",
+   "a4b4",
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5"
+  ],
+  "replyLine": [
+   "a4b4",
+   "b6a6",
+   "b4c4",
+   "a6a5",
+   "c4f1",
+   "b7b8q",
+   "f1a1",
+   "a5b6",
+   "a1b2",
+   "b6a7"
+  ]
+ },
+ {
+  "ply": 126,
+  "san": "Qb4+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": 950
+  },
+  "secondBest": {
+   "cp": 834
+  },
+  "after": {
+   "cp": 925
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a4b4",
+   "b6a6",
+   "b4c4",
+   "a6a5",
+   "c4f1",
+   "b7b8q",
+   "f1a1",
+   "a5b6",
+   "a1b2",
+   "b6a7"
+  ],
+  "replyLine": [
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4",
+   "e5f4"
+  ]
+ },
+ {
+  "ply": 127,
+  "san": "Kc7",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": -925
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -2
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b6a7",
+   "b4a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4",
+   "e5f4"
+  ],
+  "replyLine": [
+   "b4d6",
+   "c7c8",
+   "d6d8"
+  ]
+ },
+ {
+  "ply": 128,
+  "san": "Qd6+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "mate": 2
+  },
+  "secondBest": {
+   "mate": 21
+  },
+  "after": {
+   "mate": 1
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b4d6",
+   "c7c8",
+   "d6d8"
+  ],
+  "replyLine": [
+   "c7c8",
+   "d6d8"
+  ]
+ },
+ {
+  "ply": 129,
+  "san": "Kc8",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "mate": -1
+  },
+  "secondBest": null,
+  "after": {
+   "mate": -1
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c7c8",
+   "d6d8"
+  ],
+  "replyLine": [
+   "d6d8"
+  ]
+ },
+ {
+  "ply": 130,
+  "san": "Qd7+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "mate": 1
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 906
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d6d8"
+  ],
+  "replyLine": [
+   "c8b8",
+   "d7d8",
+   "b8a7",
+   "d8a5",
+   "a7b8",
+   "d4d3",
+   "f2f4",
+   "e5f4",
+   "f1f4",
+   "a5e5"
+  ]
+ },
+ {
+  "ply": 131,
+  "san": "Kb8",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": -906
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -895
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "c8b8",
+   "d7d8",
+   "b8a7",
+   "d8a5",
+   "a7b8",
+   "d4d3",
+   "f2f4",
+   "e5f4",
+   "f1f4",
+   "a5e5"
+  ],
+  "replyLine": [
+   "d7d8",
+   "b8a7",
+   "d8a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4"
+  ]
+ },
+ {
+  "ply": 132,
+  "san": "Kd6",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 895
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 0
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d7d8",
+   "b8a7",
+   "d8a5",
+   "a7b8",
+   "d4d3",
+   "f1g1",
+   "g7g6",
+   "g1h1",
+   "h7h5",
+   "f2f4"
+  ],
+  "replyLine": [
+   "f1a1",
+   "d6c6",
+   "a1c1",
+   "c6b6",
+   "c1b1",
+   "b6c5",
+   "b1a1"
+  ]
+ },
+ {
+  "ply": 133,
+  "san": "Ka8",
+  "color": "w",
+  "rating": 608,
+  "playedBest": false,
+  "before": {
+   "cp": 0
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -1576
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1a1",
+   "d6c6",
+   "a1c1",
+   "c6b6",
+   "c1b1",
+   "b6c5",
+   "b1a1"
+  ],
+  "replyLine": [
+   "d7a4",
+   "a8b8"
+  ]
+ },
+ {
+  "ply": 134,
+  "san": "Qd8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": 1576
+  },
+  "secondBest": {
+   "cp": 717
+  },
+  "after": {
+   "cp": -593
+  },
+  "sacrificed": true,
+  "bestLine": [
+   "d7a4",
+   "a8b8"
+  ],
+  "replyLine": [
+   "b7b8q",
+   "d8b8",
+   "a8b8",
+   "d6c5",
+   "f1c1",
+   "c5b4",
+   "b8c7",
+   "d4d3",
+   "c7d6",
+   "b4b3"
+  ]
+ },
+ {
+  "ply": 135,
+  "san": "b8=Q+",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 593
+  },
+  "secondBest": {
+   "cp": -422
+  },
+  "after": {
+   "cp": 653
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "b7b8q",
+   "d8b8",
+   "a8b8",
+   "d6c5",
+   "f1c1",
+   "c5b4",
+   "b8c7",
+   "d4d3",
+   "c7d6",
+   "b4b3"
+  ],
+  "replyLine": [
+   "d8b8",
+   "a8b8",
+   "h7h5",
+   "f1c1",
+   "d4d3",
+   "b8b7",
+   "h5h4",
+   "c1d1",
+   "d6c5",
+   "d1d3"
+  ]
+ },
+ {
+  "ply": 136,
+  "san": "Qxb8+",
+  "color": "b",
+  "rating": 549,
+  "playedBest": true,
+  "before": {
+   "cp": -653
+  },
+  "secondBest": {
+   "cp": -672
+  },
+  "after": {
+   "cp": -590
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d8b8",
+   "a8b8",
+   "h7h5",
+   "f1c1",
+   "d4d3",
+   "b8b7",
+   "h5h4",
+   "c1d1",
+   "d6c5",
+   "d1d3"
+  ],
+  "replyLine": [
+   "a8b8",
+   "g7g5",
+   "f1c1",
+   "h7h5",
+   "b8b7",
+   "h5h4",
+   "b7b6",
+   "g5g4",
+   "b6b5",
+   "d4d3"
+  ]
+ },
+ {
+  "ply": 137,
+  "san": "Kxb8",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 590
+  },
+  "secondBest": null,
+  "after": {
+   "cp": 579
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "a8b8",
+   "g7g5",
+   "f1c1",
+   "h7h5",
+   "b8b7",
+   "h5h4",
+   "b7b6",
+   "g5g4",
+   "b6b5",
+   "d4d3"
+  ],
+  "replyLine": [
+   "d6c5",
+   "f1c1",
+   "c5b4",
+   "f2f4",
+   "e5f4",
+   "e4e5",
+   "d4d3",
+   "e5e6",
+   "g7g5",
+   "e6e7"
+  ]
+ },
+ {
+  "ply": 138,
+  "san": "d3",
+  "color": "b",
+  "rating": 549,
+  "playedBest": false,
+  "before": {
+   "cp": -579
+  },
+  "secondBest": null,
+  "after": {
+   "cp": -717
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "d6c5",
+   "f1c1",
+   "c5b4",
+   "f2f4",
+   "e5f4",
+   "e4e5",
+   "d4d3",
+   "e5e6",
+   "g7g5",
+   "e6e7"
+  ],
+  "replyLine": [
+   "f1d1",
+   "h7h5",
+   "d1d3",
+   "d6e7",
+   "d3h3",
+   "g7g6",
+   "b8c7",
+   "e7f6",
+   "c7d6",
+   "f6g5"
+  ]
+ },
+ {
+  "ply": 139,
+  "san": "Rd1",
+  "color": "w",
+  "rating": 608,
+  "playedBest": true,
+  "before": {
+   "cp": 717
+  },
+  "secondBest": {
+   "cp": 681
+  },
+  "after": {
+   "cp": 735
+  },
+  "sacrificed": false,
+  "bestLine": [
+   "f1d1",
+   "h7h5",
+   "d1d3",
+   "d6e7",
+   "d3h3",
+   "g7g6",
+   "b8c7",
+   "e7f6",
+   "c7d6",
+   "f6g5"
+  ],
+  "replyLine": [
+   "d6e7",
+   "d1d3",
+   "e7f6",
+   "d3f3",
+   "f6g5",
+   "b8c7",
+   "h7h5",
+   "c7d6",
+   "h5h4",
+   "f3f8"
+  ]
+ }
+]

@@ -1,0 +1,8 @@
+{
+  "game": "h4wkridge-2026-12-21.pgn",
+  "note": "chess.com Game Review, from Nick's screenshot 2026-12-21. Long king walk under checks; game ended by abandonment.",
+  "chesscom": {
+    "white": { "accuracy": 72.6, "gameRating": 1050, "brilliant": 0, "great": 5, "tricky": 0, "book": 3, "best": 23, "excellent": 7, "good": 9, "inaccuracy": 3, "mistake": 7, "miss": 2, "blunder": 3 },
+    "black": { "accuracy": 70.1, "gameRating": 900, "brilliant": 0, "great": 3, "tricky": 0, "book": 3, "best": 28, "excellent": 9, "good": 9, "inaccuracy": 6, "mistake": 4, "miss": 5, "blunder": 2 }
+  }
+}
