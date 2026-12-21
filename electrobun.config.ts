@@ -12,7 +12,7 @@ export default {
       "src/app.html": "bun/app.html",
       "data/openings.tsv": "data/openings.tsv",
     },
-    // Made by `bun scripts/icon.ts` from icon.svg.
-    mac: { icons: "icon.iconset" },
+    // Made by `bun scripts/icon.ts`. Light and dark variants; actool also makes a .icns fallback.
+    mac: { icons: "postmortem.icon" },
   },
 } satisfies ElectrobunConfig;
