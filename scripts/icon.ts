@@ -1,8 +1,8 @@
 // Draws the app icon: the blunder glyph "??" lit in pink on a dot-matrix grid, the same
 // dot look as the Doto wordmark. White in light mode, black in dark mode.
 // Writes postmortem.icon, the Icon Composer format: Electrobun compiles it with Xcode's actool,
-// which also makes a plain .icns for older macOS.
-// Run: bun scripts/icon.ts
+// which also makes a plain .icns for older macOS. Also writes icon.png (light, rounded) for Windows and Linux.
+// Run: bun scripts/icon.ts   (icon.png needs rsvg-convert from Homebrew's librsvg)
 import { mkdirSync, rmSync } from "node:fs";
 
 // One 5x7 question mark, # = lit dot.
@@ -78,3 +78,11 @@ const iconJson = {
 };
 await Bun.write("postmortem.icon/icon.json", JSON.stringify(iconJson, null, 2) + "\n");
 console.log("wrote postmortem.icon/");
+
+// Windows and Linux take one flat PNG: the light version on a rounded square.
+const inner = (svg: string) => svg.replace(/<svg[^>]*>/, "").replace("</svg>\n", "");
+const flat = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+<rect width="${size}" height="${size}" rx="230" fill="#ffffff"/>${inner(dotsSvg(false, "#e6e6e6"))}${inner(dotsSvg(true, "#ff0d50"))}</svg>`;
+const converted = Bun.spawnSync(["rsvg-convert", "-w", "512", "-h", "512", "-o", "icon.png"], { stdin: new TextEncoder().encode(flat) });
+if (converted.exitCode !== 0) throw new Error(`rsvg-convert failed: ${converted.stderr}`);
+console.log("wrote icon.png");

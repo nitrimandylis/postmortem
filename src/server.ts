@@ -299,7 +299,7 @@ async function explain(id: string, ply: number): Promise<string> {
     "The player is 'you', the other side is 'they'.";
 
   // Runs outside the repo with no tools and no MCP servers, so it starts fast and only writes text.
-  requireProgram("claude", "brew install --cask claude-code");
+  requireProgram("claude");
   const claude = Bun.spawn(
     ["claude", "-p", facts.join("\n"), "--model", "opus", "--system-prompt", instructions, "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
     { cwd: tmpdir(), stdout: "pipe", stderr: "pipe", env: process.env }, // env: so the PATH desktop.ts sets is used

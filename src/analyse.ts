@@ -51,7 +51,7 @@ export type Quality = keyof typeof QUALITY;
 type Report = (progress: string) => void;
 
 async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string, report?: Report): Promise<Line[][]> {
-  requireProgram("stockfish", "brew install stockfish");
+  requireProgram("stockfish");
   const results: Line[][] = new Array(fens.length);
   const workers = Math.max(1, availableParallelism() - 1);
   let next = 0;

@@ -7,10 +7,25 @@ export type Line = {
   moves: string[]; // principal variation in UCI notation, e.g. ["e2e4", "e7e5"]
 };
 
+// How to install each program the app runs, per operating system.
+const installCommands: Record<string, Record<string, string>> = {
+  stockfish: {
+    darwin: "brew install stockfish",
+    win32: "winget install stockfish",
+    linux: "sudo apt install stockfish",
+  },
+  claude: {
+    darwin: "brew install --cask claude-code",
+    win32: "irm https://claude.ai/install.ps1 | iex",
+    linux: "curl -fsSL https://claude.ai/install.sh | bash",
+  },
+};
+
 // Throws a readable error when a program the app runs is not installed, instead of Bun's "Executable not found".
 // PATH is passed in because Bun.which, like Bun.spawn, ignores changes desktop.ts makes to process.env.PATH.
-export function requireProgram(name: string, install: string) {
+export function requireProgram(name: "stockfish" | "claude") {
   if (!Bun.which(name, { PATH: process.env.PATH })) {
+    const install = installCommands[name]?.[process.platform] ?? installCommands[name]?.linux;
     throw new Error(`${name} is not installed. Install it with: ${install}`);
   }
 }

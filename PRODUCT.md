@@ -18,6 +18,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: Explain. `claude -p` (Opus, no tools, no MCP) gets the position, both engine lines and the material count at the end of each, and answers in two coach-style sentences. About 6 s per move.
 - Done: desktop app with Electrobun 2 (`src/desktop.ts`). `bun run desktop` opens the dev app, `bun run build` packages it into `build/`. It starts the same server and shows it in a native window with the traffic lights in the page's titlebar. Engine results live in `~/Library/Application Support/dev.nick.postmortem/`. Electrobun's toolchain (Hutch) downloads into `~/.hutch` on first run. Stockfish and `claude` still have to be installed with Homebrew; when one is missing, the status line names it and the install command.
 - Done: app icon, white in light mode and black in dark mode. `bun scripts/icon.ts` writes `postmortem.icon` (Icon Composer format: the blunder glyph ?? lit pink on a grey dot grid, like the Doto wordmark). The build compiles it with Xcode's actool, so building needs Xcode.
+- Done: releases for Mac, Windows and Linux. `bun pm version patch` then `git push --follow-tags`: GitHub Actions builds on all three and publishes a GitHub Release. Installed apps check the latest release on launch and offer to restart into it. Windows and Linux keep the system titlebar; install hints name winget or apt there.
 - Next: more fixtures to calibrate the rating curve once there are more games (inaccuracy counts run high against chess.com), then signing.
 
 ## Where it is headed
