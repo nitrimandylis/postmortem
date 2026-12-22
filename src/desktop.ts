@@ -2,6 +2,7 @@
 // Run with `bunx electrobun dev`, package with `bunx electrobun build --env=stable`.
 
 import { ApplicationMenu, BrowserWindow, Updater, Utils } from "electrobun/main";
+import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
@@ -157,7 +158,18 @@ async function offerUpdate(fromMenu: boolean) {
     defaultId: 0,
     cancelId: 1,
   });
-  if (choice.response === 0) await Updater.applyUpdate();
+  if (choice.response !== 0) return;
+  if (isMac) await removeFinderFile();
+  await Updater.applyUpdate();
+}
+
+// The downloaded update waits in a folder beside the app. If that folder is on screen, Finder can drop a
+// .DS_Store in it, and Electrobun then rejects the whole update (InvalidUpdateArchive) and reopens the
+// old version, which asks to update again, forever. So delete the file just before applying.
+async function removeFinderFile() {
+  const recordPath = join(await Updater.appDataFolder(), "self-extraction", ".electrobun-prepared-update.json");
+  const record = await Bun.file(recordPath).json();
+  await rm(join(record.staging_path, ".DS_Store"), { force: true }); // force: no error if it is not there
 }
 
 // The launch check can be turned off in Settings, which the server saves in settings.json.
