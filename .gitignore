@@ -40,3 +40,6 @@ cache
 build
 artifacts
 .cottontail-tmp
+
+# downloaded games for tuning the scoring (scripts/fetch-games.ts)
+calibration
