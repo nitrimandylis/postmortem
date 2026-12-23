@@ -24,10 +24,11 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: settings sheet (gear, or ⌘,): label colors, best-move arrow, analysis quality (cache is per quality), a rating to judge moves at, Explain on/off, appearance, sound, UI size, update check, cache size and Clear. Page settings live in localStorage, server ones in settings.json in the data folder.
 - Done: native Mac menu bar (Electrobun ApplicationMenu): Settings ⌘,, Check for Updates, View › Actual Size ⌘0 / Zoom In ⌘= / Zoom Out ⌘−, dark mode, mute, standard Edit and Window menus. Windows gets a File and View menu to click, without accelerators. Linux has none (Electrobun leaves menus unwired there). The web version, Windows and Linux handle the shortcuts in the page.
 - Done: more game sources. Lichess usernames (site picker; ratings lowered 350 before scoring), pasted or dropped PGNs (kept in a Pasted group, your side from a matching username or a White/Black toggle), a flip button that swaps you and them, Load older (month by month, skipping empty months) and an opponent search.
-- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 132: best -21, excellent +16, good -14, great +8, miss +6, mistakes 0.
+- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 116: excellent +16, good -14, best -12, miss +6, great -1, mistakes 0.
 - Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
 - Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
 - Done: new accuracy formula (average gap to chess.com 7.4 -> 3.3 points on unseen games, 8.0 -> 4.0 on the fixtures). Very bad games still read about 10 points too high. `bun scripts/fetch-games.ts` downloads reviewed games for this kind of tuning.
+- Done: Great is the best move by 0.10 or more that leaves you at 0.40 or better, and never a recapture. Checked move by move on 80 titled games: finds 60% of chess.com's Greats (was 38%), and 52% of ours are right (was 29%). Total label error 132 -> 116.
 - Next: tune the labels on published chess.com labels (about 1,000 games, PLAN.md item 7), then the best/excellent split.
 
 ## Where it is headed

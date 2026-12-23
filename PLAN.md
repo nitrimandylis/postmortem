@@ -61,7 +61,7 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - Proposal applied 2026-12-23 with Nick's approval. With forced moves left out, total 162 -> 132. Now: best -21, excellent +16, good -14, great +8, miss +6. Next to look at: best vs excellent.
 - **Next session: tune on published labels instead of daily screenshots** (found 2026-12-23, not started).
   - `Dash1971/open-brilly-finder` (AGPL-3.0): 1,005 games, mostly 2400+, about 77,700 moves, a chess.com label on every one. Moves: `studies/brilliant-exchange-2026-11-22/data/chesscom-review-moves.csv.gz`. PGNs: `studies/brilliant-selective-2026-11-06/data/seven-accounts-last-12-months-chesscom-brilliants.pgn`. Join on the game id in the Link header.
-  - eloholic says "miss" and "blunder" are swapped in that set. Confirm before using it.
+  - "miss" and "blunder" are swapped in that set (confirmed 2026-12-23: rows called "miss" lose a median 0.37, rows called "blunder" come right after an opponent error). Swap them back before using it.
   - `carlopognant-spec/ChessProfessor` (no license): 18 games, about 400-1100, labels in Italian, `Partite/**/riferimento.json`.
   - Little between 1100 and 2400.
   - Steps: download script into a gitignored folder (commit no data), time a few games, analyse the 18 low-rated and about 100 titled games, measure per-move agreement, tune on half and check on the other half, show Nick the scoring change before applying it.
@@ -69,9 +69,9 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
   - No automated Game Review through Nick's account: chess.com's terms ban it.
 - **What to try, from comparing with eloholic** (2026-12-23, our 6 fixtures pasted into its live site at depth 16, two runs). Total label error: ours 132, theirs 164 and 148. Average accuracy gap: ours 8.0 points, theirs 6.6 and 7.3 (without str3psiad3s: 7.8 against 2.4 and 3.3). Five of the 6 games tuned our cutoffs, so our label lead is flattered.
   - **Accuracy: done 2026-12-23**, approved by Nick. Average gap on unseen games 7.4 -> 3.3 points. Weak spots: very bad games (about 10 points too high) and ratings under 800 (4.5 off). What was done: replace the Lichess formula with a plain average of per-move scores. Forced moves are left out, book and engine-choice moves score 100, blunders can go below zero. From eloholic PR #111 (still open), which says chess.com works this way. Write our own code and fit our own numbers.
-  - **Great:** test a looser rule, best move by at least 0.10 that leaves the mover at 0.40 or better (ours: 0.15, and under 0.95 before the move). Theirs was 3 labels off in total, ours 14. It uses a different rating curve, so check it on ours.
+  - **Great: done 2026-12-23**, approved by Nick. Best move by 0.10 or more, 0.40 or better afterwards, not a recapture (chess.com gave Great to 0 of 155 recaptures that otherwise qualified). On 80 titled games it finds 60% of chess.com's Greats (was 38%) and 52% of ours are right (was 29%). Fixtures: great error 14 -> 5, best 29 -> 22, total 132 -> 116. Next idea: other captures, since only 13% of all qualifying captures were Great, against 69% of quiet moves.
   - **Inaccuracy:** keep 0.07 for now. Theirs gave 26 to 31 too many inaccuracies and 17 to 21 too few mistakes, ours +2 and 0.
-  - **Best vs excellent** is unsolved in both: ours gives 21 too few best, theirs 19 to 25 too many.
+  - **Best vs excellent** is unsolved in both: ours gives 12 too few best (21 before the Great change), theirs 19 to 25 too many.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.

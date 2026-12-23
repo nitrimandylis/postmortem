@@ -72,6 +72,19 @@ function labelFromLoss(loss: number): Label {
   return "blunder";
 }
 
+// The square a move lands on, read from its notation: "Nxf3+" -> "f3", "exd8=Q#" -> "d8".
+function landingSquare(san: string): string {
+  const squares = san.match(/[a-h][1-8]/g);
+  return squares ? squares[squares.length - 1]! : ""; // castling names no square
+}
+
+// Did this move take back on the square where the opponent just captured?
+export function isRecapture(previous: MoveInput | undefined, move: MoveInput): boolean {
+  if (!previous) return false;
+  if (!previous.san.includes("x") || !move.san.includes("x")) return false;
+  return landingSquare(previous.san) === landingSquare(move.san);
+}
+
 export function scoreMoves(moves: MoveInput[]): MoveResult[] {
   const results: MoveResult[] = [];
 
@@ -89,10 +102,11 @@ export function scoreMoves(moves: MoveInput[]): MoveResult[] {
     const isError = label === "inaccuracy" || label === "mistake" || label === "blunder";
     if (isError && previous && previous.epLoss >= 0.10) label = "miss";
 
-    // Great: the best move when the second-best move would have been a mistake (the "only move").
-    if (m.playedBest && m.secondBest) {
+    // Great: the best move when every other move was clearly worse, and it doesn't leave you losing.
+    // Taking straight back is too obvious to be great: chess.com never gave it for one in 80 labelled games.
+    if (m.playedBest && m.secondBest && !isRecapture(moves[i - 1], m)) {
       const epSecond = expectedPoints(toCp(m.secondBest), m.rating);
-      if (epBefore - epSecond >= 0.15 && epBefore < 0.95) label = "great";
+      if (epBefore - epSecond >= 0.10 && epAfter >= 0.40) label = "great";
     }
 
     // Brilliant: a good sacrifice. Not worse afterwards, and not already completely winning anyway.
@@ -145,4 +159,19 @@ export function countLabels(results: MoveResult[], color: "w" | "b"): Record<Lab
     if (r.color === color && !r.forced) counts[r.label]++;
   }
   return counts;
+}
+
+if (import.meta.main) {
+  // An only move: the best one keeps 0.00, the second-best drops to -2.00.
+  const only: MoveInput = {
+    ply: 1, san: "Nd5", color: "w", rating: 1000, playedBest: true,
+    before: { cp: 0 }, secondBest: { cp: -200 }, after: { cp: 0 }, sacrificed: false,
+  };
+  const labelOf = (first: string, second: string) =>
+    scoreMoves([{ ...only, san: first, color: "b" }, { ...only, san: second }])[1]!.label;
+  console.assert(labelOf("Nf6", "Nd5") === "great", "an only move is great");
+  console.assert(labelOf("Bxf3", "gxf3+") === "best", "a recapture is not great");
+  console.assert(labelOf("Bxf3", "Qxd8+") === "great", "capturing somewhere else is not a recapture");
+  console.assert(labelOf("exd8=Q+", "Rxd8") === "best", "taking back a promoted queen is a recapture");
+  console.log("score.ts ok");
 }
