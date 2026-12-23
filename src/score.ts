@@ -39,11 +39,12 @@ export function toCp(score: Score): number {
 }
 
 // Chess.com's "expected points": 1 = winning, 0.5 = equal, 0 = losing.
-// The curve is flatter for lower ratings: being a pawn up matters less at 500 than at 2000.
+// The curve is flatter for lower ratings: being a pawn up matters less at 500 than at 1000.
 // ponytail: chess.com's real rating curve is secret; this linear k is a guess tuned on the fixtures.
+// They are all rated 550-1100, and the 1.2 cap means everyone above 1200 is judged alike. Retune with higher-rated games.
 export function expectedPoints(cp: number, rating: number): number {
   const lichessK = 0.00368208; // Lichess's constant, which fits roughly 2000-level play
-  const ratingFactor = Math.min(1.2, Math.max(0.4, rating / 2000));
+  const ratingFactor = Math.min(1.2, Math.max(0.4, rating / 1000));
   const k = lichessK * ratingFactor;
   return 1 / (1 + Math.exp(-k * cp));
 }
@@ -64,11 +65,12 @@ export function moveAccuracy(winBefore: number, winAfter: number): number {
 
 // ---------- labels ----------
 
-// Chess.com's published expected-points thresholds.
+// Chess.com's published expected-points thresholds, except good (0.05 there) and inaccuracy (0.10 there),
+// which are lower here because that matches its real reviews in fixtures/ better.
 function labelFromLoss(loss: number): Label {
   if (loss <= 0.02) return "excellent";
-  if (loss <= 0.05) return "good";
-  if (loss <= 0.10) return "inaccuracy";
+  if (loss <= 0.04) return "good";
+  if (loss <= 0.07) return "inaccuracy";
   if (loss <= 0.20) return "mistake";
   return "blunder";
 }

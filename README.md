@@ -14,7 +14,7 @@
 
 ## ♟️ What is this
 
-postmortem is a local stand-in for chess.com's Game Review. Type a chess.com or Lichess username (or paste a PGN), pick a game, and Stockfish running on your computer labels every move: Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder. The thresholds come from chess.com's published expected-points rules, adjusted for rating.
+postmortem is a local stand-in for chess.com's Game Review. Type a chess.com or Lichess username (or paste a PGN), pick a game, and Stockfish running on your computer labels every move: Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder. The thresholds come from chess.com's published expected-points rules, adjusted for rating and tuned against its real reviews.
 
 Accuracy uses Lichess's open formula, because chess.com's CAPS2 is secret. The main screen shows the five biggest swings in the game and a scorecard, with the full walkthrough below. An Explain button hands one moment to Claude with the engine lines and the material count, and gets back two sentences a coach might say.
 

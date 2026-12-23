@@ -52,12 +52,13 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - `bun scripts/diff.ts`: for every `fixtures/*.expected.json`, analyse (or read the cached `.normal.json`), then print our count vs chess.com per label and side, plus accuracy. End with the total error per label across all fixtures, signed, so it shows which labels run high.
 - chess.com's "tricky" label: skipped until a fixture shows a nonzero count.
 
-## 7. Calibration: proposal ready, waiting for Nick's approval and more games
+## 7. Calibration: applied, more games still welcome
 - Nick sends each new game and its Game Review screenshot by hand. Claude writes the `.pgn` and `.expected.json`.
 - Once the diff shows a clear bias, propose rating-curve changes in `src/score.ts` as a diff for Nick to approve. Never change scoring silently.
-- Proposal (2026-12-21, from `bun scripts/diff.ts` on 5 games): rating factor `rating / 2000` -> `rating / 1000`, good cutoff 0.05 -> 0.04, inaccuracy cutoff 0.10 -> 0.07. Total label error 137 -> 103, mistakes -25 -> 0, inaccuracy +11 -> +1. Excellent stays +14 (a best/excellent split issue, separate). All fixtures are rated 550-1100, so higher ratings are untested. Not applied.
-- Checked on a 6th game (wendy 2026-12-23), which was not used to tune it: 27 label errors before, 27 after, so that game neither confirms nor breaks it. Total 164 -> 130, mistakes -28 -> 0, but good goes +7 -> -14. Not applied.
+- Proposal (2026-12-21, from `bun scripts/diff.ts` on 5 games): rating factor `rating / 2000` -> `rating / 1000`, good cutoff 0.05 -> 0.04, inaccuracy cutoff 0.10 -> 0.07. Total label error 137 -> 103, mistakes -25 -> 0, inaccuracy +11 -> +1. Excellent stays +14 (a best/excellent split issue, separate). All fixtures are rated 550-1100, so higher ratings are untested, and the 1.2 cap judges everyone above 1200 alike.
+- Checked on a 6th game (wendy 2026-12-23), which was not used to tune it: 27 label errors before, 27 after, so that game neither confirms nor breaks it. Total 164 -> 130, mistakes -28 -> 0, but good goes +7 -> -14.
 - Forced moves: chess.com leaves a move out of its counts when it was the only legal one. This accounts for every missing move on all 12 sides (14 moves). We label them best. Applied 2026-12-23 with Nick's approval: scorecard counts and the label walkthrough skip them (the move itself still shows as best). Total 164 -> 162, and the real best/excellent gap shows: best -17, excellent +21.
+- Proposal applied 2026-12-23 with Nick's approval. With forced moves left out, total 162 -> 132. Now: best -21, excellent +16, good -14, great +8, miss +6. Next to look at: best vs excellent.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.

@@ -4,7 +4,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 
 ## What it is
 - Native Stockfish on the Mac scores every move of a game.
-- Labels follow chess.com's published expected-points rules (Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder), adjusted for rating.
+- Labels follow chess.com's published expected-points rules, with two cutoffs tuned on its real reviews (Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder), adjusted for rating.
 - Accuracy uses Lichess's open formula, since chess.com's CAPS2 is secret.
 - The main screen shows the 5 biggest swings in the game (both sides) plus a scorecard. A full walkthrough sits below.
 - An Explain button asks Claude (`claude -p`, Opus) about one moment, given only the engine lines and checked facts.
@@ -24,9 +24,10 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: settings sheet (gear, or ⌘,): label colors, best-move arrow, analysis quality (cache is per quality), a rating to judge moves at, Explain on/off, appearance, sound, UI size, update check, cache size and Clear. Page settings live in localStorage, server ones in settings.json in the data folder.
 - Done: native Mac menu bar (Electrobun ApplicationMenu): Settings ⌘,, Check for Updates, View › Actual Size ⌘0 / Zoom In ⌘= / Zoom Out ⌘−, dark mode, mute, standard Edit and Window menus. Windows gets a File and View menu to click, without accelerators. Linux has none (Electrobun leaves menus unwired there). The web version, Windows and Linux handle the shortcuts in the page.
 - Done: more game sources. Lichess usernames (site picker; ratings lowered 350 before scoring), pasted or dropped PGNs (kept in a Pasted group, your side from a matching username or a White/Black toggle), a flip button that swaps you and them, Load older (month by month, skipping empty months) and an opponent search.
-- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games: mistakes -28, excellent +21, inaccuracy +12. On the first 5, changing the rating curve alone only got the total from 137 to 117, so the mistake gap has another cause.
+- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 132: best -21, excellent +16, good -14, great +8, miss +6, mistakes 0.
 - Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
-- Next: Nick decides on the calibration proposal in PLAN.md item 7 (rating factor rating/1000, good 0.04, inaccuracy 0.07: total error 164 -> 130 on 6 games, no change on the newest one), and sends more Game Reviews.
+- Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
+- Next: more Game Reviews from Nick, above all with a player over 1100 (untested), then the best/excellent split.
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
