@@ -27,7 +27,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 132: best -21, excellent +16, good -14, great +8, miss +6, mistakes 0.
 - Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
 - Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
-- Next: more Game Reviews from Nick, above all with a player over 1100 (untested), then the best/excellent split.
+- Next: tune the labels on published chess.com labels (about 1,000 games, PLAN.md item 7), then the best/excellent split.
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.

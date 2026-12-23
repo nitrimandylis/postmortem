@@ -59,6 +59,14 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - Checked on a 6th game (wendy 2026-12-23), which was not used to tune it: 27 label errors before, 27 after, so that game neither confirms nor breaks it. Total 164 -> 130, mistakes -28 -> 0, but good goes +7 -> -14.
 - Forced moves: chess.com leaves a move out of its counts when it was the only legal one. This accounts for every missing move on all 12 sides (14 moves). We label them best. Applied 2026-12-23 with Nick's approval: scorecard counts and the label walkthrough skip them (the move itself still shows as best). Total 164 -> 162, and the real best/excellent gap shows: best -17, excellent +21.
 - Proposal applied 2026-12-23 with Nick's approval. With forced moves left out, total 162 -> 132. Now: best -21, excellent +16, good -14, great +8, miss +6. Next to look at: best vs excellent.
+- **Next session: tune on published labels instead of daily screenshots** (found 2026-12-23, not started).
+  - `Dash1971/open-brilly-finder` (AGPL-3.0): 1,005 games, mostly 2400+, about 77,700 moves, a chess.com label on every one. Moves: `studies/brilliant-exchange-2026-11-22/data/chesscom-review-moves.csv.gz`. PGNs: `studies/brilliant-selective-2026-11-06/data/seven-accounts-last-12-months-chesscom-brilliants.pgn`. Join on the game id in the Link header.
+  - eloholic says "miss" and "blunder" are swapped in that set. Confirm before using it.
+  - `carlopognant-spec/ChessProfessor` (no license): 18 games, about 400-1100, labels in Italian, `Partite/**/riferimento.json`.
+  - Little between 1100 and 2400.
+  - Steps: download script into a gitignored folder (commit no data), time a few games, analyse the 18 low-rated and about 100 titled games, measure per-move agreement, tune on half and check on the other half, show Nick the scoring change before applying it.
+  - Compare with `isharghura/eloholic` (61% per-move agreement on its own test set). It is AGPL: use its findings, copy no code.
+  - No automated Game Review through Nick's account: chess.com's terms ban it.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.
