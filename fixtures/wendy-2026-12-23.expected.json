@@ -1,0 +1,8 @@
+{
+  "game": "wendy-2026-12-23.pgn",
+  "note": "chess.com Game Review, from Nick's screenshot 2026-12-23. Drawn by stalemate from a winning position. The PGN says BlackElo 1500 for Wendy-BOT, but chess.com rated her play 500.",
+  "chesscom": {
+    "white": { "accuracy": 75.0, "gameRating": 1350, "brilliant": 0, "great": 2, "tricky": 0, "book": 2, "best": 19, "excellent": 14, "good": 6, "inaccuracy": 3, "mistake": 2, "miss": 4, "blunder": 1 },
+    "black": { "accuracy": 71.1, "gameRating": 500, "brilliant": 0, "great": 2, "tricky": 0, "book": 1, "best": 19, "excellent": 13, "good": 3, "inaccuracy": 2, "mistake": 6, "miss": 1, "blunder": 2 }
+  }
+}

@@ -1,0 +1,24 @@
+[Event "Play vs Bot"]
+[Site "Chess.com"]
+[Date "2026.12.23"]
+[Round "?"]
+[White "nick_trim"]
+[Black "Wendy-BOT"]
+[Result "1/2-1/2"]
+[TimeControl "?"]
+[WhiteElo "608"]
+[BlackElo "1500"]
+[Termination "Game drawn by stalemate"]
+[ECO "D00"]
+[EndDate "2026.12.23"]
+[Link "https://www.chess.com/game/computer/3312256778"]
+
+1. d4 d5 2. Bf4 e5 3. Bxe5 Nc6 4. Nf3 f6 5. Bf4 g5 6. Bg3 Qe7 7. h4 Nh6 8. hxg5
+Ng8 9. Bh4 Kd7 10. gxf6 Nxf6 11. Bxf6 Qxf6 12. Ne5+ Nxe5 13. dxe5 Qxe5 14. e3 c6
+15. Bd3 Qxb2 16. Nd2 Ke7 17. Qb1 Bg7 18. Qxb2 Bxb2 19. Rb1 Bc3 20. e4 Rg8 21.
+exd5 Rxg2 22. Rxh7+ Kd6 23. Rh6+ Kc7 24. dxc6 b6 25. Rh7+ Rg7 26. Rxg7+ Bxg7 27.
+Ne4 Be6 28. Ng5 Bxa2 29. Rb5 Rf8 30. c4 a6 31. Rd5 Bb2 32. Ne6+ Kxc6 33. Nxf8
+Bg7 34. Ne6 Bxc4 35. Bxc4 Bb2 36. Nd8+ Kc7 37. Ne6+ Kc6 38. Nd4+ Bxd4 39. Rxd4
+b5 40. f4 bxc4 41. Rxc4+ Kd5 42. Ra4 Ke6 43. Rxa6+ Kf7 44. f5 Ke7 45. f6+ Kf7
+46. Ke2 Kf8 47. Ra7 Ke8 48. f7+ Kf8 49. Ke3 Kg7 50. Ke4 Kf8 51. Kf5 Kg7 52. Kg5
+Kf8 53. Kg6 1/2-1/2
