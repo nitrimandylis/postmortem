@@ -29,7 +29,9 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
 - Done: new accuracy formula (average gap to chess.com 7.4 -> 3.3 points on unseen games, 8.0 -> 4.0 on the fixtures). Very bad games still read about 10 points too high. `bun scripts/fetch-games.ts` downloads reviewed games for this kind of tuning.
 - Done: Great is the best move by 0.10 or more that leaves you at 0.40 or better, and never a recapture. Checked move by move on 80 titled games: finds 60% of chess.com's Greats (was 38%), and 52% of ours are right (was 29%). Total label error 132 -> 116.
-- Next: tune the labels on published chess.com labels (about 1,000 games, PLAN.md item 7), then the best/excellent split.
+- Done: `bun scripts/labels.ts` compares labels with chess.com move by move on 96 published games: same label on 56% of moves for titled players and 61% for players rated 390-830. The Great rule holds in both groups.
+- Tried: new Best, Excellent and Good cutoffs. They did not hold up on games kept aside for checking, so nothing changed (PLAN.md item 7).
+- Next: inaccuracy, mistake and the rating curve, using the same games.
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
