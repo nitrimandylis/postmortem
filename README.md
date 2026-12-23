@@ -16,13 +16,13 @@
 
 postmortem is a local stand-in for chess.com's Game Review. Type a chess.com or Lichess username (or paste a PGN), pick a game, and Stockfish running on your computer labels every move: Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder. The thresholds come from chess.com's published expected-points rules, adjusted for rating and tuned against its real reviews.
 
-Accuracy uses Lichess's open formula, because chess.com's CAPS2 is secret. The main screen shows the five biggest swings in the game and a scorecard, with the full walkthrough below. An Explain button hands one moment to Claude with the engine lines and the material count, and gets back two sentences a coach might say.
+Accuracy averages a score for every move, fitted to chess.com's own accuracy on 152 reviewed games. The main screen shows the five biggest swings in the game and a scorecard, with the full walkthrough below. An Explain button hands one moment to Claude with the engine lines and the material count, and gets back two sentences a coach might say.
 
 The name comes from the habit of going over a game with your opponent once it ends. The opponent is optional here.
 
 ```console
 nick@postmortem:~$ bun src/cli.ts fixtures/lerapah-2026-12-15.pgn --quality normal
-white: accuracy 74.0   (chess.com 74.4)
+white: accuracy 75.2   (chess.com 74.4)
 [i] that one lines up. the others are still being calibrated.
 ```
 

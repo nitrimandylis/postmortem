@@ -27,7 +27,7 @@ export type MoveInput = {
 export type MoveResult = MoveInput & {
   label: Label;
   epLoss: number; // expected points lost, 0..1
-  accuracy: number; // Lichess move accuracy, 0..100
+  accuracy: number; // 100 = perfect, below 0 for big blunders
 };
 
 // ---------- conversions ----------
@@ -49,18 +49,15 @@ export function expectedPoints(cp: number, rating: number): number {
   return 1 / (1 + Math.exp(-k * cp));
 }
 
-// Lichess's win percentage (0..100), used only for accuracy so it matches lichess.org.
-export function winPercent(cp: number): number {
-  const capped = Math.max(-1000, Math.min(1000, cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * capped)) - 1);
-}
-
-// Lichess's per-move accuracy formula (lila AccuracyPercent.scala).
-export function moveAccuracy(winBefore: number, winAfter: number): number {
-  if (winAfter >= winBefore) return 100;
-  const drop = winBefore - winAfter;
-  const raw = 103.1668100711649 * Math.exp(-0.04354415386753951 * drop) - 3.166924740191411 + 1;
-  return Math.max(0, Math.min(100, raw));
+// Accuracy of one move: 100 for losing nothing, falling fast as the move costs more.
+// Big blunders go below zero (losing the whole game at once is about -92), like chess.com's own move scores.
+// The three numbers are fitted to chess.com's accuracy on 152 of its reviewed games (scripts/fetch-games.ts), from beginners to masters.
+export function moveAccuracy(cpBefore: number, cpAfter: number): number {
+  const k = 0.00368208 * 0.83; // a slightly flatter curve than Lichess's, the same for every rating
+  const winBefore = 1 / (1 + Math.exp(-k * cpBefore));
+  const winAfter = 1 / (1 + Math.exp(-k * cpAfter));
+  const loss = Math.max(0, winBefore - winAfter);
+  return 100 - 193 * (1 - Math.exp(-5.6 * loss));
 }
 
 // ---------- labels ----------
@@ -107,58 +104,27 @@ export function scoreMoves(moves: MoveInput[]): MoveResult[] {
     // Book wins over everything: an opening move is theory, whatever the engine thinks of it.
     if (m.book) label = "book";
 
-    const whiteCp = (s: Score) => (m.color === "w" ? toCp(s) : -toCp(s));
-    const accuracy = moveAccuracy(
-      m.color === "w" ? winPercent(whiteCp(m.before)) : 100 - winPercent(whiteCp(m.before)),
-      m.color === "w" ? winPercent(whiteCp(m.after)) : 100 - winPercent(whiteCp(m.after)),
-    );
+    // Book moves and the engine's own choice are perfect, even if the evals wobble between two searches.
+    const accuracy = m.book || m.playedBest ? 100 : moveAccuracy(toCp(m.before), toCp(m.after));
 
     results.push({ ...m, label, epLoss: loss, accuracy });
   }
   return results;
 }
 
-// ---------- game accuracy (lila AccuracyPercent.gameAccuracy) ----------
+// ---------- game accuracy ----------
 
-function standardDeviation(values: number[]): number {
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
-  return Math.sqrt(variance);
-}
-
-// Average of a volatility-weighted mean and a harmonic mean of the move accuracies.
-// Calm positions count less, and the harmonic mean punishes single big errors.
+// The plain average of the move accuracies, which is how chess.com does it. Forced moves are left out.
 export function gameAccuracy(results: MoveResult[], color: "w" | "b"): number {
-  // White-POV win% before every move, plus after the last one.
-  const wins = results.map((r) =>
-    r.color === "w" ? winPercent(toCp(r.before)) : 100 - winPercent(toCp(r.before)),
-  );
-  const last = results[results.length - 1]!;
-  wins.push(last.color === "w" ? winPercent(toCp(last.after)) : 100 - winPercent(toCp(last.after)));
-
-  const windowSize = Math.min(8, Math.max(2, Math.floor(results.length / 10)));
-  const weights: number[] = [];
-  for (let i = 0; i < results.length; i++) {
-    const start = Math.max(0, Math.min(i, wins.length - windowSize));
-    const window = wins.slice(start, start + windowSize);
-    weights.push(Math.min(12, Math.max(0.5, standardDeviation(window))));
-  }
-
-  let weightedSum = 0;
-  let weightTotal = 0;
-  let inverseSum = 0;
+  let sum = 0;
   let count = 0;
-  for (let i = 0; i < results.length; i++) {
-    const r = results[i]!;
-    if (r.color !== color) continue;
-    weightedSum += r.accuracy * weights[i]!;
-    weightTotal += weights[i]!;
-    inverseSum += 1 / Math.max(1, r.accuracy);
+  for (const r of results) {
+    if (r.color !== color || r.forced) continue;
+    sum += r.accuracy;
     count++;
   }
-  const weighted = weightedSum / weightTotal;
-  const harmonic = count / inverseSum;
-  return (weighted + harmonic) / 2;
+  if (count === 0) return 100; // no move had a choice
+  return Math.max(0, sum / count);
 }
 
 // ---------- key moments ----------

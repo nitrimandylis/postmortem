@@ -5,7 +5,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 ## What it is
 - Native Stockfish on the Mac scores every move of a game.
 - Labels follow chess.com's published expected-points rules, with two cutoffs tuned on its real reviews (Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder), adjusted for rating.
-- Accuracy uses Lichess's open formula, since chess.com's CAPS2 is secret.
+- Accuracy is the plain average of per-move scores, the way chess.com appears to do it, fitted to its accuracy on 152 reviewed games. On games not used for the fit it is about 3.3 points off on average.
 - The main screen shows the 5 biggest swings in the game (both sides) plus a scorecard. A full walkthrough sits below.
 - An Explain button asks Claude (`claude -p`, Opus) about one moment, given only the engine lines and checked facts.
 
@@ -27,6 +27,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 132: best -21, excellent +16, good -14, great +8, miss +6, mistakes 0.
 - Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
 - Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
+- Done: new accuracy formula (average gap to chess.com 7.4 -> 3.3 points on unseen games, 8.0 -> 4.0 on the fixtures). Very bad games still read about 10 points too high. `bun scripts/fetch-games.ts` downloads reviewed games for this kind of tuning.
 - Next: tune the labels on published chess.com labels (about 1,000 games, PLAN.md item 7), then the best/excellent split.
 
 ## Where it is headed
