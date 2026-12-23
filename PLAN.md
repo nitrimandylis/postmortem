@@ -67,6 +67,11 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
   - Steps: download script into a gitignored folder (commit no data), time a few games, analyse the 18 low-rated and about 100 titled games, measure per-move agreement, tune on half and check on the other half, show Nick the scoring change before applying it.
   - Compare with `isharghura/eloholic` (61% per-move agreement on its own test set). It is AGPL: use its findings, copy no code.
   - No automated Game Review through Nick's account: chess.com's terms ban it.
+- **What to try, from comparing with eloholic** (2026-12-23, our 6 fixtures pasted into its live site at depth 16, two runs). Total label error: ours 132, theirs 164 and 148. Average accuracy gap: ours 8.0 points, theirs 6.6 and 7.3 (without str3psiad3s: 7.8 against 2.4 and 3.3). Five of the 6 games tuned our cutoffs, so our label lead is flattered.
+  - **Accuracy first** (does not touch labels): replace the Lichess formula with a plain average of per-move scores. Forced moves are left out, book and engine-choice moves score 100, blunders can go below zero. From eloholic PR #111 (still open), which says chess.com works this way. Write our own code and fit our own numbers.
+  - **Great:** test a looser rule, best move by at least 0.10 that leaves the mover at 0.40 or better (ours: 0.15, and under 0.95 before the move). Theirs was 3 labels off in total, ours 14. It uses a different rating curve, so check it on ours.
+  - **Inaccuracy:** keep 0.07 for now. Theirs gave 26 to 31 too many inaccuracies and 17 to 21 too few mistakes, ours +2 and 0.
+  - **Best vs excellent** is unsolved in both: ours gives 21 too few best, theirs 19 to 25 too many.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.
