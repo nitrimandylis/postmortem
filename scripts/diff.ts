@@ -4,7 +4,7 @@
 // Engine results are cached next to each PGN (see analyseFile), so only the first run is slow.
 
 import { Glob } from "bun";
-import { analyseFile, QUALITY, type Quality } from "../src/analyse";
+import { analyseFile, forcedMoves, QUALITY, type Quality } from "../src/analyse";
 import { countBookPlies } from "../src/book";
 import { countLabels, gameAccuracy, scoreMoves, type Label } from "../src/score";
 
@@ -38,7 +38,11 @@ for (const name of expectedFiles) {
   const pgnPath = folder + expected.game;
   const { pgn, inputs } = await analyseFile(pgnPath, quality);
   const bookPlies = await countBookPlies(pgn);
-  for (const m of inputs) m.book = m.ply <= bookPlies;
+  const forced = forcedMoves(pgn);
+  for (const m of inputs) {
+    m.book = m.ply <= bookPlies;
+    m.forced = forced[m.ply - 1];
+  }
   const results = scoreMoves(inputs);
 
   console.log(`\n${expected.game}`);

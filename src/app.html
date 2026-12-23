@@ -789,9 +789,17 @@ function drawCursor() {
 // Click a count to step through every move with that label, for one side or (label name) both.
 let walk = null; // { label, side: "w" | "b" | null, hits: [move indexes] }
 
-function startWalk(label, side) {
+// Skips forced moves, because the scorecard counts leave them out too.
+function findHits(label, side) {
   const hits = [];
-  DATA.moves.forEach((m, i) => { if (m.label === label && (side === null || m.color === side)) hits.push(i); });
+  DATA.moves.forEach((m, i) => {
+    if (m.label === label && !m.forced && (side === null || m.color === side)) hits.push(i);
+  });
+  return hits;
+}
+
+function startWalk(label, side) {
+  const hits = findHits(label, side);
   if (hits.length === 0) return;
   walk = { label, side, hits };
   drawCounts();
@@ -1128,9 +1136,7 @@ async function loadGame(id, keepMove = null) {
 }
 // After a re-score (new rating or quality) the labels may have changed, so the walkthrough's hits are found again.
 function startWalkAgain() {
-  const { label, side } = walk;
-  walk.hits = [];
-  DATA.moves.forEach((m, i) => { if (m.label === label && (side === null || m.color === side)) walk.hits.push(i); });
+  walk.hits = findHits(walk.label, walk.side);
   if (walk.hits.length === 0) walk = null;
 }
 

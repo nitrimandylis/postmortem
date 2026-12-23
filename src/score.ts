@@ -19,6 +19,7 @@ export type MoveInput = {
   after: Score; // eval after the move, mover's point of view
   sacrificed: boolean; // gave up material along the engine line (see analyse.ts)
   book?: boolean; // still opening theory (see book.ts)
+  forced?: boolean; // the only legal move (see forcedMoves in analyse.ts)
   bestLine?: string[]; // engine's best line from the position before the move, UCI
   replyLine?: string[]; // engine's best line from the position after the move, UCI
 };
@@ -166,11 +167,14 @@ export function keyMoments(results: MoveResult[], howMany = 5): MoveResult[] {
   return biggest.filter((r) => r.epLoss > 0.05).sort((a, b) => a.ply - b.ply);
 }
 
+// Forced moves are left out, like chess.com does: with one legal move there was nothing to get right.
 export function countLabels(results: MoveResult[], color: "w" | "b"): Record<Label, number> {
   const counts: Record<Label, number> = {
     book: 0, brilliant: 0, great: 0, best: 0, excellent: 0, good: 0,
     inaccuracy: 0, mistake: 0, miss: 0, blunder: 0,
   };
-  for (const r of results) if (r.color === color) counts[r.label]++;
+  for (const r of results) {
+    if (r.color === color && !r.forced) counts[r.label]++;
+  }
   return counts;
 }

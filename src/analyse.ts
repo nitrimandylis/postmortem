@@ -40,6 +40,13 @@ function isSacrifice(fenBefore: string, playedUci: string, replyLine: string[], 
   return materialBalance(chess, color) <= balanceBefore - 2;
 }
 
+// For every move of the game: was it the only legal one?
+export function forcedMoves(pgn: string): boolean[] {
+  const game = new Chess();
+  game.loadPgn(pgn);
+  return game.history({ verbose: true }).map((move) => new Chess(move.before).moves().length === 1);
+}
+
 // Budgets in nodes (positions searched) per position. ~1M nodes is about 1 s on one core.
 export const QUALITY = { fast: 300_000, normal: 1_000_000, deep: 3_000_000 } as const;
 export type Quality = keyof typeof QUALITY;
@@ -151,4 +158,11 @@ export async function analyseFile(pgnPath: string, quality: Quality): Promise<{ 
   const inputs = await analysePgn(pgn, quality);
   await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
   return { pgn, inputs };
+}
+
+if (import.meta.main) {
+  // 3. Qxf7+ leaves Black one legal move: taking the queen. Every other move here had a choice.
+  const forced = forcedMoves("1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7");
+  console.assert(forced.join() === "false,false,false,false,false,true", "only 3...Kxf7 is forced");
+  console.log("analyse.ts ok");
 }

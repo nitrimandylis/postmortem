@@ -25,7 +25,8 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: native Mac menu bar (Electrobun ApplicationMenu): Settings ⌘,, Check for Updates, View › Actual Size ⌘0 / Zoom In ⌘= / Zoom Out ⌘−, dark mode, mute, standard Edit and Window menus. Windows gets a File and View menu to click, without accelerators. Linux has none (Electrobun leaves menus unwired there). The web version, Windows and Linux handle the shortcuts in the page.
 - Done: more game sources. Lichess usernames (site picker; ratings lowered 350 before scoring), pasted or dropped PGNs (kept in a Pasted group, your side from a matching username or a White/Black toggle), a flip button that swaps you and them, Load older (month by month, skipping empty months) and an opponent search.
 - Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games: mistakes -28, excellent +21, inaccuracy +12. On the first 5, changing the rating curve alone only got the total from 137 to 117, so the mistake gap has another cause.
-- Next: Nick decides on the calibration proposal in PLAN.md item 7 (rating factor rating/1000, good 0.04, inaccuracy 0.07: total error 164 -> 130 on 6 games, no change on the newest one) and on leaving forced moves out of the counts like chess.com does, and sends more Game Reviews.
+- Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
+- Next: Nick decides on the calibration proposal in PLAN.md item 7 (rating factor rating/1000, good 0.04, inaccuracy 0.07: total error 164 -> 130 on 6 games, no change on the newest one), and sends more Game Reviews.
 
 ## Where it is headed
 Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.

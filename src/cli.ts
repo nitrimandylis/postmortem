@@ -3,7 +3,7 @@
 // it also prints chess.com's numbers beside ours.
 
 import { countBookPlies } from "./book";
-import { analyseFile, QUALITY, type Quality } from "./analyse";
+import { analyseFile, forcedMoves, QUALITY, type Quality } from "./analyse";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type Label } from "./score";
 
 const args = process.argv.slice(2);
@@ -21,9 +21,13 @@ if (!(quality in QUALITY)) {
 
 // Engine results are cached next to the PGN, so re-scoring (e.g. tuning thresholds) is instant.
 const { pgn, inputs } = await analyseFile(pgnPath, quality);
-// Book is marked here, not in the engine cache, so older caches pick it up too.
+// Book and forced moves are marked here, not in the engine cache, so older caches pick them up too.
 const bookPlies = await countBookPlies(pgn);
-for (const m of inputs) m.book = m.ply <= bookPlies;
+const forced = forcedMoves(pgn);
+for (const m of inputs) {
+  m.book = m.ply <= bookPlies;
+  m.forced = forced[m.ply - 1];
+}
 const results = scoreMoves(inputs);
 
 console.log("\nmove          label        ep loss  before   after");

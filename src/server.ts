@@ -5,7 +5,7 @@
 import { Chess } from "chess.js";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
+import { analysePgn, forcedMoves, materialBalance, QUALITY, type Quality } from "./analyse";
 import { countBookPlies } from "./book";
 import { requireProgram, type Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
@@ -368,9 +368,11 @@ async function review(id: string, you?: "w" | "b") {
 
   const inputs = await engineResults(id, entry.pgn);
   const bookPlies = await countBookPlies(entry.pgn);
+  const forced = forcedMoves(entry.pgn);
   const { rating } = await readSettings();
   for (const m of inputs) {
     m.book = m.ply <= bookPlies;
+    m.forced = forced[m.ply - 1];
     m.rating = judgeRating(entry, m.color, rating);
   }
   const results = scoreMoves(inputs);
@@ -402,6 +404,7 @@ async function review(id: string, you?: "w" | "b") {
         san: r.san,
         color: r.color,
         label: r.label,
+        forced: r.forced,
         loss: r.epLoss,
         cpWhite: r.color === "w" ? toCp(r.after) : -toCp(r.after), // eval after the move, White's view
         fen: step.after,
