@@ -812,7 +812,8 @@ async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string
   );
   const text = (await new Response(claude.stdout).text()).trim();
   if ((await claude.exited) !== 0 || !text) {
-    throw new Error("claude failed: " + ((await new Response(claude.stderr).text()).trim() || "no output"));
+    // Some reasons, like not being signed in, come on stdout instead of stderr.
+    throw new Error("claude failed: " + ((await new Response(claude.stderr).text()).trim() || text || "no output"));
   }
   // Read again: another answer may have been saved while Claude was thinking.
   await Bun.write(EXPLANATIONS_FILE, JSON.stringify({ ...(await readExplanations()), [key]: text }, null, 1));

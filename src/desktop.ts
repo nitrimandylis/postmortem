@@ -59,6 +59,19 @@ const win = new BrowserWindow({
   rpc,
   frame: { width: 1280, height: 860 },
   titleBarStyle: isMac ? "hiddenInset" : "default",
+  hidden: process.platform === "linux",
+});
+
+// Give the page the keyboard, or the shortcuts only work after a click in it. The Mac does this by itself.
+// Windows forgets it every time you switch to another app and back. Linux decides it when the window is shown,
+// so there the window starts hidden and is shown once the page is inside.
+if (process.platform === "win32") win.on("focus", () => win.activate());
+let shown = false;
+win.webview.on("dom-ready", () => {
+  if (shown) return;
+  shown = true;
+  if (process.platform === "win32") win.activate();
+  if (process.platform === "linux") win.show();
 });
 
 // ---------- menu bar (Mac) ----------
