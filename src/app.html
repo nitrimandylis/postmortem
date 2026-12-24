@@ -469,7 +469,6 @@ let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
 let current = -1; // index into DATA.moves, or -1 for the position before move 1
 const sides = {}; // gameId -> "w" | "b" once the board has been flipped
-const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 const explanations = {}; // "gameId:side:ply" -> Claude's text
 let thinking = null; // the "gameId:side:ply" Claude is working on
 
@@ -631,7 +630,7 @@ function mark(label, extraClass = "", extraStyle = "") {
   return `<span class="dot ${extraClass}" style="--c:${c};${extraStyle}" title="${l.name}"></span>`;
 }
 function moveNumber(m) {
-  return m.color === "w" ? `${Math.ceil(m.ply / 2)}.` : `${Math.ceil(m.ply / 2)}...`;
+  return m.color === "w" ? `${m.number}.` : `${m.number}...`;
 }
 // Pink heat for lost expected points. 20% loss = full pink.
 function heat(loss) {
@@ -750,7 +749,7 @@ function drawBoard() {
   board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
   if (current < 0) {
     board.querySelectorAll(".sq").forEach(sq => sq.classList.remove("hl"));
-    movePieces(readFen(START));
+    movePieces(readFen(DATA.start));
     return;
   }
   const m = DATA.moves[current];
@@ -947,14 +946,12 @@ function drawMoments() {
 }
 function drawMoves() {
   let html = "";
-  for (let i = 0; i < DATA.moves.length; i += 2) {
-    html += `<span class="no">${i / 2 + 1}.</span>`;
-    for (const j of [i, i + 1]) {
-      const m = DATA.moves[j];
-      if (!m) { html += "<span></span>"; continue; }
-      html += `<button data-i="${j}">${m.san}${mark(m.label)}</button>`;
-    }
-  }
+  DATA.moves.forEach((m, i) => {
+    // Every White move starts a row. So does the first move when Black moves first (a pasted position).
+    if (m.color === "w") html += `<span class="no">${m.number}.</span>`;
+    else if (i === 0) html += `<span class="no">${m.number}.</span><span></span>`;
+    html += `<button data-i="${i}">${m.san}${mark(m.label)}</button>`;
+  });
   document.getElementById("moves").innerHTML = html;
   document.querySelectorAll(".moves button").forEach(b => b.onclick = () => select(Number(b.dataset.i), true));
   markCurrent();

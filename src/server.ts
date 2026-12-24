@@ -408,11 +408,13 @@ async function review(id: string, you?: "w" | "b") {
     meta: [outcome, entry.timeControl, `${Math.ceil(history.length / 2)} moves`, entry.date].filter(Boolean).join(" · "),
     white: side("w"),
     black: side("b"),
+    start: history[0]!.before, // not always the usual setup: a pasted PGN can begin anywhere
     moves: results.map((r, i) => {
       const step = history[i]!;
       const bestUci = r.bestLine?.[0];
       return {
         ply: r.ply,
+        number: moveNumber(step.before),
         san: r.san,
         color: r.color,
         label: r.label,
@@ -447,6 +449,11 @@ async function cacheBytes(): Promise<number> {
 }
 
 // ---------- engine lines as text ----------
+
+// The move number a FEN ends with: "... w KQkq - 0 12" -> 12.
+function moveNumber(fen: string): number {
+  return Number(fen.split(" ")[5]);
+}
 
 // An engine line in normal notation (["Nf3", "Nc6", "Bb5"]) instead of UCI ("g1f3 b8c6 f1b5").
 function sanLine(fen: string, uciMoves: string[], howMany: number): string[] {
@@ -505,7 +512,7 @@ async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string
   const mover = played.color;
   const colorName = (color: "w" | "b") => (color === "w" ? "White" : "Black");
 
-  const soFar = history.slice(0, ply - 1).map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : "") + m.san).join(" ");
+  const soFar = history.slice(0, ply - 1).map((m) => (m.color === "w" ? `${moveNumber(m.before)}. ` : "") + m.san).join(" ");
   const before = new Chess(played.before);
   const bestLine = move.bestLine.split(" ").filter(Boolean);
   const playedLine = move.playedLine.split(" ");
