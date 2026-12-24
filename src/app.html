@@ -102,6 +102,11 @@
   .player .name { font-weight: 500; font-size: 14px; }
   .player .elo { color: var(--ink-3); }
   .player .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* what this side has taken, and by how much it leads in material */
+  .taken { display: flex; align-items: center; height: 18px; margin-left: 4px; color: var(--ink-3); font-size: 12px; overflow: hidden; }
+  .taken i { width: 16px; height: 16px; margin-right: -8px; background: center / contain no-repeat; filter: drop-shadow(0 0 .7px light-dark(transparent, #b5b5b5)); } /* an outline, or Black's pieces vanish in dark mode */
+  .taken i.last { margin-right: -2px; } /* a small gap between kinds of piece */
+  .taken b { font-weight: 500; margin-left: 6px; }
   .player .acc { margin-left: auto; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
   .player .acc strong + span { margin-left: 10px; }
   .player .acc span { color: var(--ink-3); font-size: 12px; }
@@ -184,6 +189,15 @@
   .panel section + section { border-top: 1px solid var(--line); }
   /* the selected move is the headline of the panel: move, verdict, lines, explanation */
   .meta { color: var(--ink-3); font-size: 12px; }
+  .metarow { position: relative; display: flex; align-items: center; gap: 8px; }
+  .metarow .meta { flex: 1; min-width: 0; }
+  .opening { font-size: 12px; color: var(--ink-2); }
+  .opening:empty { display: none; }
+  .menu { position: absolute; right: 0; top: 30px; z-index: 5; min-width: 168px; padding: 4px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(0, 0, 0, .14); }
+  .menu[hidden] { display: none; }
+  .menu button { display: block; width: 100%; text-align: left; height: 30px; padding: 0 10px; border-radius: 7px; }
+  .menu button:hover, .menu button:focus-visible { background: var(--line-soft); outline: 0; }
+  .menu button[hidden] { display: none; }
   .movehead { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; }
   .movetitle { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
   .movetitle .san { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
@@ -256,6 +270,7 @@
   .moves button { text-align: left; padding: 3px 8px; border-radius: 8px; display: flex; align-items: center; gap: 6px; transition: background-color .12s; }
   .moves button:hover { background: var(--line-soft); }
   .moves button.on { background: var(--line-soft); font-weight: 500; }
+  .moves .took { margin-left: auto; color: var(--ink-3); font-size: 11px; font-weight: 400; }
   .moves .nag { min-width: 15px; height: 15px; font-size: 9px; }
   .moves .dot { width: 7px; height: 7px; }
 
@@ -269,11 +284,21 @@
   .search { display: block; width: calc(100% - 16px); margin: 0 8px 8px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--line-soft); font-size: 12px; outline: 0; }
   .search::placeholder { color: var(--ink-3); }
   .search:focus { box-shadow: 0 0 0 1px var(--ink-4); }
+  /* color, result and time control: three small selects in a row */
+  .filters { display: flex; gap: 4px; margin: 0 8px 8px; }
+  .filters select { flex: 1; min-width: 0; height: 26px; padding: 0 4px; border-radius: 7px; background: var(--line-soft); font-size: 12px; color: var(--ink-3); outline: 0; cursor: pointer; }
+  .filters select.set { color: var(--ink); font-weight: 500; }
+  .filters select:focus-visible { box-shadow: 0 0 0 1px var(--ink-4); }
+  .nomatch { padding: 8px 20px; color: var(--ink-3); font-size: 12px; }
   .gamewrap { position: relative; }
   .game { display: block; width: calc(100% - 16px); margin: 0 8px 2px; text-align: left; padding: 9px 12px; border-radius: 10px; }
   .game:hover { background: var(--line-soft); }
   .game.on { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
   .game .top { display: flex; justify-content: space-between; font-weight: 500; }
+  .game .top .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game .top .tc { flex: 1; margin: 0 8px 0 6px; font-weight: 400; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .side { flex: none; align-self: center; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px var(--ink-4); }
+  .side.b { background: #2b2b2b; }
   .game .bottom { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
   /* a pasted game can be removed: the × shows on hover, over the accuracy */
   .remove { position: absolute; right: 14px; top: 8px; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .12s; background: var(--line-soft); }
@@ -342,6 +367,9 @@
   .size { min-width: 44px; text-align: center; font-weight: 500; }
   .iconbtn { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); }
   .iconbtn:hover { background: var(--line-soft); color: var(--ink); }
+  .keys { padding: 10px 20px 16px; }
+  .keys div { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .keys kbd { font: inherit; font-size: 12px; min-width: 24px; text-align: center; padding: 2px 7px; margin-left: 4px; border-radius: 6px; background: var(--line-soft); }
   .pastebody { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
   .pastebody textarea { height: 180px; resize: none; padding: 10px 12px; border-radius: 10px; background: var(--line-soft); font-size: 12px; line-height: 1.5; outline: 0; }
   .pastebody textarea:focus { box-shadow: 0 0 0 1px var(--ink-4); }
@@ -356,6 +384,7 @@
     .tab { max-height: 340px; overflow: auto; } /* a long move list scrolls inside its tab */
     .sidebar { border-top: 1px solid var(--line); padding-bottom: 12px; }
     .user { width: 110px; }
+    .taken i { display: none; } /* no room for the pieces, the +3 stays */
   }
 
   /* ---------- full: a wide window is games, big board, panel ---------- */
@@ -400,6 +429,11 @@
       <button class="iconbtn" id="refresh" aria-label="Check for new games" title="Check for new games"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M11.6 5.2A5 5 0 1 0 12 7.6M12 2.4v3h-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="btn ghost" id="pastebutton">Paste PGN</button></div>
     <input class="search" id="search" placeholder="Search opponent" spellcheck="false" autocomplete="off">
+    <div class="filters" id="filters">
+      <select data-filter="color" aria-label="Color"><option value="">Color</option><option value="w">White</option><option value="b">Black</option></select>
+      <select data-filter="result" aria-label="Result"><option value="">Result</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Draw">Draw</option></select>
+      <select data-filter="speed" aria-label="Time control"><option value="">Time</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="daily">Daily</option></select>
+    </div>
     <div id="games"></div>
     <button class="btn older" id="older" hidden>Load older</button>
   </aside>
@@ -421,7 +455,16 @@
 
   <div class="panel">
     <section>
-      <div class="meta" id="meta"></div>
+      <div class="metarow">
+        <div class="meta" id="meta"></div>
+        <button class="iconbtn" id="more" aria-label="Copy or open this game" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="2.5" cy="7" r="1.3"/><circle cx="7" cy="7" r="1.3"/><circle cx="11.5" cy="7" r="1.3"/></svg></button>
+        <div class="menu" id="moremenu" hidden>
+          <button id="copypgn">Copy PGN</button>
+          <button id="copyfen">Copy position (FEN)</button>
+          <button id="openlink"></button>
+        </div>
+      </div>
+      <div class="opening" id="opening"></div>
       <div class="walk" id="walk" hidden></div>
       <div class="movehead">
         <div class="movetitle" id="movetitle"></div>
@@ -463,6 +506,8 @@
         <button class="piecepick" data-value="celtic" aria-label="Celtic pieces" title="Celtic"></button>
         <button class="piecepick" data-value="rhosgfx" aria-label="Warm pieces" title="Warm"></button>
       </div></div>
+    <div class="setting"><span>Open games at</span>
+      <div class="seg" data-pref="openat"><button data-value="start">Start</button><button data-value="mistake">Your first mistake</button></div></div>
     <div class="setting"><span>Best-move arrow</span><input type="checkbox" class="switch" data-pref="arrow" aria-label="Best-move arrow"></div>
     <div class="setting"><span>Evaluation bar<span class="hint">Beside the board</span></span><input type="checkbox" class="switch" data-pref="evalbar" aria-label="Evaluation bar"></div>
     <div class="setting"><span>Analysis quality<span class="hint">Deeper is slower the first time</span></span>
@@ -481,9 +526,24 @@
     <div class="setting"><span>Sound</span><input type="checkbox" class="switch" data-pref="sound" aria-label="Sound"></div>
     <div class="setting"><span>UI size</span>
       <div class="end"><button class="iconbtn" id="smaller" aria-label="Smaller">−</button><span class="size" id="size"></span><button class="iconbtn" id="bigger" aria-label="Bigger">+</button><button class="btn" id="resetsize">Reset</button></div></div>
+    <div class="setting"><span>Keyboard shortcuts</span><button class="btn" id="showkeys">Show</button></div>
     <div class="setting" id="updatesrow" hidden><span>Check for updates on launch</span><input type="checkbox" class="switch" data-server="updates" aria-label="Check for updates on launch"></div>
     <div class="setting" id="checkrow" hidden><span>Updates<span class="hint" id="updatestatus" aria-live="polite"></span></span><button class="btn" id="checkupdates">Check for updates</button></div>
     <div class="setting"><span>Cache<span class="hint" id="cachesize"></span></span><button class="btn" id="clearcache">Clear</button></div>
+  </div>
+</dialog>
+
+<dialog id="keys" aria-label="Keyboard shortcuts">
+  <div class="dhead">Keyboard shortcuts <button class="iconbtn" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+  <div class="keys">
+    <div>Previous or next move <span><kbd>←</kbd><kbd>→</kbd></span></div>
+    <div>Previous or next key moment <span><kbd>↑</kbd><kbd>↓</kbd></span></div>
+    <div>First or last position <span><kbd>Home</kbd><kbd>End</kbd></span></div>
+    <div>Play the game by itself <span><kbd>Space</kbd></span></div>
+    <div>Flip the board <span><kbd>F</kbd></span></div>
+    <div>Leave a walkthrough <span><kbd>Esc</kbd></span></div>
+    <div>Smaller or bigger <span><kbd>−</kbd><kbd>+</kbd></span></div>
+    <div>This list <span><kbd>?</kbd></span></div>
   </div>
 </dialog>
 
@@ -584,6 +644,7 @@ const prefs = {
   palette: load("palette", "ramps"), // "ramps" | "chesscom"
   board: load("board", "grey"), // "grey" | "green" | "brown" | "blue"
   pieces: load("pieces", "cburnett"), // a folder in assets/pieces
+  openat: load("openat", "start"), // "start" | "mistake"
   arrow: load("arrow", "on"),
   evalbar: load("evalbar", "on"),
   explain: load("explain", "on"),
@@ -680,6 +741,11 @@ function mark(label, extraClass = "", extraStyle = "") {
 }
 function moveNumber(m) {
   return m.color === "w" ? `${m.number}.` : `${m.number}...`;
+}
+// "4 s", "1:05"
+function duration(seconds) {
+  const whole = Math.round(seconds);
+  return whole < 60 ? `${whole} s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 // Pink heat for lost expected points. 20% loss = full pink.
 function heat(loss) {
@@ -792,18 +858,52 @@ function movePieces(pieces) {
   onBoard = next;
 }
 
+// The pieces each side has taken, and the material lead, beside the names.
+const VALUES = { q: 9, r: 5, b: 3, n: 3, p: 1 };
+function drawTaken(pieces) {
+  // What is on the board now against what was there at the start. A promoted pawn counts as gone, not as taken,
+  // so a count can go below zero for the new queen and is held at zero.
+  const count = position => {
+    const counts = {};
+    for (const ch of Object.values(position)) counts[ch] = (counts[ch] ?? 0) + 1;
+    return counts;
+  };
+  const before = count(readFen(DATA.start)), now = count(pieces);
+  let lead = 0; // White's material minus Black's
+  const icons = { w: "", b: "" };
+  for (const [kind, value] of Object.entries(VALUES)) {
+    lead += value * ((now[kind.toUpperCase()] ?? 0) - (now[kind] ?? 0));
+    for (const side of ["w", "b"]) {
+      const ch = side === "w" ? kind : kind.toUpperCase(); // White takes Black's pieces
+      const taken = Math.max(0, (before[ch] ?? 0) - (now[ch] ?? 0));
+      for (let i = 0; i < taken; i++) {
+        icons[side] += `<i class="${i === taken - 1 ? "last" : ""}" style="background-image:url(${pieceImage(ch)})"></i>`;
+      }
+    }
+  }
+  const html = side => {
+    const ahead = side === "w" ? lead : -lead;
+    return icons[side] + (ahead > 0 ? `<b>+${ahead}</b>` : "");
+  };
+  const top = DATA.you === "w" ? "b" : "w";
+  document.querySelector("#top .taken").innerHTML = html(top);
+  document.querySelector("#bottom .taken").innerHTML = html(DATA.you);
+}
+
 function drawBoard() {
   const board = document.getElementById("board");
   board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
   if (current < 0) {
     board.querySelectorAll(".sq").forEach(sq => sq.classList.remove("hl"));
     movePieces(readFen(DATA.start));
+    drawTaken(readFen(DATA.start));
     return;
   }
   const m = DATA.moves[current];
   board.style.setProperty("--hl", tint(m.label));
   board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
   movePieces(readFen(m.fen));
+  drawTaken(readFen(m.fen));
 
   // The arrow and the label mark are drawn fresh for each move, so they fade in.
   let marks = "";
@@ -822,7 +922,7 @@ function arrow(from, to) {
 function drawPlayers() {
   const like = side => side.playedLike === null ? "" :
     `<span title="A rough estimate from accuracy and rating, for this game only">played like</span><strong>${side.playedLike}</strong>`;
-  const bar = side => `<span class="name">${esc(side.name)}</span><span class="elo">${side.elo}</span>` +
+  const bar = side => `<span class="name">${esc(side.name)}</span><span class="elo">${side.elo}</span><span class="taken"></span>` +
     `<span class="acc">${like(side)}<span>accuracy</span><strong>${side.accuracy.toFixed(1)}</strong></span>`;
   const youAreWhite = DATA.you === "w";
   document.getElementById("top").innerHTML = bar(youAreWhite ? DATA.black : DATA.white);
@@ -965,7 +1065,7 @@ function drawMoveInfo() {
   const m = DATA.moves[current];
   const lost = m.loss > 0.02 ? `, −${Math.round(m.loss * 100)}%` : "";
   document.getElementById("movetitle").innerHTML =
-    `<span class="san">${moveNumber(m)} ${m.san}</span>${mark(m.label)}<span class="what">${LABELS[m.label].name}${lost}</span>`;
+    `<span class="san">${moveNumber(m)} ${m.san}</span>${mark(m.label)}<span class="what">${LABELS[m.label].name}${lost}${m.seconds === null ? "" : ` · ${duration(m.seconds)}`}</span>`;
 
   // One table row per line: its name, the moves (first one bold), the eval it leads to.
   const row = (name, line, evaluation) => {
@@ -998,7 +1098,7 @@ function drawMoves() {
     // Every White move starts a row. So does the first move when Black moves first (a pasted position).
     if (m.color === "w") html += `<span class="no">${m.number}.</span>`;
     else if (i === 0) html += `<span class="no">${m.number}.</span><span></span>`;
-    html += `<button data-i="${i}">${m.san}${mark(m.label)}</button>`;
+    html += `<button data-i="${i}">${m.san}${mark(m.label)}${m.seconds === null ? "" : `<span class="took">${duration(m.seconds)}</span>`}</button>`;
   });
   document.getElementById("moves").innerHTML = html;
   document.querySelectorAll(".moves button").forEach(b => b.onclick = () => select(Number(b.dataset.i), true));
@@ -1038,21 +1138,32 @@ function drawReview() {
 function gameRow(g, removable) {
   const remove = removable ? `<button class="remove" data-remove="${g.id}" aria-label="Remove this game">×</button>` : "";
   return `<div class="gamewrap"><button class="game ${g.id === gameId ? "on" : ""}" data-id="${g.id}">` +
-    `<div class="top"><span>${esc(g.opponent)}</span><span>${g.accuracy === null ? "" : g.accuracy.toFixed(1)}</span></div>` +
+    `<div class="top"><span class="side ${g.color}" title="You had ${g.color === "w" ? "White" : "Black"}"></span><span class="name">${esc(g.opponent)}</span><span class="tc">${g.timeControl}</span><span>${g.accuracy === null ? "" : g.accuracy.toFixed(1)}</span></div>` +
     `<div class="bottom"><span>${esc(g.outcome)}</span><span>${g.date}</span></div></button>${remove}</div>`;
 }
 function drawGames() {
   const query = document.getElementById("search").value.trim().toLowerCase();
-  const matches = g => g.opponent.toLowerCase().includes(query);
+  const matches = g => g.opponent.toLowerCase().includes(query) &&
+    (!filters.color || g.color === filters.color) &&
+    (!filters.speed || g.speed === filters.speed) &&
+    g.outcome.startsWith(filters.result);
   const pasted = PASTED.filter(matches);
   document.getElementById("pasted").innerHTML = pasted.map(g => gameRow(g, true)).join("");
   document.getElementById("pastedgroup").hidden = pasted.length === 0;
-  document.getElementById("games").innerHTML = GAMES.filter(matches).map(g => gameRow(g, false)).join("");
+  const listed = GAMES.filter(matches);
+  document.getElementById("games").innerHTML = listed.map(g => gameRow(g, false)).join("") ||
+    (GAMES.length ? `<p class="nomatch">None of the ${GAMES.length} loaded games match.</p>` : "");
   document.getElementById("older").hidden = nextPage === null;
   document.querySelectorAll(".game").forEach(b => b.onclick = () => loadGame(b.dataset.id));
   document.querySelectorAll(".remove").forEach(b => b.onclick = () => removePasted(b.dataset.remove));
 }
 document.getElementById("search").oninput = drawGames;
+const filters = { color: "", result: "", speed: "" };
+document.querySelectorAll("#filters select").forEach(s => s.onchange = () => {
+  filters[s.dataset.filter] = s.value;
+  s.classList.toggle("set", s.value !== "");
+  drawGames();
+});
 
 // ---------- the review on screen ----------
 // The key-moment rows and move buttons are built once per game. Selecting a move only moves
@@ -1071,10 +1182,61 @@ function followMove() {
 }
 // `sound` is true when you picked the move yourself, false when a game has just loaded.
 function select(i, sound = false) {
+  if (!autoplaying) stopPlaying(); // picking a move yourself ends autoplay
   current = i;
   drawBoard(); drawEvalBar(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
   if (sound && i >= 0) playSound(DATA.moves[i].san);
 }
+
+// ---------- autoplay ----------
+let player = null; // the running timer, or null
+let autoplaying = false; // true only while the timer itself picks a move
+function stopPlaying() {
+  clearInterval(player);
+  player = null;
+}
+function togglePlaying() {
+  if (player) { stopPlaying(); return; }
+  if (current === DATA.moves.length - 1) select(-1); // at the end: play it again from the start
+  player = setInterval(() => {
+    autoplaying = true;
+    select(current + 1, true);
+    autoplaying = false;
+    if (current === DATA.moves.length - 1) stopPlaying();
+  }, 1000);
+}
+
+// ---------- copy and open ----------
+const moreMenu = document.getElementById("moremenu");
+const moreButton = document.getElementById("more");
+function showMenu(open) {
+  moreMenu.hidden = !open;
+  moreButton.setAttribute("aria-expanded", open);
+}
+moreButton.onclick = () => showMenu(moreMenu.hidden);
+document.addEventListener("click", e => { if (!e.target.closest(".metarow")) showMenu(false); });
+async function copy(text, what) {
+  showMenu(false);
+  try {
+    if (isApp) await api("/api/copy", { text }); // the app's webview refuses clipboard access from a page
+    else await navigator.clipboard.writeText(text);
+    setStatus(`${what} copied`);
+  } catch {
+    setStatus(`Could not copy the ${what}`);
+  }
+}
+function shownFen() { return current < 0 ? DATA.start : DATA.moves[current].fen; }
+document.getElementById("copypgn").onclick = () => copy(DATA.pgn, "PGN");
+document.getElementById("copyfen").onclick = () => copy(shownFen(), "FEN");
+document.getElementById("openlink").onclick = async () => {
+  showMenu(false);
+  if (!isApp) { window.open(DATA.link, "_blank", "noopener"); return; }
+  try {
+    await api("/api/open", { id: DATA.id });
+  } catch (error) {
+    setStatus(error.message);
+  }
+};
 
 // ---------- sound ----------
 // Made here with the Web Audio API, so there are no audio files: a short burst of filtered noise
@@ -1235,6 +1397,7 @@ async function removePasted(id) {
 
 // Opens a game. `keepMove` stays on that move instead of the start (used by flip and settings).
 async function loadGame(id, keepMove = null) {
+  stopPlaying();
   if (gameId !== id) endWalk();
   gameId = id;
   drawGames();
@@ -1265,12 +1428,21 @@ async function loadGame(id, keepMove = null) {
   win.classList.remove("busy", "empty");
   setStatus("");
   document.getElementById("meta").textContent = DATA.meta;
+  document.getElementById("opening").textContent = DATA.opening;
+  const openLink = document.getElementById("openlink");
+  openLink.hidden = DATA.link === "";
+  openLink.textContent = `Open on ${DATA.link.includes("lichess.org") ? "Lichess" : "chess.com"}`;
   drawGames();
   if (firstOpen) buildBoard();
-  current = keepMove ?? -1;
+  current = keepMove ?? firstMove();
   if (current >= DATA.moves.length) current = -1;
   drawReview();
   followMove();
+}
+// Where a game opens: the start, or (Settings) your first mistake if you made one.
+function firstMove() {
+  if (prefs.openat !== "mistake") return -1;
+  return DATA.moves.findIndex(m => m.color === DATA.you && ["mistake", "miss", "blunder"].includes(m.label));
 }
 // After a re-score (new rating or quality) the labels may have changed, so the walkthrough's hits are found again.
 function startWalkAgain() {
@@ -1365,6 +1537,7 @@ async function drawCacheSize() {
 function openSettings() {
   if (settingsDialog.open) return;
   pasteDialog.close();
+  keysDialog.close();
   drawSettings();
   drawCacheSize();
   settingsDialog.showModal();
@@ -1373,7 +1546,14 @@ document.getElementById("gear").onclick = openSettings;
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 // A click on the dimmed backdrop closes a sheet. The card's content fills it edge to edge,
 // so a click whose target is the <dialog> itself landed on the backdrop.
-for (const dialog of [settingsDialog, pasteDialog]) {
+const keysDialog = document.getElementById("keys");
+function openKeys() {
+  settingsDialog.close();
+  pasteDialog.close();
+  if (!keysDialog.open) keysDialog.showModal();
+}
+document.getElementById("showkeys").onclick = openKeys;
+for (const dialog of [settingsDialog, pasteDialog, keysDialog]) {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 }
 document.querySelectorAll(".seg[data-pref] button").forEach(b => b.onclick = () => setPref(b.parentElement.dataset.pref, b.dataset.value));
@@ -1420,7 +1600,7 @@ document.getElementById("checkupdates").onclick = async e => {
 window.menuAction = name => {
   const actions = {
     settings: openSettings, zoomIn: () => resize(1), zoomOut: () => resize(-1), zoomReset: resetSize,
-    toggleTheme, toggleSound, refresh: checkNewGames,
+    toggleTheme, toggleSound, refresh: checkNewGames, shortcuts: openKeys,
   };
   actions[name]?.();
 };
@@ -1437,7 +1617,14 @@ function jump(direction) {
   if (target !== undefined) select(target, true);
 }
 
+// A clicked button keeps the focus, and Space would press it again instead of playing the game. So a mouse click
+// gives the focus back. Buttons reached with Tab keep it (detail is 0 for keyboard clicks).
+document.addEventListener("click", e => {
+  if (e.detail > 0) e.target.closest(".window button")?.blur();
+});
+
 document.addEventListener("keydown", e => {
+  if (e.key === " " && e.target.matches("button")) return; // Space presses a button reached with Tab
   const typing = e.target.matches("input:not([type=checkbox]), textarea, select");
   const command = e.metaKey || e.ctrlKey;
   if (command) {
@@ -1450,7 +1637,8 @@ document.addEventListener("keydown", e => {
     shortcuts[e.key]();
     return;
   }
-  if (typing || settingsDialog.open || pasteDialog.open) return;
+  if (typing || document.querySelector("dialog[open]")) return;
+  if (e.key === "?") { openKeys(); return; }
   // Bare − and + also change the size, when you are not typing.
   if (e.key === "-") { resize(-1); return; }
   if (e.key === "+" || e.key === "=") { resize(1); return; }
@@ -1461,11 +1649,13 @@ document.addEventListener("keydown", e => {
     ArrowLeft: () => step(-1), ArrowRight: () => step(1),
     ArrowUp: () => walk ? walkStep(-1) : jump(-1), ArrowDown: () => walk ? walkStep(1) : jump(1),
     Home: () => select(-1), End: () => select(DATA.moves.length - 1, true),
-    Escape: endWalk,
+    Escape: () => moreMenu.hidden ? endWalk() : showMenu(false),
+    " ": togglePlaying, f: flip,
   };
-  if (!actions[e.key]) return;
+  const action = actions[e.key];
+  if (!action) return;
   e.preventDefault(); // these keys would scroll the page otherwise
-  actions[e.key]();
+  action();
 });
 userInput.onchange = () => loadGames();
 siteInput.onchange = () => {

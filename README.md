@@ -44,6 +44,8 @@ white: accuracy 75.2   (chess.com 74.4)
 | 12 | **played like** | a rating for this one game, from your accuracy and your own rating |
 | 13 | **evaluation bar** | beside the board, moves with every step. can be turned off |
 | 14 | **themes** | four boards, four piece sets |
+| 15 | **openings and clocks** | names the opening, shows how long every move took |
+| 16 | **game list** | filter by color, result and time control. copy the PGN or position, or open the game on its site |
 
 ## 🚀 Run it
 
@@ -84,6 +86,7 @@ flowchart LR
 | `src/analyse.ts` | runs one single-threaded Stockfish per cpu core over every position |
 | `src/engine.ts` | talks UCI to the native Stockfish binary |
 | `src/book.ts` | book-move matching by position |
+| `src/clock.ts` | time per move, read from the PGN's clock comments |
 | `src/server.ts` | fetches games (chess.com, Lichess, pasted PGNs), caches results, keeps settings. `bun run web` serves it on port 4747, the desktop app calls it directly |
 | `src/app.html` | the whole interface, one file |
 | `src/desktop.ts` | electrobun window that answers the page with `server.ts` directly (no port), the Mac menu bar, plus the updater |
