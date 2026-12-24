@@ -83,9 +83,10 @@ flowchart LR
 | `src/analyse.ts` | runs one single-threaded Stockfish per cpu core over every position |
 | `src/engine.ts` | talks UCI to the native Stockfish binary |
 | `src/book.ts` | book-move matching by position |
-| `src/server.ts` | fetches games (chess.com, Lichess, pasted PGNs), caches results, keeps settings, serves the page on port 4747 |
+| `src/server.ts` | fetches games (chess.com, Lichess, pasted PGNs), caches results, keeps settings. `bun run web` serves it on port 4747, the desktop app calls it directly |
 | `src/app.html` | the whole interface, one file |
-| `src/desktop.ts` | electrobun window around the same server, the Mac menu bar, plus the updater |
+| `src/desktop.ts` | electrobun window that answers the page with `server.ts` directly (no port), the Mac menu bar, plus the updater |
+| `src/bridge.ts` | runs in that window and passes the page's requests to `desktop.ts` |
 | `src/cli.ts` | prints every label and, if a `.expected.json` sits beside the PGN, chess.com's numbers next to ours |
 | `scripts/labels.ts` | downloads 216 published games and compares every label with chess.com's, move by move |
 | `scripts/diff.ts` | runs every fixture against chess.com's numbers and totals the difference per label |

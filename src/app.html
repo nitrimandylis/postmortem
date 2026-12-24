@@ -646,6 +646,11 @@ function setStatus(text) {
 // GET, or POST when a body is given. Errors come back as { error }.
 async function api(path, body) {
   const options = body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+  if (window.desktopApi) { // the desktop app has no web server, see bridge.ts
+    const { ok, result } = await window.desktopApi({ path, body });
+    if (!ok) throw new Error(result.error);
+    return result;
+  }
   const response = await fetch(path, options);
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);

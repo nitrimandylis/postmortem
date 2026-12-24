@@ -8,10 +8,12 @@ export default {
   build: {
     mainProcess: "bun",
     bun: { entrypoint: "src/desktop.ts" },
-    // Files the server reads at runtime. The bundled code lands in app/bun/, so these keep
-    // the same relative places they have in the repo (app.html beside the code, data/ one level up).
+    // Runs in the window before the page and connects it to desktop.ts. Becomes views://bridge/index.js.
+    views: { bridge: { entrypoint: "src/bridge.ts" } },
+    // app.html is the window's page (views://main/app.html). The openings are read by the bundled code
+    // in app/bun/, so data/ stays one level up from it like in the repo.
     copy: {
-      "src/app.html": "bun/app.html",
+      "src/app.html": "views/main/app.html",
       "data/openings.tsv": "data/openings.tsv",
     },
     // Made by `bun scripts/icon.ts`. The Mac one has light and dark variants (actool also makes a .icns fallback).
@@ -23,6 +25,8 @@ export default {
     win: { icon: "icon.png" },
     linux: { icon: "icon.png" },
   },
+  // Page and app talk through the system webview, not through Electrobun's own localhost socket.
+  runtime: { rpcTransport: "native" },
   release: {
     // Installed apps look for <platform>-update.json here. GitHub redirects this URL to the newest release's files.
     baseUrl: "https://github.com/nitrimandylis/postmortem/releases/latest/download",

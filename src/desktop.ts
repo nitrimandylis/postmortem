@@ -1,10 +1,11 @@
-// The desktop app: starts the same local server as `bun src/server.ts`, then opens it in a native window.
+// The desktop app: shows app.html in a native window and answers it with the code in server.ts, without a port.
 // Run with `bunx electrobun dev`, package with `bunx electrobun build --env=stable`.
 
-import { ApplicationMenu, BrowserWindow, Updater, Utils } from "electrobun/main";
+import { ApplicationMenu, BrowserView, BrowserWindow, Updater, Utils } from "electrobun/main";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
+import type { Bridge } from "./bridge";
 
 const isMac = process.platform === "darwin";
 
@@ -18,21 +19,35 @@ process.env.PATH = [...extraFolders, process.env.PATH].join(delimiter);
 const dataFolder = join(Utils.paths.userData, "cache") + "/";
 process.env.POSTMORTEM_CACHE = dataFolder;
 
-// Imported here, not at the top, so the two settings above are in place before the server reads them.
-try {
-  const server = await import("./server");
-  server.desktop.checkForUpdates = checkFromSettings;
-} catch (error) {
-  // `bun src/server.ts` is already running on the port: use that one.
-  if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
-}
+// Imported here, not at the top, so the two settings above are in place before the server code reads them.
+const server = await import("./server");
+server.desktop.checkForUpdates = checkFromSettings;
+
+// The page asks for data through this instead of over HTTP (see bridge.ts), so no port is opened.
+// The address is made up: handle() only looks at the path.
+const rpc = BrowserView.defineRPC<Bridge>({
+  handlers: {
+    requests: {
+      api: async ({ path, body }) => {
+        const options = body === undefined
+          ? {}
+          : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+        const response = await server.handle(new Request("http://postmortem" + path, options));
+        return { ok: response.ok, result: await response.json() };
+      },
+    },
+    messages: {},
+  },
+});
 
 // ?app=1 tells the page it runs in the desktop app (so it shows the updates setting).
 // On the Mac the page's own titlebar sits beside the traffic lights, and the menu bar owns the ⌘ shortcuts
 // (?desktop=1 does both). Windows and Linux keep the system titlebar and the page handles Ctrl shortcuts.
 const win = new BrowserWindow({
   title: "postmortem",
-  url: isMac ? "http://localhost:4747/?desktop=1&app=1" : "http://localhost:4747/?app=1",
+  url: isMac ? "views://main/app.html?desktop=1&app=1" : "views://main/app.html?app=1",
+  preload: "views://bridge/index.js",
+  rpc,
   frame: { width: 1280, height: 860 },
   titleBarStyle: isMac ? "hiddenInset" : "default",
 });

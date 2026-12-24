@@ -568,77 +568,83 @@ for (const name of await readdir(DATA)) {
   await rename(DATA + name, `${GAMES_DIR}${name.replace(/\.json$/, "")}.fast.json`);
 }
 
-Bun.serve({
-  hostname: "127.0.0.1", // this machine only
-  port: PORT,
-  idleTimeout: 255, // seconds; an analysis can take a minute and the default is 10
-  async fetch(request) {
-    const url = new URL(request.url);
-    try {
-      // Anything that changes something must send JSON. A browser only sends that cross-site after asking
-      // first (a preflight we never answer), so other websites can't post to this server.
-      if (request.method === "POST" && request.headers.get("content-type") !== "application/json") {
-        return Response.json({ error: "Send JSON" }, { status: 415 });
-      }
-      const body = request.method === "POST" ? await request.json() : {};
-
-      if (url.pathname === "/") {
-        return new Response(Bun.file(new URL("./app.html", import.meta.url)));
-      }
-      if (url.pathname === "/api/games") {
-        const user = url.searchParams.get("user") ?? "";
-        const site = url.searchParams.get("site") === "lichess" ? "lichess" : "chesscom";
-        const cursor = url.searchParams.get("cursor");
-        if (!/^[\w-]+$/.test(user)) throw new Error("That is not a username");
-        if (cursor !== null && !/^\d+$/.test(cursor)) throw new Error("Bad page");
-        return Response.json(site === "lichess" ? await lichessGames(user, cursor) : await chesscomGames(user, cursor));
-      }
-      if (url.pathname === "/api/pasted" && request.method === "GET") {
-        return Response.json(await listPasted());
-      }
-      if (url.pathname === "/api/pasted" && request.method === "POST") {
-        const fallback = body.you === "b" ? "b" : "w";
-        const names = Array.isArray(body.names) ? body.names : [];
-        return Response.json(await addPasted(body.pgn, names, fallback));
-      }
-      if (url.pathname === "/api/pasted/remove" && request.method === "POST") {
-        await removePasted(String(body.id));
-        return Response.json({ ok: true });
-      }
-      if (url.pathname === "/api/review") {
-        wanted = url.searchParams.get("id") ?? "";
-        return Response.json(await review(wanted, sideParam(url)));
-      }
-      if (url.pathname === "/api/progress") {
-        return Response.json({ text: progress });
-      }
-      if (url.pathname === "/api/explain") {
-        const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")), sideParam(url));
-        return Response.json({ text });
-      }
-      if (url.pathname === "/api/settings" && request.method === "GET") {
-        return Response.json(await readSettings());
-      }
-      if (url.pathname === "/api/settings" && request.method === "POST") {
-        return Response.json(await saveSettings(body));
-      }
-      if (url.pathname === "/api/check-updates" && request.method === "POST") {
-        if (!desktop.checkForUpdates) throw new Error("Only the desktop app can update itself");
-        return Response.json({ text: await desktop.checkForUpdates() });
-      }
-      if (url.pathname === "/api/cache" && request.method === "GET") {
-        return Response.json({ bytes: await cacheBytes() });
-      }
-      if (url.pathname === "/api/cache/clear" && request.method === "POST") {
-        await rm(GAMES_DIR, { recursive: true, force: true });
-        await mkdir(GAMES_DIR, { recursive: true });
-        return Response.json({ bytes: 0 });
-      }
-      return new Response("Not found", { status: 404 });
-    } catch (error) {
-      console.error(error);
-      return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500 });
+// Answers one request. The web server below calls it for the browser, and desktop.ts calls it directly.
+export async function handle(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  try {
+    // Anything that changes something must send JSON. A browser only sends that cross-site after asking
+    // first (a preflight we never answer), so other websites can't post to this server.
+    if (request.method === "POST" && request.headers.get("content-type") !== "application/json") {
+      return Response.json({ error: "Send JSON" }, { status: 415 });
     }
-  },
-});
-console.log(`postmortem: http://localhost:${PORT}`);
+    const body = request.method === "POST" ? await request.json() : {};
+
+    if (url.pathname === "/") {
+      return new Response(Bun.file(new URL("./app.html", import.meta.url)));
+    }
+    if (url.pathname === "/api/games") {
+      const user = url.searchParams.get("user") ?? "";
+      const site = url.searchParams.get("site") === "lichess" ? "lichess" : "chesscom";
+      const cursor = url.searchParams.get("cursor");
+      if (!/^[\w-]+$/.test(user)) throw new Error("That is not a username");
+      if (cursor !== null && !/^\d+$/.test(cursor)) throw new Error("Bad page");
+      return Response.json(site === "lichess" ? await lichessGames(user, cursor) : await chesscomGames(user, cursor));
+    }
+    if (url.pathname === "/api/pasted" && request.method === "GET") {
+      return Response.json(await listPasted());
+    }
+    if (url.pathname === "/api/pasted" && request.method === "POST") {
+      const fallback = body.you === "b" ? "b" : "w";
+      const names = Array.isArray(body.names) ? body.names : [];
+      return Response.json(await addPasted(body.pgn, names, fallback));
+    }
+    if (url.pathname === "/api/pasted/remove" && request.method === "POST") {
+      await removePasted(String(body.id));
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/api/review") {
+      wanted = url.searchParams.get("id") ?? "";
+      return Response.json(await review(wanted, sideParam(url)));
+    }
+    if (url.pathname === "/api/progress") {
+      return Response.json({ text: progress });
+    }
+    if (url.pathname === "/api/explain") {
+      const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")), sideParam(url));
+      return Response.json({ text });
+    }
+    if (url.pathname === "/api/settings" && request.method === "GET") {
+      return Response.json(await readSettings());
+    }
+    if (url.pathname === "/api/settings" && request.method === "POST") {
+      return Response.json(await saveSettings(body));
+    }
+    if (url.pathname === "/api/check-updates" && request.method === "POST") {
+      if (!desktop.checkForUpdates) throw new Error("Only the desktop app can update itself");
+      return Response.json({ text: await desktop.checkForUpdates() });
+    }
+    if (url.pathname === "/api/cache" && request.method === "GET") {
+      return Response.json({ bytes: await cacheBytes() });
+    }
+    if (url.pathname === "/api/cache/clear" && request.method === "POST") {
+      await rm(GAMES_DIR, { recursive: true, force: true });
+      await mkdir(GAMES_DIR, { recursive: true });
+      return Response.json({ bytes: 0 });
+    }
+    return new Response("Not found", { status: 404 });
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500 });
+  }
+}
+
+// Only `bun src/server.ts` opens a port. When desktop.ts imports this file, nothing listens.
+if (import.meta.main) {
+  Bun.serve({
+    hostname: "127.0.0.1", // this machine only
+    port: PORT,
+    idleTimeout: 255, // seconds; an analysis can take a minute and the default is 10
+    fetch: handle,
+  });
+  console.log(`postmortem: http://localhost:${PORT}`);
+}
