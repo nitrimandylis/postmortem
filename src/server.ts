@@ -4,8 +4,8 @@
 
 import { Chess } from "chess.js";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { addMoveFacts, analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
+import { availableParallelism, tmpdir } from "node:os";
+import { addMoveFacts, analysePgn, materialBalance, QUALITY, Stopped, type Quality } from "./analyse";
 import { openingName } from "./book";
 import { moveSeconds, pgnHeader, speedOf } from "./clock";
 import { requireProgram, type Score } from "./engine";
@@ -37,8 +37,9 @@ type Settings = {
   quality: Quality; // how hard the engine looks at each position
   rating: number | null; // "judge moves as a ___ player", null = use the players' own ratings
   updates: boolean; // the desktop app checks for a new release on launch
+  background: boolean; // analyse the newest games without being asked
 };
-const DEFAULT_SETTINGS: Settings = { quality: "fast", rating: null, updates: true };
+const DEFAULT_SETTINGS: Settings = { quality: "fast", rating: null, updates: true, background: true };
 
 async function readSettings(): Promise<Settings> {
   try {
@@ -62,6 +63,8 @@ async function saveSettings(input: any): Promise<Settings> {
     settings.rating = input.rating;
   }
   if (input.updates !== undefined) settings.updates = Boolean(input.updates);
+  if (input.background !== undefined) settings.background = Boolean(input.background);
+  if (!settings.background) waiting = [];
   await Bun.write(SETTINGS_FILE, JSON.stringify(settings, null, 2));
   return settings;
 }
@@ -392,15 +395,17 @@ async function cacheFile(id: string) {
 
 // The sidebar shows your accuracy only for games already analysed at the current quality.
 async function cachedAccuracy(id: string): Promise<number | null> {
-  if (!(await (await cacheFile(id)).exists())) return null;
-  const reviewed = await review(id);
-  return reviewed.you === "w" ? reviewed.white.accuracy : reviewed.black.accuracy;
+  const entry = known.get(id);
+  if (!entry || !(await (await cacheFile(id)).exists())) return null;
+  await saveEntry(id, entry);
+  return (await summarise(id, entry))?.accuracy ?? null;
 }
 
 // One analysis runs at a time: each already uses every core.
 let queue: Promise<unknown> = Promise.resolve();
 let wanted = ""; // the game the browser asked for last
 let progress = ""; // how far the running analysis is, e.g. "pass 1 12/57"
+let asked = 0; // games you opened that are being analysed or waiting for it. Background work makes room for them
 
 async function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
   // A cached game answers straight away, without waiting behind a running analysis.
@@ -413,13 +418,132 @@ async function engineResults(id: string, pgn: string): Promise<MoveInput[]> {
   const run = queue.then(async () => {
     // Clicking through several games queues them all. Only the last one clicked is worth analysing.
     if (id !== wanted) throw new Error("Skipped, another game was picked");
-    const inputs = await analysePgn(pgn, quality, (text) => (progress = text));
-    progress = "";
+    const inputs = await analysePgn(pgn, quality, { report: (text) => (progress = text) });
     await Bun.write(file, JSON.stringify(inputs));
     return inputs;
   });
-  queue = run.catch(() => {}); // a failed analysis must not block the next one
+  asked++;
+  queue = run.catch(() => {}).then(() => { // a failed analysis must not block the next one
+    progress = "";
+    asked--;
+  });
   return run;
+}
+
+// ---------- background analysis ----------
+// Works through a list of games one by one with a few cores, so the fan stays quiet. It uses the same queue as
+// the games you open: opening one stops the background game, which starts over once yours is done.
+
+let waiting: string[] = []; // game ids still to do, the running one included
+let workers = 2;
+let working = false;
+let backgroundError = ""; // e.g. Stockfish is not installed
+
+// `all` is for the "Analyse" button in Trends: it works through every game it gets, with half the cores.
+// Without it, only the newest few are done, and only if the setting is on.
+async function startBackground(ids: string[], all: boolean) {
+  const { background } = await readSettings();
+  if (!all && !background) return;
+  const todo = [];
+  for (const id of ids) {
+    if (known.has(id) && !(await (await cacheFile(id)).exists())) todo.push(id);
+  }
+  // Coming back to the window sends the newest games again. That must not cut a longer list short.
+  if (!all && waiting.length > 0) waiting = [...new Set([...todo.slice(0, 10), ...waiting])];
+  else waiting = all ? todo : todo.slice(0, 10);
+  workers = all ? Math.max(2, Math.floor(availableParallelism() / 2)) : 2;
+  backgroundError = "";
+  if (!working) workThrough();
+}
+
+async function workThrough() {
+  working = true;
+  while (waiting.length > 0) {
+    const id = waiting[0]!;
+    try {
+      const file = await cacheFile(id);
+      const { quality } = await readSettings();
+      const entry = known.get(id)!;
+      const run = queue.then(async () => {
+        if (await file.exists()) return; // you opened it in the meantime
+        // Also stops when the list was emptied or changed (another player, the setting switched off).
+        const inputs = await analysePgn(entry.pgn, quality, { workers, stop: () => asked > 0 || waiting[0] !== id });
+        await Bun.write(file, JSON.stringify(inputs));
+        await saveEntry(id, entry);
+      });
+      queue = run.catch(() => {});
+      await run;
+      waiting = waiting.filter((other) => other !== id);
+    } catch (error) {
+      if (error instanceof Stopped) continue; // try again after the game you opened
+      console.error("background analysis:", error);
+      waiting = waiting.filter((other) => other !== id);
+      backgroundError = error instanceof Error ? error.message : String(error);
+    }
+  }
+  working = false;
+}
+
+// What the page needs to fill in its list: how many are left, and the accuracy of those in `ids` that are done.
+async function backgroundStatus(ids: string[]) {
+  const accuracies: Record<string, number> = {};
+  for (const id of ids) {
+    const accuracy = await cachedAccuracy(id);
+    if (accuracy !== null) accuracies[id] = accuracy;
+  }
+  return { left: waiting.length, accuracies, error: backgroundError };
+}
+
+// ---------- trends ----------
+// One line per analysed game, for the charts over many games.
+
+type Summary = {
+  id: string; opponent: string; color: "w" | "b"; outcome: string; date: string; ended: number; speed: string;
+  opening: string; accuracy: number; mistakes: number; misses: number; blunders: number;
+};
+const summaries = new Map<string, Summary>(); // scoring a game takes a moment, so each is done once
+
+// null when the game was never analysed. Prefers the chosen quality, but any other will do.
+async function summarise(id: string, entry: Entry): Promise<Summary | null> {
+  const { quality, rating } = await readSettings();
+  for (const q of [quality, ...(Object.keys(QUALITY) as Quality[])]) {
+    const key = `${id}:${q}:${rating}`;
+    const done = summaries.get(key);
+    if (done) return done;
+    const file = Bun.file(`${GAMES_DIR}${id}.${q}.json`);
+    if (!(await file.exists())) continue;
+
+    const results = await scoreGame(entry, await file.json(), rating);
+    const counts = countLabels(results, entry.you);
+    const summary = {
+      id,
+      opponent: entry.you === "w" ? entry.black.name : entry.white.name,
+      color: entry.you,
+      outcome: entry.outcome,
+      date: entry.date,
+      ended: entry.ended,
+      speed: speedOf(pgnHeader(entry.pgn, "TimeControl")),
+      opening: await openingName(entry.pgn),
+      accuracy: gameAccuracy(results, entry.you),
+      mistakes: counts.mistake,
+      misses: counts.miss,
+      blunders: counts.blunder,
+    };
+    summaries.set(key, summary);
+    return summary;
+  }
+  return null;
+}
+
+// Oldest first, the way the charts read.
+async function trends(user: string, site: Site): Promise<Summary[]> {
+  const list: Summary[] = [];
+  for (const { id, entry } of await savedGames(user, site)) {
+    known.set(id, entry);
+    const summary = await summarise(id, entry);
+    if (summary) list.push(summary);
+  }
+  return list.reverse();
 }
 
 // The rating a move is judged at: the override from Settings, or the player's own rating
@@ -439,6 +563,15 @@ function gameRating(entry: Entry, color: "w" | "b", accuracy: number): number | 
   return entry.site === "lichess" ? estimate + LICHESS_OFFSET : estimate;
 }
 
+// Labels and accuracy for every move, from the engine results.
+async function scoreGame(entry: Entry, inputs: MoveInput[], rating: number | null) {
+  await addMoveFacts(entry.pgn, inputs);
+  for (const m of inputs) {
+    m.rating = judgeRating(entry, m.color, rating);
+  }
+  return scoreMoves(inputs);
+}
+
 // `you` lets the board's flip button swap sides; without it the game's own side is used.
 async function review(id: string, you?: "w" | "b") {
   const entry = known.get(id);
@@ -452,12 +585,8 @@ async function review(id: string, you?: "w" | "b") {
 
   const inputs = await engineResults(id, entry.pgn);
   await saveEntry(id, entry);
-  await addMoveFacts(entry.pgn, inputs);
   const { rating, quality } = await readSettings();
-  for (const m of inputs) {
-    m.rating = judgeRating(entry, m.color, rating);
-  }
-  const results = scoreMoves(inputs);
+  const results = await scoreGame(entry, inputs, rating);
 
   const key = keyMoments(results);
   const side = (color: "w" | "b") => {
@@ -756,6 +885,15 @@ export async function handle(request: Request): Promise<Response> {
     if (url.pathname === "/api/retry" && request.method === "POST") {
       return Response.json(await checkRetry(String(body.id), Number(body.ply), String(body.from), String(body.to), body.promotion));
     }
+    if (url.pathname === "/api/background" && request.method === "POST") {
+      const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+      if (body.start) await startBackground(ids, Boolean(body.all));
+      return Response.json(await backgroundStatus(ids));
+    }
+    if (url.pathname === "/api/trends") {
+      const site = url.searchParams.get("site") === "lichess" ? "lichess" : "chesscom";
+      return Response.json(await trends(url.searchParams.get("user") ?? "", site));
+    }
     if (url.pathname === "/api/progress") {
       return Response.json({ text: progress });
     }
@@ -791,6 +929,7 @@ export async function handle(request: Request): Promise<Response> {
     if (url.pathname === "/api/cache/clear" && request.method === "POST") {
       await rm(GAMES_DIR, { recursive: true, force: true });
       await mkdir(GAMES_DIR, { recursive: true });
+      summaries.clear();
       return Response.json({ bytes: 0 });
     }
     return new Response("Not found", { status: 404 });

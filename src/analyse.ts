@@ -113,43 +113,51 @@ export type Quality = keyof typeof QUALITY;
 // position from a shared counter. Separate processes scale better than one engine with many threads.
 // (JavaScript runs one function at a time, so `next++` can't be grabbed twice.)
 // `report` is told how far along we are after every position, e.g. "pass 1 12/57".
-type Report = (progress: string) => void;
+// `stop` is asked before every position; once it says true, the analysis ends with a Stopped error.
+type Options = {
+  report?: (progress: string) => void;
+  workers?: number; // how many Stockfish at once, all cores but one if left out
+  stop?: () => boolean;
+};
+export class Stopped extends Error {}
 
-async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string, report?: Report): Promise<Line[][]> {
+async function evaluateAll(fens: string[], nodes: number, multipv: number, label: string, options: Options): Promise<Line[][]> {
   requireProgram("stockfish");
   const results: Line[][] = new Array(fens.length);
-  const workers = Math.max(1, availableParallelism() - 1);
+  const workers = options.workers ?? Math.max(1, availableParallelism() - 1);
   let next = 0;
   let done = 0;
 
   async function worker() {
     const engine = new Engine();
-    await engine.start(1, 64);
-    while (next < fens.length) {
-      const i = next++;
-      const position = new Chess(fens[i]!);
-      if (position.isCheckmate()) {
-        results[i] = [{ score: { mate: -1 }, moves: [] }]; // side to move is mated
-      } else if (position.isDraw()) {
-        results[i] = [{ score: { cp: 0 }, moves: [] }];
-      } else {
-        results[i] = await engine.analyse(fens[i]!, nodes, multipv);
+    try {
+      await engine.start(1, 64);
+      while (next < fens.length) {
+        if (options.stop?.()) throw new Stopped();
+        const i = next++;
+        const position = new Chess(fens[i]!);
+        if (position.isCheckmate()) {
+          results[i] = [{ score: { mate: -1 }, moves: [] }]; // side to move is mated
+        } else if (position.isDraw()) {
+          results[i] = [{ score: { cp: 0 }, moves: [] }];
+        } else {
+          results[i] = await engine.analyse(fens[i]!, nodes, multipv);
+        }
+        done++;
+        options.report?.(`${label} ${done}/${fens.length}`);
       }
-      done++;
-      process.stderr.write(`\r${label} ${done}/${fens.length}`);
-      report?.(`${label} ${done}/${fens.length}`);
+    } finally {
+      engine.quit(); // also when stopped or failed, or the process would stay behind
     }
-    engine.quit();
   }
 
   const running = [];
   for (let w = 0; w < workers; w++) running.push(worker());
   await Promise.all(running);
-  process.stderr.write("\n");
   return results;
 }
 
-export async function analysePgn(pgn: string, quality: Quality, report?: Report): Promise<MoveInput[]> {
+export async function analysePgn(pgn: string, quality: Quality, options: Options = {}): Promise<MoveInput[]> {
   const game = new Chess();
   game.loadPgn(pgn);
   const headers = game.getHeaders();
@@ -162,7 +170,7 @@ export async function analysePgn(pgn: string, quality: Quality, report?: Report)
 
   // Pass 1: the best line for every position (before move 1, after move 1, ... after the last move).
   const fens = [history[0]!.before, ...history.map((m) => m.after)];
-  const evaluations = await evaluateAll(fens, nodes, 1, "pass 1", report);
+  const evaluations = await evaluateAll(fens, nodes, 1, "pass 1", options);
 
   const moves: MoveInput[] = [];
   for (let i = 0; i < history.length; i++) {
@@ -196,7 +204,7 @@ export async function analysePgn(pgn: string, quality: Quality, report?: Report)
   // Pass 2: the second-best line, only where Great is possible (you played the best move).
   const needSecond = moves.filter((m) => m.playedBest);
   const secondLines = await evaluateAll(
-    needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2", report,
+    needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2", options,
   );
   for (let j = 0; j < needSecond.length; j++) {
     needSecond[j]!.secondBest = secondLines[j]![1]?.score ?? null;
@@ -211,7 +219,8 @@ export async function analyseFile(pgnPath: string, quality: Quality): Promise<{ 
   const cachePath = pgnPath.replace(/\.pgn$/, `.${quality}.json`);
   const cacheFile = Bun.file(cachePath);
   if (await cacheFile.exists()) return { pgn, inputs: await cacheFile.json() };
-  const inputs = await analysePgn(pgn, quality);
+  const inputs = await analysePgn(pgn, quality, { report: (text) => process.stderr.write(`\r${text}`) });
+  process.stderr.write("\n");
   await Bun.write(cachePath, JSON.stringify(inputs, null, 1));
   return { pgn, inputs };
 }
