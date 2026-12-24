@@ -90,6 +90,7 @@ if (isMac) {
       label: "View",
       submenu: [
         { label: "Check for New Games", action: "refresh", accelerator: "CommandOrControl+r" },
+        { label: "Trends", action: "trends", accelerator: "CommandOrControl+t" },
         { type: "divider" },
         { label: "Actual Size", action: "zoomReset", accelerator: "CommandOrControl+0" },
         { label: "Zoom In", action: "zoomIn", accelerator: "CommandOrControl+=" },
@@ -134,6 +135,7 @@ if (process.platform === "win32") {
       label: "View",
       submenu: [
         { label: "Check for New Games", action: "refresh" },
+        { label: "Trends", action: "trends" },
         { type: "divider" },
         { label: "Actual Size", action: "zoomReset" },
         { label: "Zoom In", action: "zoomIn" },

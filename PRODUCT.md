@@ -42,7 +42,9 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done (v0.1.7): color, result and time control in the game list with filters, a menu to copy the PGN or position or open the game on its site, autoplay (Space), F to flip, a shortcut list (?), and an option to open games on your first mistake.
 - Done (v0.2.0): the board is playable. Drag a piece, or click it and then its square, to try your own moves from any position, with an eval and the engine's answer after each (`src/live.ts` keeps one Stockfish running for this). The moves in both engine lines are buttons that play the line on the board. Esc or "Back to game" returns.
 - Done (v0.2.0): retry your mistakes (button under the scorecard, or R). Shows the position before each of your mistakes, misses and blunders and waits for a better move. The best move and anything we would label excellent or good count, "Show answer" gives it away.
+- Done (v0.3.0): background analysis. The 10 newest games are analysed by themselves with two cores (Settings, on by default). Opening a game stops the background one, which starts over afterwards.
+- Done (v0.3.0): trends (button beside the game list, T or ⌘T). Accuracy per game with a 10-game average, errors per game, and results by opening, filtered by time control. Covers every analysed game of the player; "Analyse N more" does the rest of the loaded list. Clicking a game in a chart opens it.
 - Known limits, left as they are: no labelled games between 830 and 2200 to check against, titled games get too many blunders (365 against chess.com's 195 on the 120 games), chess.com's opening book is larger than ours, and very bad games read a few points too high on accuracy.
 
 ## Where it is headed
-Next, in this order: background analysis, trends over many games. After that: `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
+Every feature planned on 2026-12-24 is in; nothing else is planned. If it is picked up again: `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.

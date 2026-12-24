@@ -98,6 +98,13 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - Opponent search box filtering the loaded list.
 - Skipped: time control and result filters.
 
+## 10. Second round: done 2026-12-24
+- v0.1.5 offline assets, refresh, custom start positions, saved explanations (its Windows build failed, so it shipped inside v0.1.6).
+- v0.1.6 board and piece themes.
+- v0.1.7 opening names, move times, captured pieces, list filters, copy and open, autoplay, shortcuts.
+- v0.2.0 playable board and engine lines, retry your mistakes.
+- v0.3.0 background analysis, trends.
+
 ## Not doing
 - Notarizing.
 - Explain without `claude` (the setting hides it, the status line names the install).
