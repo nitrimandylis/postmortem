@@ -8,7 +8,7 @@ export default {
   build: {
     mainProcess: "bun",
     bun: { entrypoint: "src/desktop.ts" },
-    // Runs in the window before the page and connects it to desktop.ts. Becomes views://bridge/index.js.
+    // Loaded by app.html, connects the page to desktop.ts. Becomes views://bridge/index.js.
     views: { bridge: { entrypoint: "src/bridge.ts" } },
     // app.html is the window's page (views://main/app.html). The openings are read by the bundled code
     // in app/bun/, so data/ stays one level up from it like in the repo.

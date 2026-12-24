@@ -626,6 +626,11 @@
 </dialog>
 
 <script>
+  // The desktop app only: load bridge.ts, which sets window.desktopApi. document.write makes the browser
+  // run it before the script below. Electrobun's own `preload` option does nothing on Linux.
+  if (location.protocol === "views:") document.write('<script src="views://bridge/index.js"><\/script>');
+</script>
+<script>
 // Everything shown comes from server.ts: the game lists from /api/games and /api/pasted, DATA from /api/review.
 let GAMES = []; // the site's games loaded so far, newest first
 let PASTED = []; // pasted PGNs

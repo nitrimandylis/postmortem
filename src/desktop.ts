@@ -10,11 +10,15 @@ import type { Bridge } from "./bridge";
 const isMac = process.platform === "darwin";
 
 // A double-clicked app gets a bare PATH, so stockfish and claude would not be found.
-// These are the folders Homebrew, apt (/usr/games) and the claude installer (~/.local/bin) put them in.
+// These are the folders Homebrew, apt (/usr/games), winget (WinGet/Links) and the claude installer (~/.local/bin) put them in.
 const extraFolders = [join(homedir(), ".local", "bin")];
 if (isMac) extraFolders.push("/opt/homebrew/bin", "/usr/local/bin");
 if (process.platform === "linux") extraFolders.push("/usr/local/bin", "/usr/games");
-process.env.PATH = [...extraFolders, process.env.PATH].join(delimiter);
+if (process.platform === "win32") extraFolders.push(join(homedir(), "AppData", "Local", "Microsoft", "WinGet", "Links"));
+// Windows calls the variable "Path", and Bun only finds it under that exact name here.
+const systemPath = process.env.PATH ?? process.env.Path ?? "";
+delete process.env.Path; // two spellings at once would confuse the programs we start
+process.env.PATH = [...extraFolders, systemPath].join(delimiter);
 // Engine results and settings go in the app's own data folder, not inside the app bundle.
 const dataFolder = join(Utils.paths.userData, "cache") + "/";
 process.env.POSTMORTEM_CACHE = dataFolder;
@@ -48,7 +52,6 @@ const rpc = BrowserView.defineRPC<Bridge>({
 const win = new BrowserWindow({
   title: "postmortem",
   url: isMac ? "views://main/app.html?desktop=1&app=1" : "views://main/app.html?app=1",
-  preload: "views://bridge/index.js",
   rpc,
   frame: { width: 1280, height: 860 },
   titleBarStyle: isMac ? "hiddenInset" : "default",
