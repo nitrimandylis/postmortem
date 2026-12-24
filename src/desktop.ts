@@ -26,7 +26,11 @@ process.env.POSTMORTEM_CACHE = dataFolder;
 // Imported here, not at the top, so the two settings above are in place before the server code reads them.
 const server = await import("./server");
 server.desktop.checkForUpdates = checkFromSettings;
-server.desktop.openLink = (url) => { Utils.openExternal(url); };
+server.desktop.openLink = (url) => {
+  // On Linux openExternal can wait until the browser is closed, which freezes the app.
+  if (process.platform === "linux") Bun.spawn(["xdg-open", url], { stdout: "ignore", stderr: "ignore" });
+  else Utils.openExternal(url);
+};
 server.desktop.copyText = (text) => Utils.clipboardWriteText(text);
 
 // The page asks for data through this instead of over HTTP (see bridge.ts), so no port is opened.
