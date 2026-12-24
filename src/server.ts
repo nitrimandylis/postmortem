@@ -13,7 +13,7 @@ const PORT = 4747;
 // Everything the app saves lives here. The desktop app points it at its own data folder (see desktop.ts).
 // games/ holds engine results and the games they belong to (the part "Clear cache" deletes).
 // settings.json, pasted.json and explanations.json sit beside it.
-const DATA = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.url).pathname;
+const DATA = process.env.POSTMORTEM_CACHE ?? `${import.meta.dir}/../cache/`;
 const GAMES_DIR = `${DATA}games/`;
 const SETTINGS_FILE = `${DATA}settings.json`;
 const PASTED_FILE = `${DATA}pasted.json`;

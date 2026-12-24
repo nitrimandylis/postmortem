@@ -3,10 +3,12 @@
 // files in a public repository, so they are in .gitignore and fetched here instead.
 // Without internet the app still works, its text just falls back to the system font.
 
-const folder = new URL("../assets/fonts/", import.meta.url).pathname;
+import { join } from "node:path";
+
+const folder = join(import.meta.dir, "..", "assets", "fonts");
 
 for (const weight of [400, 500, 700]) {
-  const file = Bun.file(`${folder}nippo-${weight}.woff2`);
+  const file = Bun.file(join(folder, `nippo-${weight}.woff2`));
   if (await file.exists()) continue;
   try {
     const css = await (await fetch(`https://api.fontshare.com/v2/css?f[]=nippo@${weight}`)).text();
