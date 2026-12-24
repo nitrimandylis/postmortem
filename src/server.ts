@@ -5,8 +5,7 @@
 import { Chess } from "chess.js";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { analysePgn, forcedMoves, materialBalance, QUALITY, type Quality } from "./analyse";
-import { countBookPlies } from "./book";
+import { addMoveFacts, analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
 import { requireProgram, type Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
 
@@ -367,12 +366,9 @@ async function review(id: string, you?: "w" | "b") {
   if (history.length < 2) throw new Error("This game has no moves to review");
 
   const inputs = await engineResults(id, entry.pgn);
-  const bookPlies = await countBookPlies(entry.pgn);
-  const forced = forcedMoves(entry.pgn);
+  await addMoveFacts(entry.pgn, inputs);
   const { rating } = await readSettings();
   for (const m of inputs) {
-    m.book = m.ply <= bookPlies;
-    m.forced = forced[m.ply - 1];
     m.rating = judgeRating(entry, m.color, rating);
   }
   const results = scoreMoves(inputs);

@@ -6,8 +6,7 @@
 
 import { Chess } from "chess.js";
 import { mkdir } from "node:fs/promises";
-import { analyseFile, forcedMoves, QUALITY, type Quality } from "../src/analyse";
-import { countBookPlies } from "../src/book";
+import { addMoveFacts, analyseFile, QUALITY, type Quality } from "../src/analyse";
 import { scoreMoves, type Label, type MoveResult } from "../src/score";
 
 const LABELS: Label[] = ["book", "brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
@@ -34,7 +33,7 @@ async function saveGame(folder: string, id: string, pgn: string, labels: string[
 // ---------- titled players: github.com/Dash1971/open-brilly-finder ----------
 
 const TITLED = "https://raw.githubusercontent.com/Dash1971/open-brilly-finder/2b9ce539d27187beb23a8a7f785713da0e1e903f/studies/";
-const TITLED_GAMES = 80; // of 1,005
+const TITLED_GAMES = 200; // of 1,005
 const TITLED_SKIP = "162824227907"; // chess.com's API has no accuracy for it, so it was left out of the first run
 
 async function downloadTitled(folder: string) {
@@ -114,12 +113,7 @@ export async function loadSet(name: keyof typeof SETS, quality: Quality): Promis
     const game = file.replace(".labels.json", "");
     const labels: string[] = await Bun.file(folder + file).json();
     const { pgn, inputs } = await analyseFile(`${folder}${game}.pgn`, quality);
-    const bookPlies = await countBookPlies(pgn);
-    const forced = forcedMoves(pgn);
-    for (const m of inputs) {
-      m.book = m.ply <= bookPlies;
-      m.forced = forced[m.ply - 1];
-    }
+    await addMoveFacts(pgn, inputs);
     for (const ours of scoreMoves(inputs)) moves.push({ game, ours, theirs: labels[ours.ply - 1]! });
   }
   return moves;

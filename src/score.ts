@@ -17,7 +17,8 @@ export type MoveInput = {
   before: Score; // best eval before the move, mover's point of view
   secondBest: Score | null; // eval of the engine's second choice, mover's point of view
   after: Score; // eval after the move, mover's point of view
-  sacrificed: boolean; // gave up material along the engine line (see analyse.ts)
+  sacrificed?: boolean; // offered a piece by choice (see addMoveFacts in analyse.ts)
+  winsMaterial?: boolean; // took more than the opponent can take back
   book?: boolean; // still opening theory (see book.ts)
   forced?: boolean; // the only legal move (see forcedMoves in analyse.ts)
   bestLine?: string[]; // engine's best line from the position before the move, UCI
@@ -40,11 +41,11 @@ export function toCp(score: Score): number {
 
 // Chess.com's "expected points": 1 = winning, 0.5 = equal, 0 = losing.
 // The curve is flatter for lower ratings: being a pawn up matters less at 500 than at 1000.
-// ponytail: chess.com's real rating curve is secret; this linear k is a guess tuned on the fixtures.
-// They are all rated 550-1100, and the 1.2 cap means everyone above 1200 is judged alike. Retune with higher-rated games.
+// ponytail: chess.com's real rating curve is secret. This line fits its labels at 390-830 and at 2200-3400
+// (scripts/labels.ts); the ratings in between are only assumed to lie on it. Retune if games turn up there.
 export function expectedPoints(cp: number, rating: number): number {
   const lichessK = 0.00368208; // Lichess's constant, which fits roughly 2000-level play
-  const ratingFactor = Math.min(1.2, Math.max(0.4, rating / 1000));
+  const ratingFactor = Math.min(2.5, Math.max(0.4, (0.95 * rating) / 1000));
   const k = lichessK * ratingFactor;
   return 1 / (1 + Math.exp(-k * cp));
 }
@@ -62,13 +63,13 @@ export function moveAccuracy(cpBefore: number, cpAfter: number): number {
 
 // ---------- labels ----------
 
-// Chess.com's published expected-points thresholds, except good (0.05 there) and inaccuracy (0.10 there),
-// which are lower here because that matches its real reviews in fixtures/ better.
+// Close to chess.com's published expected-points thresholds (0.02, 0.05, 0.10, 0.20),
+// moved slightly to agree with more of its real labels (scripts/labels.ts).
 function labelFromLoss(loss: number): Label {
-  if (loss <= 0.02) return "excellent";
-  if (loss <= 0.04) return "good";
-  if (loss <= 0.07) return "inaccuracy";
-  if (loss <= 0.20) return "mistake";
+  if (loss <= 0.015) return "excellent";
+  if (loss <= 0.045) return "good";
+  if (loss <= 0.08) return "inaccuracy";
+  if (loss <= 0.25) return "mistake";
   return "blunder";
 }
 
@@ -97,23 +98,23 @@ export function scoreMoves(moves: MoveInput[]): MoveResult[] {
     let label: Label = m.playedBest ? "best" : labelFromLoss(loss);
 
     // Miss: any error straight after the opponent's mistake, i.e. failing to punish it.
-    // Calibrated on fixtures/: chess.com calls these misses even when you don't hand the whole gift back.
+    // chess.com calls these misses even when you don't hand the whole gift back. If you end up losing (below 0.20)
+    // it is no longer a missed chance but a plain mistake or blunder.
     const previous = results[i - 1];
     const isError = label === "inaccuracy" || label === "mistake" || label === "blunder";
-    if (isError && previous && previous.epLoss >= 0.10) label = "miss";
+    if (isError && previous && previous.epLoss >= 0.10 && epAfter >= 0.20) label = "miss";
 
     // Great: the best move when every other move was clearly worse, and it doesn't leave you losing.
-    // Taking straight back is too obvious to be great: chess.com never gave it for one in 80 labelled games.
-    if (m.playedBest && m.secondBest && !isRecapture(moves[i - 1], m)) {
+    // Taking straight back is too obvious to be great. For stronger players, so is taking something for free.
+    // ponytail: 1500 is a guess, we only have games below 830 (where it often is great) and above 2200 (where it rarely is).
+    const tooObvious = isRecapture(moves[i - 1], m) || (m.winsMaterial && m.rating >= 1500);
+    if (m.playedBest && m.secondBest && !tooObvious) {
       const epSecond = expectedPoints(toCp(m.secondBest), m.rating);
-      if (epBefore - epSecond >= 0.10 && epAfter >= 0.40) label = "great";
+      if (epBefore - epSecond >= 0.12 && epAfter >= 0.40) label = "great";
     }
 
-    // Brilliant: a good sacrifice. Not worse afterwards, and not already completely winning anyway.
-    if (m.sacrificed && loss <= 0.02 && epAfter >= 0.5) {
-      const epSecond = m.secondBest ? expectedPoints(toCp(m.secondBest), m.rating) : 1;
-      if (epSecond < 0.9) label = "brilliant";
-    }
+    // Brilliant: a sacrifice that costs nothing and doesn't leave you worse.
+    if (m.sacrificed && (m.playedBest || loss <= 0.02) && epAfter >= 0.45) label = "brilliant";
 
     // Book wins over everything: an opening move is theory, whatever the engine thinks of it.
     if (m.book) label = "book";
@@ -165,7 +166,7 @@ if (import.meta.main) {
   // An only move: the best one keeps 0.00, the second-best drops to -2.00.
   const only: MoveInput = {
     ply: 1, san: "Nd5", color: "w", rating: 1000, playedBest: true,
-    before: { cp: 0 }, secondBest: { cp: -200 }, after: { cp: 0 }, sacrificed: false,
+    before: { cp: 0 }, secondBest: { cp: -200 }, after: { cp: 0 },
   };
   const labelOf = (first: string, second: string) =>
     scoreMoves([{ ...only, san: first, color: "b" }, { ...only, san: second }])[1]!.label;
@@ -173,5 +174,10 @@ if (import.meta.main) {
   console.assert(labelOf("Bxf3", "gxf3+") === "best", "a recapture is not great");
   console.assert(labelOf("Bxf3", "Qxd8+") === "great", "capturing somewhere else is not a recapture");
   console.assert(labelOf("exd8=Q+", "Rxd8") === "best", "taking back a promoted queen is a recapture");
+  const sacrifice = scoreMoves([{ ...only, sacrificed: true }])[0]!;
+  console.assert(sacrifice.label === "brilliant", "a sound sacrifice is brilliant");
+  const freePiece = { ...only, winsMaterial: true };
+  console.assert(scoreMoves([freePiece])[0]!.label === "great", "a beginner finding a free piece can be great");
+  console.assert(scoreMoves([{ ...freePiece, rating: 2000 }])[0]!.label === "best", "at 2000 it is just the best move");
   console.log("score.ts ok");
 }

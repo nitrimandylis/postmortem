@@ -52,7 +52,7 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - `bun scripts/diff.ts`: for every `fixtures/*.expected.json`, analyse (or read the cached `.normal.json`), then print our count vs chess.com per label and side, plus accuracy. End with the total error per label across all fixtures, signed, so it shows which labels run high.
 - chess.com's "tricky" label: skipped until a fixture shows a nonzero count.
 
-## 7. Calibration: applied, more games still welcome
+## 7. Calibration: done 2026-12-24
 - Nick sends each new game and its Game Review screenshot by hand. Claude writes the `.pgn` and `.expected.json`.
 - Once the diff shows a clear bias, propose rating-curve changes in `src/score.ts` as a diff for Nick to approve. Never change scoring silently.
 - Proposal (2026-12-21, from `bun scripts/diff.ts` on 5 games): rating factor `rating / 2000` -> `rating / 1000`, good cutoff 0.05 -> 0.04, inaccuracy cutoff 0.10 -> 0.07. Total label error 137 -> 103, mistakes -25 -> 0, inaccuracy +11 -> +1. Excellent stays +14 (a best/excellent split issue, separate). All fixtures are rated 550-1100, so higher ratings are untested, and the 1.2 cap judges everyone above 1200 alike.
@@ -60,7 +60,7 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 - Forced moves: chess.com leaves a move out of its counts when it was the only legal one. This accounts for every missing move on all 12 sides (14 moves). We label them best. Applied 2026-12-23 with Nick's approval: scorecard counts and the label walkthrough skip them (the move itself still shows as best). Total 164 -> 162, and the real best/excellent gap shows: best -17, excellent +21.
 - Proposal applied 2026-12-23 with Nick's approval. With forced moves left out, total 162 -> 132. Now: best -21, excellent +16, good -14, great +8, miss +6. Next to look at: best vs excellent.
 - **Tuning on published labels** (started 2026-12-23). `bun scripts/labels.ts` downloads the games into `calibration/` (gitignored, commit no data) and prints per-move agreement with chess.com for every label.
-  - Titled: 80 of the 1,005 games in `Dash1971/open-brilly-finder` (AGPL-3.0, mostly 2400+). Its "miss" and "blunder" names are swapped, and the script swaps them back.
+  - Titled: 200 (first 80) of the 1,005 games in `Dash1971/open-brilly-finder` (AGPL-3.0, mostly 2400+). Its "miss" and "blunder" names are swapped, and the script swaps them back.
   - Low-rated: 16 games from `carlopognant-spec/ChessProfessor` (no license, 390-830). It has 18, but two are master games from the 1800s without ratings, so they are left out.
   - Nothing between 830 and about 2000 yet.
   - Same label on 56% of titled moves and 61% of low-rated moves. For reference, eloholic reports 61% on its own, different test set. It is AGPL: use its findings, copy no code.
@@ -76,6 +76,16 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
   - **Great: done 2026-12-23**, approved by Nick. Best move by 0.10 or more, 0.40 or better afterwards, not a recapture (chess.com gave Great to 0 of 155 recaptures that otherwise qualified). On 80 titled games it finds 60% of chess.com's Greats (was 38%) and 52% of ours are right (was 29%). It holds on the 16 low-rated games too: finds 24 of 39 with 43 given (the old rule: 21 with 61 given). Fixtures: great error 14 -> 5, best 29 -> 22, total 132 -> 116. Next idea: other captures, since only 13% of all qualifying captures were Great, against 69% of quiet moves.
   - **Inaccuracy:** keep 0.07 for now. Theirs gave 26 to 31 too many inaccuracies and 17 to 21 too few mistakes, ours +2 and 0.
   - **Best vs excellent** is unsolved in both: ours gives 12 too few best (21 before the Great change), theirs 19 to 25 too many.
+
+- **Final tuning: done 2026-12-24.** Older numbers above describe earlier rules.
+  - Rating curve: 0.95 x rating/1000, from 0.4 up to 2.5. The old cap of 1.2 was the biggest error: titled games want a curve of 2.5 or steeper, low-rated ones about 0.65.
+  - Cutoffs: excellent 0.015, good 0.045, inaccuracy 0.08, mistake 0.25. Inaccuracy 0.10 agrees slightly more often move by move, but makes 18 too many inaccuracies on Nick's own fixtures.
+  - Brilliant: the move leaves more material to be taken than it took, by choice (not a king or pawn move, not out of check, not a piece that was hanging already), costs at most 0.02 and leaves 0.45 or better. There is no "already winning" exception: chess.com gives Brilliant in won positions too. The titled games were picked because they contain a Brilliant, so ordinary games may show more false ones than measured here.
+  - Great: the gap is 0.12, and from 1500 up a capture that wins material doesn't count.
+  - Miss: not when the move leaves you below 0.20, that is a mistake or blunder.
+  - Checked once on 120 titled games that were not used for tuning: 57.1% -> 60.6%. Low-rated 61.4% -> 64.6% and fixtures 116 -> 112, but both of those helped choose the settings.
+  - Accuracy: refitting it, or giving it a rating curve, made held-out games slightly worse (3.02 -> 3.10 and 3.16 points), so it stays.
+  - Left alone: calling a move best when it beats the engine's first pick helps titled games and hurts low-rated ones.
 
 ## 8. More game sources: done
 - **Lichess username:** a site picker next to the username field. Lichess public API. Lichess ratings minus 350 before scoring (`ponytail:` comment, rough club-level gap). The Settings rating override wins over both.

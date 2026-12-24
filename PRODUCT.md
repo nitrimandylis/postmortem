@@ -4,7 +4,7 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 
 ## What it is
 - Native Stockfish on the Mac scores every move of a game.
-- Labels follow chess.com's published expected-points rules, with two cutoffs tuned on its real reviews (Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder), adjusted for rating.
+- Labels follow chess.com's published expected-points rules, with the cutoffs and the rating curve tuned on its real reviews (Book, Brilliant, Great, Best, Excellent, Good, Inaccuracy, Mistake, Miss, Blunder), adjusted for rating.
 - Accuracy is the plain average of per-move scores, the way chess.com appears to do it, fitted to its accuracy on 152 reviewed games. On games not used for the fit it is about 3.3 points off on average.
 - The main screen shows the 5 biggest swings in the game (both sides) plus a scorecard. A full walkthrough sits below.
 - An Explain button asks Claude (`claude -p`, Opus) about one moment, given only the engine lines and checked facts.
@@ -24,14 +24,15 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: settings sheet (gear, or ⌘,): label colors, best-move arrow, analysis quality (cache is per quality), a rating to judge moves at, Explain on/off, appearance, sound, UI size, update check, cache size and Clear. Page settings live in localStorage, server ones in settings.json in the data folder.
 - Done: native Mac menu bar (Electrobun ApplicationMenu): Settings ⌘,, Check for Updates, View › Actual Size ⌘0 / Zoom In ⌘= / Zoom Out ⌘−, dark mode, mute, standard Edit and Window menus. Windows gets a File and View menu to click, without accelerators. Linux has none (Electrobun leaves menus unwired there). The web version, Windows and Linux handle the shortcuts in the page.
 - Done: more game sources. Lichess usernames (site picker; ratings lowered 350 before scoring), pasted or dropped PGNs (kept in a Pasted group, your side from a matching username or a White/Black toggle), a flip button that swaps you and them, Load older (month by month, skipping empty months) and an opponent search.
-- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 116: excellent +16, good -14, best -12, miss +6, great -1, mistakes 0.
+- Done: `bun scripts/diff.ts` compares every fixture with chess.com and totals the error per label. On 6 games the total label error is 112: excellent +1, good +9, best -11, inaccuracy +3, great -2, mistakes +1, brilliant and blunder 0.
 - Done: forced moves (only one legal move) stay out of the scorecard counts and the label walkthrough, like chess.com.
 - Done: first calibration in `src/score.ts` (rating factor rating/1000, good 0.04, inaccuracy 0.07), total label error 162 -> 132.
 - Done: new accuracy formula (average gap to chess.com 7.4 -> 3.3 points on unseen games, 8.0 -> 4.0 on the fixtures). Very bad games still read about 10 points too high. `bun scripts/fetch-games.ts` downloads reviewed games for this kind of tuning.
 - Done: Great is the best move by 0.10 or more that leaves you at 0.40 or better, and never a recapture. Checked move by move on 80 titled games: finds 60% of chess.com's Greats (was 38%), and 52% of ours are right (was 29%). Total label error 132 -> 116.
 - Done: `bun scripts/labels.ts` compares labels with chess.com move by move on 96 published games: same label on 56% of moves for titled players and 61% for players rated 390-830. The Great rule holds in both groups.
 - Tried: new Best, Excellent and Good cutoffs. They did not hold up on games kept aside for checking, so nothing changed (PLAN.md item 7).
-- Next: inaccuracy, mistake and the rating curve, using the same games.
+- Done: final label tuning. The rating curve now keeps getting steeper up to about 2600 (it stopped at 1200), cutoffs are 0.015 / 0.045 / 0.08 / 0.25, and Brilliant means offering a piece by choice at no cost. On 120 titled games never used for tuning: same label on 57.1% -> 60.6% of moves, Brilliants found 11% -> 72%. Low-rated games, which were used for tuning: 61.4% -> 64.6%.
+- Finished 2026-12-24. Known limits, left as they are: no labelled games between 830 and 2200 to check against, titled games get too many blunders (365 against chess.com's 195 on the 120 games), chess.com's opening book is larger than ours, and very bad games read a few points too high on accuracy.
 
 ## Where it is headed
-Local Bun app first. `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
+Finished as a local app; nothing is planned. If it is ever picked up again: `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.

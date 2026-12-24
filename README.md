@@ -85,6 +85,7 @@ flowchart LR
 | `src/app.html` | the whole interface, one file |
 | `src/desktop.ts` | electrobun window around the same server, the Mac menu bar, plus the updater |
 | `src/cli.ts` | prints every label and, if a `.expected.json` sits beside the PGN, chess.com's numbers next to ours |
+| `scripts/labels.ts` | downloads 216 published games and compares every label with chess.com's, move by move |
 | `scripts/diff.ts` | runs every fixture against chess.com's numbers and totals the difference per label |
 | `scripts/icon.ts` | draws the app icon (light and dark) |
 

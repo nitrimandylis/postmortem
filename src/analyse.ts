@@ -1,7 +1,8 @@
 // Glue: plays through a PGN, asks the engine about every position, hands the numbers to score.ts.
 
-import { Chess } from "chess.js";
+import { Chess, type Move } from "chess.js";
 import { availableParallelism } from "node:os";
+import { countBookPlies } from "./book";
 import { Engine, requireProgram, type Line, type Score } from "./engine";
 import type { MoveInput } from "./score";
 
@@ -24,20 +25,77 @@ function flip(score: Score): Score {
   return "cp" in score ? { cp: -score.cp } : { mate: -score.mate };
 }
 
-// A sacrifice: after the move and the engine's best 4 replies, the mover is down 2+ points of material
-// compared with before the move. 4 plies lets normal trades finish before we count.
-function isSacrifice(fenBefore: string, playedUci: string, replyLine: string[], color: "w" | "b"): boolean {
-  const chess = new Chess(fenBefore);
-  const balanceBefore = materialBalance(chess, color);
-  chess.move(playedUci);
-  for (const uci of replyLine.slice(0, 4)) {
-    try {
-      chess.move(uci);
-    } catch {
-      break;
-    }
+// How much material the side to move wins by capturing on this square, if both sides keep taking there,
+// always with their cheapest piece, and stop when going on would lose material.
+function captureGain(chess: Chess, square: string): number {
+  const captures = chess.moves({ verbose: true }).filter((m) => m.to === square && m.captured);
+  if (captures.length === 0) return 0;
+  captures.sort((a, b) => PIECE_VALUE[a.piece]! - PIECE_VALUE[b.piece]!);
+  const capture = captures[0]!;
+
+  let won = PIECE_VALUE[capture.captured!]!;
+  if (capture.promotion) won += PIECE_VALUE[capture.promotion]! - 1; // the pawn became a bigger piece
+  chess.move(capture);
+  won -= captureGain(chess, square); // what the other side wins back
+  chess.undo();
+  return Math.max(0, won); // nobody has to capture
+}
+
+// The most material the side to move can win with one round of captures. Loose pawns don't count.
+function hangingMaterial(fen: string): number {
+  const chess = new Chess(fen);
+  const squares = new Set<string>();
+  for (const m of chess.moves({ verbose: true })) {
+    if (m.captured && m.captured !== "p") squares.add(m.to);
   }
-  return materialBalance(chess, color) <= balanceBefore - 2;
+  let most = 0;
+  for (const square of squares) most = Math.max(most, captureGain(chess, square));
+  return most;
+}
+
+// The same position with the other side to move, to see what was already hanging before a move.
+function passTurn(fen: string): string {
+  const parts = fen.split(" ");
+  parts[1] = parts[1] === "w" ? "b" : "w";
+  parts[3] = "-"; // no en passant after a pass
+  return parts.join(" ");
+}
+
+type Exchange = {
+  captured: number; // value of the piece the move took, 0 if none
+  hanging: number; // material the opponent can win right after the move
+  sacrificed: boolean;
+};
+
+// What a move takes and what it leaves to be taken.
+// A sacrifice leaves more than it took, by choice: king moves, pawn moves and getting out of check don't count,
+// and neither does a quiet move that leaves a piece hanging which was hanging already.
+function exchangeOf(move: Move): Exchange {
+  const captured = move.captured ? PIECE_VALUE[move.captured]! : 0;
+  const hanging = hangingMaterial(move.after);
+  const byChoice = move.piece !== "k" && move.piece !== "p" && !new Chess(move.before).inCheck();
+  let sacrificed = false;
+  if (byChoice && hanging > captured) {
+    sacrificed = captured > 0 || hanging > hangingMaterial(passTurn(move.before));
+  }
+  return { captured, hanging, sacrificed };
+}
+
+// Adds everything the scorer needs that comes from the moves alone, not from the engine.
+// Kept out of the cached engine results, so changing these rules never needs a new analysis.
+export async function addMoveFacts(pgn: string, inputs: MoveInput[]) {
+  const game = new Chess();
+  game.loadPgn(pgn);
+  const history = game.history({ verbose: true });
+  const bookPlies = await countBookPlies(pgn);
+  const forced = forcedMoves(pgn);
+  for (const m of inputs) {
+    const exchange = exchangeOf(history[m.ply - 1]!);
+    m.book = m.ply <= bookPlies;
+    m.forced = forced[m.ply - 1];
+    m.sacrificed = exchange.sacrificed;
+    m.winsMaterial = exchange.captured > exchange.hanging;
+  }
 }
 
 // For every move of the game: was it the only legal one?
@@ -130,15 +188,13 @@ export async function analysePgn(pgn: string, quality: Quality, report?: Report)
       before: beforeLines[0]!.score,
       secondBest: null,
       after,
-      sacrificed: isSacrifice(move.before, playedUci, afterLines[0]!.moves, move.color),
       bestLine: beforeLines[0]!.moves.slice(0, 10),
       replyLine: afterLines[0]!.moves.slice(0, 10),
     });
   }
 
-  // Pass 2: the second-best line, only where Great or Brilliant are possible
-  // (you played the best move, or sacrificed material). Everywhere else it isn't needed.
-  const needSecond = moves.filter((m) => m.playedBest || m.sacrificed);
+  // Pass 2: the second-best line, only where Great is possible (you played the best move).
+  const needSecond = moves.filter((m) => m.playedBest);
   const secondLines = await evaluateAll(
     needSecond.map((m) => history[m.ply - 1]!.before), nodes, 2, "pass 2", report,
   );
@@ -164,5 +220,16 @@ if (import.meta.main) {
   // 3. Qxf7+ leaves Black one legal move: taking the queen. Every other move here had a choice.
   const forced = forcedMoves("1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7");
   console.assert(forced.join() === "false,false,false,false,false,true", "only 3...Kxf7 is forced");
+
+  const lastExchange = (pgn: string) => {
+    const game = new Chess();
+    game.loadPgn(pgn);
+    return exchangeOf(game.history({ verbose: true }).at(-1)!);
+  };
+  const greekGift = "1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. Nf3 Be7 6. Bd3 O-O 7. Bxh7+";
+  console.assert(lastExchange(greekGift).sacrificed, "Bxh7+ gives a bishop for a pawn");
+  console.assert(!lastExchange("1. e4 d5 2. exd5 Qxd5 3. Nc3 Nf6 4. Nxd5").sacrificed, "taking a queen is no sacrifice");
+  console.assert(!lastExchange("1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6").sacrificed, "an even trade is no sacrifice");
+  console.assert(!lastExchange("1. e4 e5 2. Nf3 a6 3. Bxa6 h6 4. O-O").sacrificed, "castling with the bishop already hanging is no sacrifice");
   console.log("analyse.ts ok");
 }
