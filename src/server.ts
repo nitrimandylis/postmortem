@@ -6,6 +6,8 @@ import { Chess } from "chess.js";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { addMoveFacts, analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
+import { openingName } from "./book";
+import { moveSeconds, pgnHeader, speedOf } from "./clock";
 import { requireProgram, type Score } from "./engine";
 import { countLabels, gameAccuracy, keyMoments, playedLike, scoreMoves, toCp, type MoveInput } from "./score";
 
@@ -20,7 +22,12 @@ const PASTED_FILE = `${DATA}pasted.json`;
 const EXPLANATIONS_FILE = `${DATA}explanations.json`;
 
 // Things only the desktop app can do. desktop.ts fills this in, in the browser version it stays null.
-export const desktop: { checkForUpdates: (() => Promise<string>) | null } = { checkForUpdates: null };
+type Desktop = {
+  checkForUpdates: (() => Promise<string>) | null;
+  openLink: ((url: string) => void) | null; // in the default browser
+  copyText: ((text: string) => void) | null;
+};
+export const desktop: Desktop = { checkForUpdates: null, openLink: null, copyText: null };
 
 // ---------- settings ----------
 // Only the settings the server needs. The rest (colors, sound, size...) live in the page.
@@ -79,7 +86,18 @@ const known = new Map<string, Entry>();
 // One row of the sidebar list.
 function row(id: string, entry: Entry, accuracy: number | null) {
   const opponent = entry.you === "w" ? entry.black.name : entry.white.name;
-  return { id, opponent, outcome: entry.outcome, date: entry.date, accuracy };
+  return {
+    id, opponent, outcome: entry.outcome, date: entry.date, accuracy,
+    color: entry.you,
+    timeControl: entry.timeControl,
+    speed: speedOf(pgnHeader(entry.pgn, "TimeControl")),
+  };
+}
+
+// The game's own page on chess.com or Lichess, or "" when the PGN doesn't have a link to one.
+function gameLink(entry: Entry): string {
+  const link = pgnHeader(entry.pgn, "Link") || pgnHeader(entry.pgn, "Site");
+  return /^https:\/\/(www\.)?(chess\.com|lichess\.org)\//.test(link) ? link : "";
 }
 
 const ENDINGS: Record<string, string> = {
@@ -259,7 +277,7 @@ function lichessEntry(game: LichessGame, user: string): Entry {
 
 // 30 games a page, newest first. `cursor` is a time: the next page holds games started before it.
 async function lichessGames(user: string, cursor: string | null) {
-  let url = `https://lichess.org/api/games/user/${user}?max=30&pgnInJson=true&clocks=false&evals=false`;
+  let url = `https://lichess.org/api/games/user/${user}?max=30&pgnInJson=true&clocks=true&evals=false`;
   if (cursor) url += `&until=${Number(cursor)}`;
   const response = await fetchSite(url, "Lichess", "application/x-ndjson");
   // One game per line.
@@ -465,9 +483,14 @@ async function review(id: string, you?: "w" | "b") {
     if (text) explanations[r.ply] = text;
   }
 
+  const seconds = moveSeconds(entry.pgn);
+
   return {
     id,
     you: me,
+    opening: await openingName(entry.pgn),
+    pgn: entry.pgn,
+    link: gameLink(entry),
     explanations,
     meta: [outcome, entry.timeControl, `${Math.ceil(history.length / 2)} moves`, entry.date].filter(Boolean).join(" · "),
     white: side("w"),
@@ -485,6 +508,7 @@ async function review(id: string, you?: "w" | "b") {
         forced: r.forced,
         loss: r.epLoss,
         cpWhite: r.color === "w" ? toCp(r.after) : -toCp(r.after), // eval after the move, White's view
+        seconds: seconds[i], // time spent, null when the PGN has no clocks
         fen: step.after,
         from: step.from,
         to: step.to,
@@ -704,6 +728,18 @@ export async function handle(request: Request): Promise<Response> {
     }
     if (url.pathname === "/api/progress") {
       return Response.json({ text: progress });
+    }
+    if (url.pathname === "/api/copy" && request.method === "POST") {
+      if (!desktop.copyText) throw new Error("Only the desktop app copies through here");
+      desktop.copyText(String(body.text));
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/api/open" && request.method === "POST") {
+      // Takes a game's id, not an address, so the page can't make the app open just anything.
+      const entry = known.get(String(body.id));
+      if (!entry || !gameLink(entry) || !desktop.openLink) throw new Error("This game has no page to open");
+      desktop.openLink(gameLink(entry));
+      return Response.json({ ok: true });
     }
     if (url.pathname === "/api/explain") {
       const text = await explain(url.searchParams.get("id") ?? "", Number(url.searchParams.get("ply")), sideParam(url));

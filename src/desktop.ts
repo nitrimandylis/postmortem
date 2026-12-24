@@ -22,6 +22,8 @@ process.env.POSTMORTEM_CACHE = dataFolder;
 // Imported here, not at the top, so the two settings above are in place before the server code reads them.
 const server = await import("./server");
 server.desktop.checkForUpdates = checkFromSettings;
+server.desktop.openLink = (url) => { Utils.openExternal(url); };
+server.desktop.copyText = (text) => Utils.clipboardWriteText(text);
 
 // The page asks for data through this instead of over HTTP (see bridge.ts), so no port is opened.
 // The address is made up: handle() only looks at the path.
@@ -95,6 +97,7 @@ if (isMac) {
         { type: "divider" },
         { label: "Toggle Dark Mode", action: "toggleTheme" },
         { label: "Mute Sound", action: "toggleSound" },
+        { label: "Keyboard Shortcuts", action: "shortcuts" },
         { type: "divider" },
         { role: "toggleFullScreen", accelerator: "CommandOrControl+Control+f" },
       ],
@@ -138,6 +141,7 @@ if (process.platform === "win32") {
         { type: "divider" },
         { label: "Toggle Dark Mode", action: "toggleTheme" },
         { label: "Mute Sound", action: "toggleSound" },
+        { label: "Keyboard Shortcuts", action: "shortcuts" },
       ],
     },
   ]);
