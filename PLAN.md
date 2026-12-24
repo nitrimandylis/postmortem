@@ -23,7 +23,7 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
   - **Edit:** standard roles
   - **View:** Actual Size ⌘0, Zoom In ⌘=, Zoom Out ⌘−, Toggle Dark Mode, Mute Sound
   - **Window:** Minimize ⌘M, Zoom, Bring All to Front
-- Windows: the same menu to click (File, View), without accelerators so the page's Ctrl shortcuts don't fire twice. Untested, there is no Windows machine here.
+- Windows: the same menu to click (File, View), without accelerators so the page's Ctrl shortcuts don't fire twice. Checked on a real Windows runner (2026-12-24).
 - Linux: no menu bar. Electrobun leaves application menus unwired on Linux on purpose (its proc/linux.md), so the page's Ctrl shortcuts cover it.
 - Web version fallback: the page handles ⌘/Ctrl + , − = 0, plus bare − and + when no text field has focus.
 - UI size steps: 80, 90, 100, 110, 125, 150%, applied with CSS `zoom` on the window.
