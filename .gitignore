@@ -43,3 +43,6 @@ artifacts
 
 # downloaded games for tuning the scoring (scripts/fetch-games.ts)
 calibration
+
+# Nippo may ship inside the app but not sit in a public repo (scripts/fonts.ts downloads it)
+assets/fonts/nippo-*

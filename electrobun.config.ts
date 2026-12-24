@@ -14,6 +14,7 @@ export default {
     // in app/bun/, so data/ stays one level up from it like in the repo.
     copy: {
       "src/app.html": "views/main/app.html",
+      "assets": "views/main/assets", // pieces and fonts, so nothing is loaded from the internet
       "data/openings.tsv": "data/openings.tsv",
     },
     // Made by `bun scripts/icon.ts`. The Mac one has light and dark variants (actool also makes a .icns fallback).

@@ -582,6 +582,11 @@ export async function handle(request: Request): Promise<Response> {
     if (url.pathname === "/") {
       return new Response(Bun.file(new URL("./app.html", import.meta.url)));
     }
+    // Pieces and fonts. The pattern only allows names inside assets/, never "..".
+    if (/^\/assets\/(pieces|fonts)\/[\w-]+(\/[\w-]+)?\.(svg|ttf|woff2)$/.test(url.pathname)) {
+      const file = Bun.file(new URL(`..${url.pathname}`, import.meta.url));
+      if (await file.exists()) return new Response(file);
+    }
     if (url.pathname === "/api/games") {
       const user = url.searchParams.get("user") ?? "";
       const site = url.searchParams.get("site") === "lichess" ? "lichess" : "chesscom";

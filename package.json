@@ -16,8 +16,9 @@
     "chess.js": "^1.4.0"
   },
   "scripts": {
-    "web": "bun src/server.ts",
-    "desktop": "electrobun dev",
-    "build": "ELECTROBUN_DEVELOPER_ID=- ELECTROBUN_SKIP_NOTARIZATION=1 electrobun build --env=stable"
+    "fonts": "bun scripts/fonts.ts",
+    "web": "bun run fonts && bun src/server.ts",
+    "desktop": "bun run fonts && electrobun dev",
+    "build": "bun run fonts && ELECTROBUN_DEVELOPER_ID=- ELECTROBUN_SKIP_NOTARIZATION=1 electrobun build --env=stable"
   }
 }

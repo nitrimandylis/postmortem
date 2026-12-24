@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>postmortem</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=nippo@400,500,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.1/assets/chessground.cburnett.css">
 <style>
+  /* fonts and pieces come from assets/, so the app looks the same without internet */
+  @font-face { font-family: Doto; font-weight: 800; src: url(assets/fonts/doto-800.ttf); }
+  @font-face { font-family: Nippo; font-weight: 400; src: url(assets/fonts/nippo-400.woff2); }
+  @font-face { font-family: Nippo; font-weight: 500; src: url(assets/fonts/nippo-500.woff2); }
+  @font-face { font-family: Nippo; font-weight: 700; src: url(assets/fonts/nippo-700.woff2); }
   :root {
     --page: #f7f7f7;
     --card: #ffffff;
@@ -383,7 +384,7 @@
     <div class="player" id="top"></div>
     <div class="boardrow">
       <div class="evalbar" id="evalbar" role="img"><div class="white"></div><span class="num"></span></div>
-      <div class="board cg-wrap" id="board"></div>
+      <div class="board" id="board"></div>
     </div>
     <div class="player" id="bottom"></div>
     <div class="scrub">
@@ -491,7 +492,6 @@ const LABELS = {
 };
 const ORDER = ["brilliant", "great", "book", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
 const ERRORS = ["inaccuracy", "mistake", "miss", "blunder"];
-const PIECES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
 // Label colors, picked in Settings. Each label is [mark color, text on the mark, square tint on the board].
 // Two ramps: green for good moves, darkest for the rarest, pink for errors. The faint end is mixed with
@@ -685,6 +685,12 @@ function buildBoard() {
   onBoard = {};
 }
 
+// The picture of a piece, from its FEN letter: "K" is White's king, "k" is Black's.
+function pieceImage(ch) {
+  const side = ch === ch.toUpperCase() ? "w" : "b";
+  return `assets/pieces/cburnett/${side}${ch.toUpperCase()}.svg`;
+}
+
 // FEN rows run from rank 8 down to rank 1. Returns { e4: "P", ... }.
 function readFen(fen) {
   const pieces = {};
@@ -725,7 +731,7 @@ function movePieces(pieces) {
       el = loose.splice(nearest, 1)[0].el;
     } else {
       el = document.createElement("piece");
-      el.className = `${ch === ch.toUpperCase() ? "white" : "black"} ${PIECES[ch.toLowerCase()]}`;
+      el.style.backgroundImage = `url(${pieceImage(ch)})`;
       document.getElementById("pieces").appendChild(el);
     }
     el.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
