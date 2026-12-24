@@ -194,7 +194,15 @@ async function offerUpdate(fromMenu: boolean) {
   });
   if (choice.response !== 0) return;
   if (isMac) await removeFinderFile();
+  // Windows takes about a minute to swap the files, so say what the window is waiting for.
+  showStatus("Installing the update, postmortem restarts by itself…");
   await Updater.applyUpdate();
+  const error = Updater.updateInfo().error; // applyUpdate does not throw when it fails
+  if (error) showStatus("The update failed: " + error);
+}
+
+function showStatus(text: string) {
+  win.webview.executeJavascript(`setStatus(${JSON.stringify(text)})`);
 }
 
 // The "Check now" button in Settings. Returns the text shown next to it. A new version downloads in the
