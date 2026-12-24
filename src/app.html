@@ -20,8 +20,10 @@
     --line: #e2e2e2;
     --line-soft: #efefef;
     --pink: #ff0d50;
-    --sq-light: #f2f2f2;
-    --sq-dark: #d0d0d0;
+    --grey-light: #f2f2f2;
+    --grey-dark: #d0d0d0;
+    --sq-light: var(--grey-light);
+    --sq-dark: var(--grey-dark);
     --on-ink: #ffffff;
     --graph-bg: #dedede;
     --graph-fill: #ffffff;
@@ -38,15 +40,22 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --page: #0f0f0f; --card: #171717; --ink: #f2f2f2; --ink-2: #a3a3a3; --ink-3: #7d7d7d; --ink-4: #555555;
-      --line: #2a2a2a; --line-soft: #222222; --sq-light: #858585; --sq-dark: #5c5c5c;
+      --line: #2a2a2a; --line-soft: #222222; --grey-light: #858585; --grey-dark: #5c5c5c;
       --on-ink: #0a0a0a; --graph-bg: #2b2b2b; --graph-fill: #d6d6d6; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --page: #0f0f0f; --card: #171717; --ink: #f2f2f2; --ink-2: #a3a3a3; --ink-3: #7d7d7d; --ink-4: #555555;
-    --line: #2a2a2a; --line-soft: #222222; --sq-light: #858585; --sq-dark: #5c5c5c;
+    --line: #2a2a2a; --line-soft: #222222; --grey-light: #858585; --grey-dark: #5c5c5c;
     --on-ink: #0a0a0a; --graph-bg: #2b2b2b; --graph-fill: #d6d6d6; color-scheme: dark;
   }
+  /* board themes, picked in Settings. Grey is the default above, the others look the same in light and dark mode */
+  :root { --arrow: var(--ink); }
+  :root:not([data-board="grey"]) { --arrow: #0a0a0a; } /* these boards stay light in dark mode */
+  [data-swatch="grey"] { --sq-light: var(--grey-light); --sq-dark: var(--grey-dark); }
+  :root[data-board="green"], [data-swatch="green"] { --sq-light: #ebecd0; --sq-dark: #7a9a5c; }
+  :root[data-board="brown"], [data-swatch="brown"] { --sq-light: #f0d9b5; --sq-dark: #b58863; }
+  :root[data-board="blue"], [data-swatch="blue"] { --sq-light: #e3e8ee; --sq-dark: #8ba3bd; }
   html { zoom: var(--zoom); }
 
   * { box-sizing: border-box; margin: 0; }
@@ -122,6 +131,8 @@
   }
   .dot.boardnag { width: 13px; height: 13px; margin: 5px 5px 0 0; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .coord { position: absolute; font-size: 11px; font-weight: 500; z-index: 1; color: var(--ink-3); }
+  :root:not([data-board="grey"]) .sq.l .coord { color: var(--sq-dark); }
+  :root:not([data-board="grey"]) .sq.d .coord { color: var(--sq-light); }
   .coord.file { right: 4px; bottom: 2px; }
   .coord.rank { left: 4px; top: 2px; }
 
@@ -306,6 +317,14 @@
   .seg { display: flex; background: var(--line-soft); border-radius: 9px; padding: 2px; flex: none; }
   .seg button { height: 26px; padding: 0 10px; border-radius: 7px; color: var(--ink-2); font-size: 12px; transition: background-color .12s, color .12s; }
   .seg button.on { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+  /* board and piece pickers: a small sample of each */
+  .picks { display: flex; gap: 8px; flex: none; margin: 5px 0; }
+  .picks button { width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--line); overflow: hidden; transition: transform .12s var(--ease-out); }
+  .picks button:active { transform: scale(.97); }
+  .picks button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+  .picks button:focus-visible { outline: 2px solid var(--ink-4); outline-offset: 2px; }
+  .swatch { background: conic-gradient(var(--sq-dark) 25%, var(--sq-light) 0 50%, var(--sq-dark) 0 75%, var(--sq-light) 0); }
+  .piecepick { background: var(--sq-dark) center / 82% no-repeat; }
   .switch {
     appearance: none; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer;
     transition: background-color .15s;
@@ -430,6 +449,20 @@
     <h4>Review</h4>
     <div class="setting"><span>Label colors</span>
       <div class="seg" data-pref="palette"><button data-value="ramps">Two ramps</button><button data-value="chesscom">chess.com</button></div></div>
+    <div class="setting"><span>Board</span>
+      <div class="picks" data-pick="board">
+        <button class="swatch" data-value="grey" data-swatch="grey" aria-label="Grey board" title="Grey"></button>
+        <button class="swatch" data-value="green" data-swatch="green" aria-label="Green board" title="Green"></button>
+        <button class="swatch" data-value="brown" data-swatch="brown" aria-label="Brown board" title="Brown"></button>
+        <button class="swatch" data-value="blue" data-swatch="blue" aria-label="Blue board" title="Blue"></button>
+      </div></div>
+    <div class="setting"><span>Pieces</span>
+      <div class="picks" data-pick="pieces">
+        <button class="piecepick" data-value="cburnett" aria-label="Classic pieces" title="Classic"></button>
+        <button class="piecepick" data-value="chessnut" aria-label="Chessnut pieces" title="Chessnut"></button>
+        <button class="piecepick" data-value="celtic" aria-label="Celtic pieces" title="Celtic"></button>
+        <button class="piecepick" data-value="rhosgfx" aria-label="Warm pieces" title="Warm"></button>
+      </div></div>
     <div class="setting"><span>Best-move arrow</span><input type="checkbox" class="switch" data-pref="arrow" aria-label="Best-move arrow"></div>
     <div class="setting"><span>Evaluation bar<span class="hint">Beside the board</span></span><input type="checkbox" class="switch" data-pref="evalbar" aria-label="Evaluation bar"></div>
     <div class="setting"><span>Analysis quality<span class="hint">Deeper is slower the first time</span></span>
@@ -472,6 +505,7 @@ let PASTED = []; // pasted PGNs
 let nextPage = null; // cursor for "Load older", null when there is nothing older
 let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
+let onBoard = {}; // square name -> { el, ch } for every piece on screen
 let current = -1; // index into DATA.moves, or -1 for the position before move 1
 const sides = {}; // gameId -> "w" | "b" once the board has been flipped
 let thinking = null; // the "gameId:side:ply" Claude is working on
@@ -548,6 +582,8 @@ function save(key, value) {
 }
 const prefs = {
   palette: load("palette", "ramps"), // "ramps" | "chesscom"
+  board: load("board", "grey"), // "grey" | "green" | "brown" | "blue"
+  pieces: load("pieces", "cburnett"), // a folder in assets/pieces
   arrow: load("arrow", "on"),
   evalbar: load("evalbar", "on"),
   explain: load("explain", "on"),
@@ -565,12 +601,21 @@ function setPref(key, value) {
 }
 function applyPrefs() {
   applyTheme();
+  document.documentElement.dataset.board = prefs.board;
   document.documentElement.style.setProperty("--zoom", prefs.zoom);
+  // The pieces on screen are kept between moves, so a new set has to be put on them here.
+  for (const { el, ch } of Object.values(onBoard)) el.style.backgroundImage = `url(${pieceImage(ch)})`;
   document.getElementById("evalbar").hidden = prefs.evalbar !== "on";
   explainButton.hidden = prefs.explain !== "on";
   document.getElementById("sound").classList.toggle("off", prefs.sound !== "on");
   if (DATA) drawReview(); // colors and the arrow show on most of the screen
   drawSettings();
+}
+
+// The tint of the last move's squares. The colored boards need a stronger one than grey, or it disappears into them.
+function tint(label) {
+  if (prefs.board === "grey") return colors(label)[2];
+  return `color-mix(in srgb, ${colors(label)[0]} 65%, transparent)`;
 }
 
 // Every label color on screen comes from here, so a palette change only needs a redraw.
@@ -663,7 +708,6 @@ async function api(path, body) {
 // ---------- board ----------
 // The board is built once per game: 64 squares with a layer of pieces on top.
 // Pieces stay on screen between moves and are only told their new square, so CSS slides them there.
-let onBoard = {}; // square name -> { el, ch } for every piece on screen
 
 // Where a square sits on screen, as [column, row] from the top left.
 // You always sit at the bottom, so the board is turned when you had Black.
@@ -691,7 +735,7 @@ function buildBoard() {
 // The picture of a piece, from its FEN letter: "K" is White's king, "k" is Black's.
 function pieceImage(ch) {
   const side = ch === ch.toUpperCase() ? "w" : "b";
-  return `assets/pieces/cburnett/${side}${ch.toUpperCase()}.svg`;
+  return `assets/pieces/${prefs.pieces}/${side}${ch.toUpperCase()}.svg`;
 }
 
 // FEN rows run from rank 8 down to rank 1. Returns { e4: "P", ... }.
@@ -757,7 +801,7 @@ function drawBoard() {
     return;
   }
   const m = DATA.moves[current];
-  board.style.setProperty("--hl", colors(m.label)[2]);
+  board.style.setProperty("--hl", tint(m.label));
   board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
   movePieces(readFen(m.fen));
 
@@ -772,8 +816,8 @@ function drawBoard() {
 function arrow(from, to) {
   const [x1, y1] = place(from).map(n => n + 0.5), [x2, y2] = place(to).map(n => n + 0.5);
   return `<svg class="arrow" viewBox="0 0 8 8"><defs><marker id="head" viewBox="0 0 4 4" refX="2.6" refY="2" markerWidth="3" markerHeight="3" orient="auto">` +
-    `<path d="M0,0 L4,2 L0,4z" style="fill: var(--ink)"/></marker></defs>` +
-    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke: var(--ink)" stroke-width=".17" stroke-linecap="round" marker-end="url(#head)"/></svg>`;
+    `<path d="M0,0 L4,2 L0,4z" style="fill: var(--arrow)"/></marker></defs>` +
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke: var(--arrow)" stroke-width=".17" stroke-linecap="round" marker-end="url(#head)"/></svg>`;
 }
 function drawPlayers() {
   const like = side => side.playedLike === null ? "" :
@@ -1299,6 +1343,12 @@ function drawSettings() {
   document.querySelectorAll(".seg[data-pref]").forEach(seg => {
     seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.value === prefs[seg.dataset.pref]));
   });
+  document.querySelectorAll(".picks").forEach(picks => {
+    picks.querySelectorAll("button").forEach(b => {
+      b.classList.toggle("on", b.dataset.value === prefs[picks.dataset.pick]);
+      if (picks.dataset.pick === "pieces") b.style.backgroundImage = `url(assets/pieces/${b.dataset.value}/wN.svg)`;
+    });
+  });
   document.querySelectorAll(".seg[data-server]").forEach(seg => {
     seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.value === serverPrefs[seg.dataset.server]));
   });
@@ -1327,6 +1377,7 @@ for (const dialog of [settingsDialog, pasteDialog]) {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 }
 document.querySelectorAll(".seg[data-pref] button").forEach(b => b.onclick = () => setPref(b.parentElement.dataset.pref, b.dataset.value));
+document.querySelectorAll(".picks button").forEach(b => b.onclick = () => setPref(b.parentElement.dataset.pick, b.dataset.value));
 document.querySelectorAll(".seg[data-server] button").forEach(b => b.onclick = () => setServerPref(b.parentElement.dataset.server, b.dataset.value));
 document.querySelectorAll(".switch[data-pref]").forEach(s => s.onchange = () => setPref(s.dataset.pref, s.checked ? "on" : "off"));
 document.querySelectorAll(".switch[data-server]").forEach(s => s.onchange = () => setServerPref(s.dataset.server, s.checked));

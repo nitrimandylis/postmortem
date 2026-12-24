@@ -37,7 +37,8 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: "Check for updates" button in Settings (desktop app). A failed check now says so, where the menu item used to claim the app was up to date.
 - Done (v0.1.5): works offline. Pieces and fonts ship with the app (`assets/`, licenses in `assets/LICENSES.md`; `scripts/fonts.ts` downloads Nippo because its license keeps it out of a public repo). Without internet the game list shows the games you already analysed.
 - Done (v0.1.5): new games appear without a restart (refresh button, ⌘R, or coming back to the window), pasted games can start from any position, and Claude's explanations are saved in `explanations.json`.
+- Done (v0.1.6): four boards (grey, green, brown, blue) and four piece sets (Classic, Chessnut, Celtic, Warm) in Settings.
 - Known limits, left as they are: no labelled games between 830 and 2200 to check against, titled games get too many blunders (365 against chess.com's 195 on the 120 games), chess.com's opening book is larger than ours, and very bad games read a few points too high on accuracy.
 
 ## Where it is headed
-Next, in this order: board and piece themes, playable engine lines, opening names, clock times, retry your mistakes, trying your own moves, background analysis, trends over many games. After that: `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.
+Next, in this order: playable engine lines, opening names, clock times, retry your mistakes, trying your own moves, background analysis, trends over many games. After that: `src/score.ts` has no engine or file access, so it can move into a browser version (Stockfish WASM) later.

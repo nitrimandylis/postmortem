@@ -101,5 +101,5 @@ v0.1.1 tagged and published 2026-12-21. Auto-update gets its first real test on 
 ## Not doing
 - Notarizing.
 - Explain without `claude` (the setting hides it, the status line names the install).
-- Piece sets, board themes, port and core settings.
+- Port and core settings.
 - Browser version (Stockfish WASM): later.

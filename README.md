@@ -43,6 +43,7 @@ white: accuracy 75.2   (chess.com 74.4)
 | 11 | **auto-update** | the desktop app checks the latest GitHub release on launch (can be turned off) and asks before restarting |
 | 12 | **played like** | a rating for this one game, from your accuracy and your own rating |
 | 13 | **evaluation bar** | beside the board, moves with every step. can be turned off |
+| 14 | **themes** | four boards, four piece sets |
 
 ## 🚀 Run it
 
