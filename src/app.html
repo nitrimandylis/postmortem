@@ -225,7 +225,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pieces piece { transition: opacity .14s; }
     .evalbar .white { transition: none; }
-    #explanation.pending { animation: none; }
+    #explanation.pending, #refresh:disabled svg { animation: none; }
     dialog[open] { animation: none; }
   }
 
@@ -251,7 +251,10 @@
   /* ---------- sidebar: games as table rows ---------- */
   .sidebar { grid-area: side; }
   .sidebar h3 { font-size: 12px; font-weight: 400; color: var(--ink-3); padding: 16px 20px 8px; }
-  .sidehead { display: flex; align-items: center; justify-content: space-between; padding-right: 12px; }
+  .sidehead { display: flex; align-items: center; padding-right: 12px; }
+  .sidehead h3 { flex: 1; }
+  #refresh:disabled svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .search { display: block; width: calc(100% - 16px); margin: 0 8px 8px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--line-soft); font-size: 12px; outline: 0; }
   .search::placeholder { color: var(--ink-3); }
   .search:focus { box-shadow: 0 0 0 1px var(--ink-4); }
@@ -374,7 +377,9 @@
       <h3>Pasted</h3>
       <div id="pasted"></div>
     </div>
-    <div class="sidehead"><h3>Games</h3><button class="btn ghost" id="pastebutton">Paste PGN</button></div>
+    <div class="sidehead"><h3>Games</h3>
+      <button class="iconbtn" id="refresh" aria-label="Check for new games" title="Check for new games"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M11.6 5.2A5 5 0 1 0 12 7.6M12 2.4v3h-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn ghost" id="pastebutton">Paste PGN</button></div>
     <input class="search" id="search" placeholder="Search opponent" spellcheck="false" autocomplete="off">
     <div id="games"></div>
     <button class="btn older" id="older" hidden>Load older</button>
@@ -1106,10 +1111,48 @@ async function loadGames(openFirst = true) {
   }
   GAMES = page.games;
   nextPage = page.next;
-  setStatus(GAMES.length ? "" : "No recent games");
+  lastCheck = Date.now();
+  setStatus(listStatus(page));
   drawGames();
   if (openFirst && GAMES[0]) loadGame(GAMES[0].id);
 }
+function listStatus(page) {
+  if (page.offline) return page.games.length ? "Offline, showing the games you analysed" : `Could not reach ${siteName()}`;
+  return page.games.length ? "" : "No recent games";
+}
+
+// Looks for games played since the list was loaded and puts them on top. The open game stays open.
+let lastCheck = 0; // when the list was last loaded, in milliseconds
+async function checkNewGames() {
+  const user = userInput.value.trim();
+  if (!user) return;
+  if (GAMES.length === 0) { loadGames(); return; }
+  const button = document.getElementById("refresh");
+  if (button.disabled) return; // already checking
+  button.disabled = true;
+  lastCheck = Date.now();
+  const site = siteInput.value;
+  try {
+    const page = await api(gamesUrl(null));
+    if (user !== userInput.value.trim() || site !== siteInput.value) return; // another player was picked meanwhile
+    const fresh = page.games.filter(g => !GAMES.some(old => old.id === g.id));
+    GAMES = [...fresh, ...GAMES];
+    if (page.offline) setStatus(listStatus(page));
+    else if (fresh.length) setStatus(fresh.length === 1 ? "1 new game" : `${fresh.length} new games`);
+    else setStatus("No new games");
+    drawGames();
+  } catch (error) {
+    setStatus(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+document.getElementById("refresh").onclick = checkNewGames;
+// Coming back to the window after a game: check by itself, at most once a minute.
+window.addEventListener("focus", () => {
+  if (Date.now() - lastCheck > 60_000) checkNewGames();
+});
+
 // Reload the lists without opening anything, e.g. after the quality changed.
 function refreshList() {
   loadPasted();
@@ -1326,7 +1369,7 @@ document.getElementById("checkupdates").onclick = async e => {
 window.menuAction = name => {
   const actions = {
     settings: openSettings, zoomIn: () => resize(1), zoomOut: () => resize(-1), zoomReset: resetSize,
-    toggleTheme, toggleSound,
+    toggleTheme, toggleSound, refresh: checkNewGames,
   };
   actions[name]?.();
 };
@@ -1350,6 +1393,7 @@ document.addEventListener("keydown", e => {
     // In the Mac app the menu bar owns these. The web version and Windows/Linux handle them here.
     if (nativeMenu) return;
     const shortcuts = { ",": openSettings, "=": () => resize(1), "+": () => resize(1), "-": () => resize(-1), "0": resetSize };
+    if (isApp) shortcuts.r = checkNewGames; // in a browser, Ctrl+R keeps reloading the page
     if (!shortcuts[e.key]) return;
     e.preventDefault();
     shortcuts[e.key]();

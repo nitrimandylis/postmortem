@@ -72,6 +72,7 @@ type Entry = {
   outcome: string; // "Won by resignation", from your side
   timeControl: string; // "10 min", "3+2", "daily", or "" when unknown
   date: string; // "Dec 21", or "" when unknown
+  ended: number; // when it ended, in milliseconds, or 0 when unknown
 };
 const known = new Map<string, Entry>();
 
@@ -102,11 +103,62 @@ function shortDate(milliseconds: number): string {
   return new Date(milliseconds).toLocaleDateString("en", { month: "short", day: "numeric" });
 }
 
-async function fetchJson(url: string, site: string): Promise<any> {
-  const response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)" } });
+// Thrown when a site can't be reached at all, so the game list can fall back to saved games.
+class Offline extends Error {}
+
+async function fetchSite(url: string, site: string, accept: string): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)", Accept: accept } });
+  } catch {
+    throw new Offline(`Could not reach ${site}`);
+  }
   if (response.status === 404) throw new Error(`${site} does not know that username`);
   if (!response.ok) throw new Error(`${site} answered ${response.status}`);
-  return response.json();
+  return response;
+}
+async function fetchJson(url: string, site: string): Promise<any> {
+  return (await fetchSite(url, site, "application/json")).json();
+}
+
+// ---------- saved games ----------
+// Every analysed game is saved next to its engine results as <id>.entry.json, so it can be opened offline.
+
+async function saveEntry(id: string, entry: Entry) {
+  const file = Bun.file(`${GAMES_DIR}${id}.entry.json`);
+  if (!(await file.exists())) await Bun.write(file, JSON.stringify(entry));
+}
+
+// This player's analysed games, newest first.
+async function savedGames(user: string, site: Site): Promise<{ id: string; entry: Entry }[]> {
+  const saved = [];
+  for (const name of await readdir(GAMES_DIR)) {
+    if (!name.endsWith(".entry.json")) continue;
+    const entry = (await Bun.file(GAMES_DIR + name).json()) as Entry;
+    const me = entry.you === "w" ? entry.white : entry.black;
+    if (entry.site === site && me.name.toLowerCase() === user.toLowerCase()) {
+      saved.push({ id: name.replace(".entry.json", ""), entry });
+    }
+  }
+  return saved.sort((a, b) => b.entry.ended - a.entry.ended);
+}
+
+async function offlineGames(user: string, site: Site) {
+  const rows = [];
+  for (const { id, entry } of await savedGames(user, site)) {
+    known.set(id, entry);
+    rows.push(row(id, entry, await cachedAccuracy(id)));
+  }
+  return { games: rows, next: null, offline: true };
+}
+
+async function listGames(user: string, site: Site, cursor: string | null) {
+  try {
+    return site === "lichess" ? await lichessGames(user, cursor) : await chesscomGames(user, cursor);
+  } catch (error) {
+    if (error instanceof Offline && cursor === null) return offlineGames(user, site);
+    throw error;
+  }
 }
 
 // ---------- chess.com ----------
@@ -134,6 +186,7 @@ function chesscomEntry(game: ChesscomGame, user: string): Entry {
     outcome,
     timeControl: timeControl(game.time_control),
     date: shortDate(game.end_time * 1000),
+    ended: game.end_time * 1000,
   };
 }
 
@@ -201,16 +254,14 @@ function lichessEntry(game: LichessGame, user: string): Entry {
   let outcome = `Draw by ${how}`;
   if (game.winner) outcome = (game.winner === "white") === (you === "w") ? `Won by ${how}` : `Lost by ${how}`;
   const clock = game.clock ? timeControl(`${game.clock.initial}+${game.clock.increment}`) : "daily";
-  return { pgn: game.pgn!, site: "lichess", white, black, you, outcome, timeControl: clock, date: shortDate(game.lastMoveAt) };
+  return { pgn: game.pgn!, site: "lichess", white, black, you, outcome, timeControl: clock, date: shortDate(game.lastMoveAt), ended: game.lastMoveAt };
 }
 
 // 30 games a page, newest first. `cursor` is a time: the next page holds games started before it.
 async function lichessGames(user: string, cursor: string | null) {
   let url = `https://lichess.org/api/games/user/${user}?max=30&pgnInJson=true&clocks=false&evals=false`;
   if (cursor) url += `&until=${Number(cursor)}`;
-  const response = await fetch(url, { headers: { "User-Agent": "postmortem (local game review)", Accept: "application/x-ndjson" } });
-  if (response.status === 404) throw new Error("Lichess does not know that username");
-  if (!response.ok) throw new Error(`Lichess answered ${response.status}`);
+  const response = await fetchSite(url, "Lichess", "application/x-ndjson");
   // One game per line.
   const lines = (await response.text()).split("\n").filter((line) => line.trim() !== "");
   const games = lines.map((line) => JSON.parse(line) as LichessGame);
@@ -255,7 +306,7 @@ function pastedEntry(pgn: string, you: "w" | "b"): Entry {
   if (result === "0-1") outcome = you === "b" ? "Won" : "Lost";
   // PGN dates look like "2026.12.21", with ?? for unknown parts.
   const [year, month, day] = (headers.Date ?? "").split(".").map(Number);
-  const date = year && month && day ? shortDate(new Date(year, month - 1, day).getTime()) : "";
+  const ended = year && month && day ? new Date(year, month - 1, day).getTime() : 0;
   return {
     pgn,
     site: "pgn",
@@ -264,7 +315,8 @@ function pastedEntry(pgn: string, you: "w" | "b"): Entry {
     you,
     outcome,
     timeControl: timeControl(headers.TimeControl ?? ""),
-    date,
+    date: ended ? shortDate(ended) : "",
+    ended,
   };
 }
 
@@ -380,6 +432,7 @@ async function review(id: string, you?: "w" | "b") {
   if (history.length < 2) throw new Error("This game has no moves to review");
 
   const inputs = await engineResults(id, entry.pgn);
+  await saveEntry(id, entry);
   await addMoveFacts(entry.pgn, inputs);
   const { rating, quality } = await readSettings();
   for (const m of inputs) {
@@ -631,7 +684,7 @@ export async function handle(request: Request): Promise<Response> {
       const cursor = url.searchParams.get("cursor");
       if (!/^[\w-]+$/.test(user)) throw new Error("That is not a username");
       if (cursor !== null && !/^\d+$/.test(cursor)) throw new Error("Bad page");
-      return Response.json(site === "lichess" ? await lichessGames(user, cursor) : await chesscomGames(user, cursor));
+      return Response.json(await listGames(user, site, cursor));
     }
     if (url.pathname === "/api/pasted" && request.method === "GET") {
       return Response.json(await listPasted());
