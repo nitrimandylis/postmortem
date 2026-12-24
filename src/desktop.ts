@@ -20,7 +20,8 @@ process.env.POSTMORTEM_CACHE = dataFolder;
 
 // Imported here, not at the top, so the two settings above are in place before the server reads them.
 try {
-  await import("./server");
+  const server = await import("./server");
+  server.desktop.checkForUpdates = checkFromSettings;
 } catch (error) {
   // `bun src/server.ts` is already running on the port: use that one.
   if ((error as { code?: string }).code !== "EADDRINUSE") throw error;
@@ -142,6 +143,11 @@ if (isMac || process.platform === "win32") {
 // `fromMenu` is true for "Check for Updates…", which also says when there is nothing new.
 async function offerUpdate(fromMenu: boolean) {
   const info = await Updater.checkForUpdate();
+  if (info.error) {
+    if (!fromMenu) throw new Error(info.error);
+    await Utils.showMessageBox({ title: "Update check failed", message: "Could not check for updates.", detail: info.error, buttons: ["OK"] });
+    return;
+  }
   if (!info.updateAvailable) {
     if (fromMenu) {
       await Utils.showMessageBox({ title: "No update", message: "postmortem is up to date.", buttons: ["OK"] });
@@ -161,6 +167,16 @@ async function offerUpdate(fromMenu: boolean) {
   if (choice.response !== 0) return;
   if (isMac) await removeFinderFile();
   await Updater.applyUpdate();
+}
+
+// The "Check now" button in Settings. Returns the text shown next to it. A new version downloads in the
+// background, and the same "Restart now?" question comes up when it is ready.
+async function checkFromSettings(): Promise<string> {
+  const info = await Updater.checkForUpdate();
+  if (info.error) throw new Error(info.error);
+  if (!info.updateAvailable) return "Up to date";
+  offerUpdate(false).catch((error) => console.error("update failed:", error));
+  return `Downloading ${info.version}`;
 }
 
 // The downloaded update waits in a folder beside the app. If that folder is on screen, Finder can drop a

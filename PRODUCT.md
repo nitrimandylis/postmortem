@@ -32,6 +32,9 @@ A free, local replacement for chess.com's Game Review. Named after the chess hab
 - Done: `bun scripts/labels.ts` compares labels with chess.com move by move on 96 published games: same label on 56% of moves for titled players and 61% for players rated 390-830. The Great rule holds in both groups.
 - Tried: new Best, Excellent and Good cutoffs. They did not hold up on games kept aside for checking, so nothing changed (PLAN.md item 7).
 - Done: final label tuning. The rating curve now keeps getting steeper up to about 2600 (it stopped at 1200), cutoffs are 0.015 / 0.045 / 0.08 / 0.25, and Brilliant means offering a piece by choice at no cost. On 120 titled games never used for tuning: same label on 57.1% -> 60.6% of moves, Brilliants found 11% -> 72%. Low-rated games, which were used for tuning: 61.4% -> 64.6%.
+- Done: evaluation bar beside the board (Settings, on by default). It shows white's share, grows from white's side and has the eval at the leader's end.
+- Done: "played like" rating for both players, next to accuracy. Own rating plus 50 points for every point of accuracy above what is normal for it. Fitted to chess.com's game ratings for 10 players rated 290-610: about 115 points off on average, and a guess for stronger players. Left out when a pasted PGN has no ratings.
+- Done: "Check for updates" button in Settings (desktop app). A failed check now says so, where the menu item used to claim the app was up to date.
 - Finished 2026-12-24. Known limits, left as they are: no labelled games between 830 and 2200 to check against, titled games get too many blunders (365 against chess.com's 195 on the 120 games), chess.com's opening book is larger than ours, and very bad games read a few points too high on accuracy.
 
 ## Where it is headed

@@ -7,7 +7,7 @@ import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { addMoveFacts, analysePgn, materialBalance, QUALITY, type Quality } from "./analyse";
 import { requireProgram, type Score } from "./engine";
-import { countLabels, gameAccuracy, keyMoments, scoreMoves, toCp, type MoveInput } from "./score";
+import { countLabels, gameAccuracy, keyMoments, playedLike, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
 // Everything the app saves lives here. The desktop app points it at its own data folder (see desktop.ts).
@@ -16,6 +16,9 @@ const DATA = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.ur
 const GAMES_DIR = `${DATA}games/`;
 const SETTINGS_FILE = `${DATA}settings.json`;
 const PASTED_FILE = `${DATA}pasted.json`;
+
+// Things only the desktop app can do. desktop.ts fills this in, in the browser version it stays null.
+export const desktop: { checkForUpdates: (() => Promise<string>) | null } = { checkForUpdates: null };
 
 // ---------- settings ----------
 // Only the settings the server needs. The rest (colors, sound, size...) live in the page.
@@ -354,6 +357,15 @@ function judgeRating(entry: Entry, color: "w" | "b", override: number | null): n
   return entry.site === "lichess" ? rating - LICHESS_OFFSET : rating;
 }
 
+// The rating a side's play looked like, on the site's own scale. null when we don't know the player's rating
+// (some pasted PGNs, and Lichess's Stockfish levels), because the estimate starts from it.
+function gameRating(entry: Entry, color: "w" | "b", accuracy: number): number | null {
+  const header = color === "w" ? "WhiteElo" : "BlackElo";
+  if (!new RegExp(`\\[${header} "\\d+`).test(entry.pgn)) return null;
+  const estimate = playedLike(accuracy, judgeRating(entry, color, null));
+  return entry.site === "lichess" ? estimate + LICHESS_OFFSET : estimate;
+}
+
 // `you` lets the board's flip button swap sides; without it the game's own side is used.
 async function review(id: string, you?: "w" | "b") {
   const entry = known.get(id);
@@ -374,12 +386,16 @@ async function review(id: string, you?: "w" | "b") {
   const results = scoreMoves(inputs);
 
   const key = keyMoments(results);
-  const side = (color: "w" | "b") => ({
-    name: color === "w" ? entry.white.name : entry.black.name,
-    elo: color === "w" ? entry.white.rating : entry.black.rating,
-    accuracy: gameAccuracy(results, color),
-    counts: countLabels(results, color),
-  });
+  const side = (color: "w" | "b") => {
+    const accuracy = gameAccuracy(results, color);
+    return {
+      name: color === "w" ? entry.white.name : entry.black.name,
+      elo: color === "w" ? entry.white.rating : entry.black.rating,
+      accuracy,
+      playedLike: gameRating(entry, color, accuracy),
+      counts: countLabels(results, color),
+    };
+  };
 
   // The outcome is written from the game's own side, so it is rewritten when the board is flipped.
   let outcome = entry.outcome;
@@ -605,6 +621,10 @@ Bun.serve({
       }
       if (url.pathname === "/api/settings" && request.method === "POST") {
         return Response.json(await saveSettings(body));
+      }
+      if (url.pathname === "/api/check-updates" && request.method === "POST") {
+        if (!desktop.checkForUpdates) throw new Error("Only the desktop app can update itself");
+        return Response.json({ text: await desktop.checkForUpdates() });
       }
       if (url.pathname === "/api/cache" && request.method === "GET") {
         return Response.json({ bytes: await cacheBytes() });

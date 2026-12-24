@@ -142,6 +142,17 @@ export function gameAccuracy(results: MoveResult[], color: "w" | "b"): number {
   return Math.max(0, sum / count);
 }
 
+// "You played like a 1350": the rating this one game looks like, in steps of 50, like chess.com's game rating.
+// It starts from your own rating and moves 50 points for every point of accuracy above or below what is normal for it.
+// "Normal" rises slowly with rating (from 304 reviewed players). The 57 and the 50 are fitted to chess.com's own
+// game ratings in fixtures/, where this is about 115 points off on average.
+// ponytail: those are 10 players rated 290-610, so for stronger players it is a guess. Refit with their game ratings.
+export function playedLike(accuracy: number, rating: number): number {
+  const normalAccuracy = 57 + (8 * rating) / 1000;
+  const estimate = rating + 50 * (accuracy - normalAccuracy);
+  return Math.min(3200, Math.max(100, Math.round(estimate / 50) * 50));
+}
+
 // ---------- key moments ----------
 
 // The five biggest swings in the game, whoever made them, in the order they happened.
@@ -179,5 +190,7 @@ if (import.meta.main) {
   const freePiece = { ...only, winsMaterial: true };
   console.assert(scoreMoves([freePiece])[0]!.label === "great", "a beginner finding a free piece can be great");
   console.assert(scoreMoves([{ ...freePiece, rating: 2000 }])[0]!.label === "best", "at 2000 it is just the best move");
+  console.assert(playedLike(75, 600) === 1250, "a clean game at 600 looks like 1250");
+  console.assert(playedLike(20, 500) === 100, "a disaster stops at 100");
   console.log("score.ts ok");
 }

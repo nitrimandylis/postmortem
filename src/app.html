@@ -24,6 +24,8 @@
     --on-ink: #ffffff;
     --graph-bg: #dedede;
     --graph-fill: #ffffff;
+    --bar-white: #ffffff;
+    --bar-black: #3d3d3d;
     color-scheme: light;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* starts fast, so the UI answers at once */
     --ease-move: cubic-bezier(0.25, 0.8, 0.25, 1); /* a piece sliding to its square */
@@ -89,7 +91,9 @@
   .player { display: flex; gap: 6px; height: 34px; align-items: center; }
   .player .name { font-weight: 500; font-size: 14px; }
   .player .elo { color: var(--ink-3); }
-  .player .acc { margin-left: auto; display: flex; align-items: baseline; gap: 6px; }
+  .player .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player .acc { margin-left: auto; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .player .acc strong + span { margin-left: 10px; }
   .player .acc span { color: var(--ink-3); font-size: 12px; }
   .player .acc strong { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
 
@@ -126,6 +130,18 @@
     transition: opacity .2s .06s;
     @starting-style { opacity: 0; }
   }
+
+  /* eval bar beside the board: white's share, growing from white's side */
+  .boardrow { display: flex; gap: 8px; align-items: stretch; }
+  .boardrow .board { flex: 1; min-width: 0; align-self: start; }
+  .evalbar { position: relative; flex: none; width: 24px; border-radius: 7px; overflow: hidden; background: var(--bar-black); box-shadow: 0 0 0 1px var(--line); }
+  .evalbar[hidden] { display: none; }
+  .evalbar .white { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--bar-white); transform-origin: bottom; transform: scaleY(.5); transition: transform .35s var(--ease-out); }
+  .evalbar.flipped .white { bottom: auto; top: 0; transform-origin: top; }
+  /* the number sits at the end of whoever is ahead */
+  .evalbar .num { position: absolute; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 500; letter-spacing: -0.02em; }
+  .evalbar .num.low { bottom: 5px; }
+  .evalbar .num.high { top: 5px; }
 
   /* eval graph: a scrubber under the board, white's share drawn in white, black's in black */
   .graph { position: relative; flex: 1; height: 44px; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--graph-bg); touch-action: none; }
@@ -207,6 +223,7 @@
   @keyframes pulse { 50% { opacity: .45; } }
   @media (prefers-reduced-motion: reduce) {
     .pieces piece { transition: opacity .14s; }
+    .evalbar .white { transition: none; }
     #explanation.pending { animation: none; }
     dialog[open] { animation: none; }
   }
@@ -251,7 +268,7 @@
   .older[hidden], .sidebar [hidden] { display: none; }
 
   /* small secondary buttons: Paste PGN, Load older, Clear, Reset */
-  .btn { height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--ink-2); }
+  .btn { flex: none; white-space: nowrap; height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 12px; color: var(--ink-2); }
   .btn:hover { border-color: var(--ink-4); color: var(--ink); }
   .btn.ghost { border-color: transparent; background: none; }
   .btn.ghost:hover { background: var(--line-soft); }
@@ -310,7 +327,7 @@
 
   /* ---------- compact: a narrow window is one column, games at the bottom ---------- */
   @media (max-width: 999px) {
-    .window { max-width: 480px; margin: 0 auto; grid-template-areas: "title" "board" "panel" "side"; align-content: start; }
+    .window { max-width: 480px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "board" "panel" "side"; align-content: start; }
     .boardarea { padding: 8px 16px 16px; }
     .panel { border-top: 1px solid var(--line); }
     .tab { max-height: 340px; overflow: auto; } /* a long move list scrolls inside its tab */
@@ -364,7 +381,10 @@
 
   <div class="boardarea">
     <div class="player" id="top"></div>
-    <div class="board cg-wrap" id="board"></div>
+    <div class="boardrow">
+      <div class="evalbar" id="evalbar" role="img"><div class="white"></div><span class="num"></span></div>
+      <div class="board cg-wrap" id="board"></div>
+    </div>
     <div class="player" id="bottom"></div>
     <div class="scrub">
       <button class="step" id="prev" aria-label="Previous move"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -405,6 +425,7 @@
     <div class="setting"><span>Label colors</span>
       <div class="seg" data-pref="palette"><button data-value="ramps">Two ramps</button><button data-value="chesscom">chess.com</button></div></div>
     <div class="setting"><span>Best-move arrow</span><input type="checkbox" class="switch" data-pref="arrow" aria-label="Best-move arrow"></div>
+    <div class="setting"><span>Evaluation bar<span class="hint">Beside the board</span></span><input type="checkbox" class="switch" data-pref="evalbar" aria-label="Evaluation bar"></div>
     <div class="setting"><span>Analysis quality<span class="hint">Deeper is slower the first time</span></span>
       <div class="seg" data-server="quality"><button data-value="fast">Fast</button><button data-value="normal">Normal</button><button data-value="deep">Deep</button></div></div>
     <div class="setting"><span>Judge moves as<span class="hint">Empty uses the players' ratings</span></span>
@@ -422,6 +443,7 @@
     <div class="setting"><span>UI size</span>
       <div class="end"><button class="iconbtn" id="smaller" aria-label="Smaller">−</button><span class="size" id="size"></span><button class="iconbtn" id="bigger" aria-label="Bigger">+</button><button class="btn" id="resetsize">Reset</button></div></div>
     <div class="setting" id="updatesrow" hidden><span>Check for updates on launch</span><input type="checkbox" class="switch" data-server="updates" aria-label="Check for updates on launch"></div>
+    <div class="setting" id="checkrow" hidden><span>Updates<span class="hint" id="updatestatus" aria-live="polite"></span></span><button class="btn" id="checkupdates">Check for updates</button></div>
     <div class="setting"><span>Cache<span class="hint" id="cachesize"></span></span><button class="btn" id="clearcache">Clear</button></div>
   </div>
 </dialog>
@@ -524,6 +546,7 @@ function save(key, value) {
 const prefs = {
   palette: load("palette", "ramps"), // "ramps" | "chesscom"
   arrow: load("arrow", "on"),
+  evalbar: load("evalbar", "on"),
   explain: load("explain", "on"),
   appearance: load("appearance", "system"), // "system" | "light" | "dark"
   sound: load("sound", "on"),
@@ -540,6 +563,7 @@ function setPref(key, value) {
 function applyPrefs() {
   applyTheme();
   document.documentElement.style.setProperty("--zoom", prefs.zoom);
+  document.getElementById("evalbar").hidden = prefs.evalbar !== "on";
   explainButton.hidden = prefs.explain !== "on";
   document.getElementById("sound").classList.toggle("off", prefs.sound !== "on");
   if (DATA) drawReview(); // colors and the arrow show on most of the screen
@@ -738,8 +762,10 @@ function arrow(from, to) {
     `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke: var(--ink)" stroke-width=".17" stroke-linecap="round" marker-end="url(#head)"/></svg>`;
 }
 function drawPlayers() {
+  const like = side => side.playedLike === null ? "" :
+    `<span title="A rough estimate from accuracy and rating, for this game only">played like</span><strong>${side.playedLike}</strong>`;
   const bar = side => `<span class="name">${esc(side.name)}</span><span class="elo">${side.elo}</span>` +
-    `<span class="acc"><span>accuracy</span><strong>${side.accuracy.toFixed(1)}</strong></span>`;
+    `<span class="acc">${like(side)}<span>accuracy</span><strong>${side.accuracy.toFixed(1)}</strong></span>`;
   const youAreWhite = DATA.you === "w";
   document.getElementById("top").innerHTML = bar(youAreWhite ? DATA.black : DATA.white);
   document.getElementById("bottom").innerHTML = bar(youAreWhite ? DATA.white : DATA.black);
@@ -780,6 +806,24 @@ function drawGraph() {
     const i = Math.max(-1, Math.min(n - 1, Math.round(((e.clientX - rect.left) / rect.width) * n) - 1));
     if (i !== current) select(i, true);
   };
+}
+// The bar shows the position on screen: white's share of it, and the eval in pawns (or # for mate) at the leader's end.
+function drawEvalBar() {
+  const m = DATA.moves[current]; // undefined before move 1, which counts as equal
+  const cp = m ? m.cpWhite : 0;
+  let whiteShare = share(cp);
+  if (Math.abs(cp) === 10000) whiteShare = cp > 0 ? 1 : 0; // a forced mate fills the bar
+  const bar = document.getElementById("evalbar");
+  const flipped = DATA.you === "b";
+  bar.classList.toggle("flipped", flipped);
+  bar.querySelector(".white").style.transform = `scaleY(${whiteShare})`;
+
+  const whiteAhead = cp >= 0;
+  const number = bar.querySelector(".num");
+  number.textContent = m ? m.evalPlayed.replace(/[+−]/, "") : "0.0"; // the side it sits on already says who is ahead
+  number.className = whiteAhead === flipped ? "num high" : "num low";
+  number.style.color = whiteAhead ? "#0a0a0a" : "#ffffff";
+  bar.setAttribute("aria-label", `Evaluation ${m ? m.evalPlayed : "0.0"}`);
 }
 function drawCursor() {
   document.getElementById("cursor").style.left = `${((current + 1) / DATA.moves.length) * 100}%`;
@@ -931,7 +975,7 @@ function drawCounts() {
 }
 // Everything that depends on the review and the settings. Called on load, flip and palette change.
 function drawReview() {
-  drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); drawBoard(); drawCursor(); drawMoveInfo(); drawWalk();
+  drawPlayers(); drawGraph(); drawCounts(); drawMoments(); drawMoves(); drawBoard(); drawEvalBar(); drawCursor(); drawMoveInfo(); drawWalk();
 }
 
 // ---------- sidebar ----------
@@ -972,7 +1016,7 @@ function followMove() {
 // `sound` is true when you picked the move yourself, false when a game has just loaded.
 function select(i, sound = false) {
   current = i;
-  drawBoard(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
+  drawBoard(); drawEvalBar(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
   if (sound && i >= 0) playSound(DATA.moves[i].san);
 }
 
@@ -1256,6 +1300,19 @@ document.getElementById("clearcache").onclick = async () => {
   refreshList();
 };
 document.getElementById("updatesrow").hidden = !isApp;
+document.getElementById("checkrow").hidden = !isApp;
+document.getElementById("checkupdates").onclick = async e => {
+  const button = e.currentTarget;
+  const status = document.getElementById("updatestatus");
+  button.disabled = true;
+  status.textContent = "Checking…";
+  try {
+    status.textContent = (await api("/api/check-updates", {})).text;
+  } catch (error) {
+    status.textContent = `Could not check: ${error.message}`;
+  }
+  button.disabled = false;
+};
 
 // ---------- menu and keys ----------
 // The Mac app's menu bar calls this (see desktop.ts), so its items and ⌘ shortcuts are native.

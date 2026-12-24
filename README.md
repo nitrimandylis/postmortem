@@ -41,6 +41,8 @@ white: accuracy 75.2   (chess.com 74.4)
 | 09 | **more sources** | chess.com, Lichess (ratings lowered 350 to match chess.com's scale), or a pasted or dropped PGN. Load older goes back month by month |
 | 10 | **settings** | ⌘, opens them: colors, arrow, analysis quality, a rating to judge moves at, appearance, sound, UI size (⌘− ⌘= ⌘0), cache |
 | 11 | **auto-update** | the desktop app checks the latest GitHub release on launch (can be turned off) and asks before restarting |
+| 12 | **played like** | a rating for this one game, from your accuracy and your own rating |
+| 13 | **evaluation bar** | beside the board, moves with every step. can be turned off |
 
 ## 🚀 Run it
 
