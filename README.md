@@ -46,6 +46,8 @@ white: accuracy 75.2   (chess.com 74.4)
 | 14 | **themes** | four boards, four piece sets |
 | 15 | **openings and clocks** | names the opening, shows how long every move took |
 | 16 | **game list** | filter by color, result and time control. copy the PGN or position, or open the game on its site |
+| 17 | **playable board** | drag pieces to try your own moves, or click through an engine line. every position gets an eval |
+| 18 | **retry your mistakes** | the position before each one, and you find the better move |
 
 ## 🚀 Run it
 
@@ -85,6 +87,7 @@ flowchart LR
 | `src/score.ts` | labels, accuracy, key moments. no engine or file access, so it can move to the browser later |
 | `src/analyse.ts` | runs one single-threaded Stockfish per cpu core over every position |
 | `src/engine.ts` | talks UCI to the native Stockfish binary |
+| `src/live.ts` | evals and legal moves for positions you reach yourself on the board |
 | `src/book.ts` | book-move matching by position |
 | `src/clock.ts` | time per move, read from the PGN's clock comments |
 | `src/server.ts` | fetches games (chess.com, Lichess, pasted PGNs), caches results, keeps settings. `bun run web` serves it on port 4747, the desktop app calls it directly |

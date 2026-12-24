@@ -128,6 +128,15 @@
     transition: transform .16s var(--ease-move), opacity .14s;
     @starting-style { opacity: 0; }
   }
+  /* moving pieces yourself: the held piece follows the pointer, dots show where it can go */
+  .board { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .pieces piece.held { transition: none; z-index: 6; }
+  .sq.picked::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--arrow) 18%, transparent); }
+  .sq.target::before { content: ""; position: absolute; inset: 36%; border-radius: 50%; z-index: 2; background: color-mix(in srgb, var(--arrow) 32%, transparent); }
+  .sq.target.takes::before { inset: 4%; background: none; border: 5px solid color-mix(in srgb, var(--arrow) 28%, transparent); }
+  .promote { position: absolute; z-index: 8; width: 12.5%; display: flex; flex-direction: column; background: var(--card); border-radius: 8px; box-shadow: 0 0 0 1px var(--line), 0 8px 28px rgba(0, 0, 0, .3); overflow: hidden; }
+  .promote button { aspect-ratio: 1; background: center / 86% no-repeat; }
+  .promote button:hover, .promote button:focus-visible { background-color: var(--line-soft); outline: 0; }
   /* the label badge lands on the square just after the piece does */
   .boardnag {
     position: absolute; margin: 3px 3px 0 0; z-index: 4;
@@ -238,11 +247,18 @@
 
   /* this move: the line that followed and the line the engine wanted */
   .lines { min-height: 52px; display: block; } /* room for two lines, so the panel does not jump between moves */
+  .lines[hidden] { display: none; }
   .lines tbody { display: table; width: 100%; }
   .lines td { height: 26px; }
   .lines .who { width: 52px; padding-left: 0; }
   .lines .line { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
-  .lines .line b { color: var(--ink); font-weight: 500; }
+  .lines .line button { padding: 1px 3px; margin: 0 -1px; border-radius: 5px; }
+  .lines .line button:first-child { margin-left: -3px; }
+  .lines .line button:hover, .lines .line button:focus-visible { background: var(--line-soft); color: var(--ink); outline: 0; }
+  .lines .line .first { color: var(--ink); font-weight: 500; }
+  .lines .line .on { background: var(--line); color: var(--ink); font-weight: 500; }
+  .lines .wrap { white-space: normal; overflow: visible; line-height: 1.7; padding: 2px 8px; }
+  .lines td { vertical-align: baseline; }
   .lines .eval { text-align: right; padding-right: 0; }
   #explanation:empty { display: none; }
   #explanation.pending { color: var(--ink-3); animation: pulse 1.2s ease-in-out infinite; }
@@ -259,6 +275,8 @@
   .counts .n { text-align: center; width: 52px; }
   .counts .n.zero { color: var(--ink-4); }
   .counts th { font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: center; padding-bottom: 4px; }
+  .retry { display: block; width: 100%; height: 34px; margin-top: 14px; border-radius: 10px; color: var(--ink); }
+  .retry:disabled { opacity: .5; cursor: default; }
   .count { min-width: 30px; }
   .count:hover { box-shadow: 0 0 0 1px var(--ink-4); }
   .count.on, .lname.on { box-shadow: 0 0 0 1.5px var(--ink); }
@@ -469,6 +487,7 @@
       <div class="movehead">
         <div class="movetitle" id="movetitle"></div>
         <button class="explain" id="explain">Explain</button>
+        <button class="explain" id="lineaction" hidden></button>
       </div>
       <table class="lines" id="lines"></table>
       <p id="explanation"></p>
@@ -479,7 +498,7 @@
         <button data-tab="moments">Key moments</button>
         <button data-tab="movelist">Moves</button>
       </div>
-      <div class="tab" id="tab-labels"><table class="counts" id="counts"></table></div>
+      <div class="tab" id="tab-labels"><table class="counts" id="counts"></table><button class="btn retry" id="retry"></button></div>
       <div class="tab" id="tab-moments"><table id="moments"></table></div>
       <div class="tab" id="tab-movelist"><div class="moves" id="moves"></div></div>
     </section>
@@ -541,7 +560,8 @@
     <div>First or last position <span><kbd>Home</kbd><kbd>End</kbd></span></div>
     <div>Play the game by itself <span><kbd>Space</kbd></span></div>
     <div>Flip the board <span><kbd>F</kbd></span></div>
-    <div>Leave a walkthrough <span><kbd>Esc</kbd></span></div>
+    <div>Retry your mistakes <span><kbd>R</kbd></span></div>
+    <div>Back to the game, or leave a walkthrough <span><kbd>Esc</kbd></span></div>
     <div>Smaller or bigger <span><kbd>−</kbd><kbd>+</kbd></span></div>
     <div>This list <span><kbd>?</kbd></span></div>
   </div>
@@ -567,6 +587,8 @@ let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
 let onBoard = {}; // square name -> { el, ch } for every piece on screen
 let current = -1; // index into DATA.moves, or -1 for the position before move 1
+let line = null; // moves off the game: an engine line you step through, or moves you try. See "off the game"
+let retry = null; // finding better moves for your mistakes. See "retry your mistakes"
 const sides = {}; // gameId -> "w" | "b" once the board has been flipped
 let thinking = null; // the "gameId:side:ply" Claude is working on
 
@@ -667,7 +689,6 @@ function applyPrefs() {
   // The pieces on screen are kept between moves, so a new set has to be put on them here.
   for (const { el, ch } of Object.values(onBoard)) el.style.backgroundImage = `url(${pieceImage(ch)})`;
   document.getElementById("evalbar").hidden = prefs.evalbar !== "on";
-  explainButton.hidden = prefs.explain !== "on";
   document.getElementById("sound").classList.toggle("off", prefs.sound !== "on");
   if (DATA) drawReview(); // colors and the arrow show on most of the screen
   drawSettings();
@@ -697,6 +718,7 @@ async function setServerPref(key, value) {
   drawSettings();
   // A new quality or rating changes the review: reload the list's accuracies and the open game.
   if (key === "quality" || key === "rating") {
+    evals.clear();
     refreshList();
     if (gameId) loadGame(gameId, current);
   }
@@ -890,20 +912,25 @@ function drawTaken(pieces) {
   document.querySelector("#bottom .taken").innerHTML = html(DATA.you);
 }
 
+// The move that led to the position on screen: from the line you are in, or from the game. undefined before move 1.
+function shownMove() {
+  return line ? line.steps[line.at] : DATA.moves[current];
+}
+function shownFen() {
+  return shownMove()?.fen ?? DATA.start;
+}
 function drawBoard() {
   const board = document.getElementById("board");
-  board.querySelectorAll(".arrow, .boardnag").forEach(el => el.remove());
-  if (current < 0) {
-    board.querySelectorAll(".sq").forEach(sq => sq.classList.remove("hl"));
-    movePieces(readFen(DATA.start));
-    drawTaken(readFen(DATA.start));
-    return;
-  }
-  const m = DATA.moves[current];
-  board.style.setProperty("--hl", tint(m.label));
-  board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", sq.dataset.sq === m.from || sq.dataset.sq === m.to));
-  movePieces(readFen(m.fen));
-  drawTaken(readFen(m.fen));
+  board.querySelectorAll(".arrow, .boardnag, .promote").forEach(el => el.remove());
+  unpick();
+  const m = shownMove();
+  const labelled = m && !line && !asking(); // only the game's own moves have a label
+  board.style.setProperty("--hl", labelled ? tint(m.label) : "color-mix(in srgb, var(--arrow) 20%, transparent)");
+  board.querySelectorAll(".sq").forEach(sq => sq.classList.toggle("hl", m !== undefined && (sq.dataset.sq === m.from || sq.dataset.sq === m.to)));
+  const pieces = readFen(shownFen());
+  movePieces(pieces);
+  drawTaken(pieces);
+  if (!labelled) return;
 
   // The arrow and the label mark are drawn fresh for each move, so they fade in.
   let marks = "";
@@ -967,8 +994,16 @@ function drawGraph() {
 }
 // The bar shows the position on screen: white's share of it, and the eval in pawns (or # for mate) at the leader's end.
 function drawEvalBar() {
-  const m = DATA.moves[current]; // undefined before move 1, which counts as equal
-  const cp = m ? m.cpWhite : 0;
+  let cp = 0, text = "0.0"; // before move 1 counts as equal
+  if (line) {
+    const known = evalOf(shownFen());
+    if (!known) return; // the bar waits where it is until the engine answers
+    cp = known.cpWhite;
+    text = known.eval;
+  } else if (current >= 0) {
+    cp = DATA.moves[current].cpWhite;
+    text = DATA.moves[current].evalPlayed;
+  }
   let whiteShare = share(cp);
   if (Math.abs(cp) === 10000) whiteShare = cp > 0 ? 1 : 0; // a forced mate fills the bar
   const bar = document.getElementById("evalbar");
@@ -978,13 +1013,14 @@ function drawEvalBar() {
 
   const whiteAhead = cp >= 0;
   const number = bar.querySelector(".num");
-  number.textContent = m ? m.evalPlayed.replace(/[+−]/, "") : "0.0"; // the side it sits on already says who is ahead
+  number.textContent = text.replace(/[+−]/, ""); // the side it sits on already says who is ahead
   number.className = whiteAhead === flipped ? "num high" : "num low";
   number.style.color = whiteAhead ? "#0a0a0a" : "#ffffff";
-  bar.setAttribute("aria-label", `Evaluation ${m ? m.evalPlayed : "0.0"}`);
+  bar.setAttribute("aria-label", `Evaluation ${text}`);
 }
 function drawCursor() {
-  document.getElementById("cursor").style.left = `${((current + 1) / DATA.moves.length) * 100}%`;
+  const at = line ? line.base : current;
+  document.getElementById("cursor").style.left = `${((at + 1) / DATA.moves.length) * 100}%`;
 }
 
 // ---------- label walkthrough ----------
@@ -1020,6 +1056,7 @@ function walkStep(direction) {
 }
 function drawWalk() {
   const box = document.getElementById("walk");
+  if (retry) { drawRetryPill(box); return; }
   if (!walk) { box.hidden = true; box.innerHTML = ""; return; }
   const { label, side, hits } = walk;
   let who = "";
@@ -1031,15 +1068,19 @@ function drawWalk() {
   if (at < 0 && before === 0) where = "before 1";
   else if (at < 0 && before === hits.length) where = `after ${hits.length}`;
   else if (at < 0) where = `between ${before} and ${before + 1}`;
+  drawPill(box, label, LABELS[label].plural + who, where, () => walkStep(-1), () => walkStep(1), endWalk);
+}
+// The pill above the move: what you are going through, where you are in it, previous, next and close.
+function drawPill(box, label, title, where, previous, next, close) {
   box.style.setProperty("--c", colors(label)[0]);
-  box.innerHTML = `${mark(label)}<span class="text">${LABELS[label].plural}${who} <span class="where">· ${where}</span></span>` +
-    `<button id="walkprev" aria-label="Previous ${LABELS[label].name}"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
-    `<button id="walknext" aria-label="Next ${LABELS[label].name}"><svg width="12" height="12" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
-    `<button id="walkend" aria-label="End walkthrough"><svg width="10" height="10" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+  box.innerHTML = `${mark(label)}<span class="text">${title} <span class="where">· ${where}</span></span>` +
+    `<button id="walkprev" aria-label="Previous"><svg width="12" height="12" viewBox="0 0 14 14"><path d="M9 3 5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
+    `<button id="walknext" aria-label="Next"><svg width="12" height="12" viewBox="0 0 14 14"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
+    `<button id="walkend" aria-label="Close"><svg width="10" height="10" viewBox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
   box.hidden = false;
-  document.getElementById("walkprev").onclick = () => walkStep(-1);
-  document.getElementById("walknext").onclick = () => walkStep(1);
-  document.getElementById("walkend").onclick = endWalk;
+  document.getElementById("walkprev").onclick = previous;
+  document.getElementById("walknext").onclick = next;
+  document.getElementById("walkend").onclick = close;
 }
 // During a walkthrough, the graph keeps that label's ticks and fades the rest.
 function dimTicks() {
@@ -1053,13 +1094,26 @@ function dimTicks() {
 function explanationKey(m) {
   return `${DATA.id}:${DATA.you}:${m.ply}`;
 }
+// A row of the lines table: its name, the moves as buttons, the eval it leads to. `at` marks the move on screen.
+function lineRow(name, kind, steps, evaluation, at = -1) {
+  const moves = steps.map((step, i) =>
+    `<button data-line="${kind}" data-n="${i}" class="${i === 0 ? "first" : ""} ${i === at ? "on" : ""}">${step.san}</button>`).join(" ");
+  return `<tr><td class="who">${name}</td><td class="line ${kind === "here" ? "wrap" : ""}">${moves}</td><td class="eval">${evaluation}</td></tr>`;
+}
 function drawMoveInfo() {
+  explainButton.hidden = prefs.explain !== "on" || line !== null || retry !== null;
+  const action = document.getElementById("lineaction");
+  action.hidden = line === null && retry === null;
+  document.getElementById("lines").innerHTML = "";
+  document.getElementById("lines").hidden = asking();
+  document.getElementById("explanation").textContent = "";
+  document.getElementById("explanation").classList.remove("pending");
+  if (asking()) { drawQuestion(action); return; }
+  if (line) { drawLineInfo(action); return; }
   explainButton.disabled = current < 0 || thinking !== null;
   if (current < 0) {
     document.getElementById("movetitle").innerHTML =
       `<span class="san">Start</span><span class="what">${esc(DATA.white.name)} vs ${esc(DATA.black.name)}</span>`;
-    document.getElementById("lines").innerHTML = "";
-    document.getElementById("explanation").textContent = "";
     return;
   }
   const m = DATA.moves[current];
@@ -1067,13 +1121,8 @@ function drawMoveInfo() {
   document.getElementById("movetitle").innerHTML =
     `<span class="san">${moveNumber(m)} ${m.san}</span>${mark(m.label)}<span class="what">${LABELS[m.label].name}${lost}${m.seconds === null ? "" : ` · ${duration(m.seconds)}`}</span>`;
 
-  // One table row per line: its name, the moves (first one bold), the eval it leads to.
-  const row = (name, line, evaluation) => {
-    const [first, ...rest] = line.split(" ");
-    return `<tr><td class="who">${name}</td><td class="line"><b>${first}</b> ${rest.join(" ")}</td><td class="eval">${evaluation}</td></tr>`;
-  };
-  let html = row(m.label === "book" ? "Book" : m.best ? "Played" : "Best", m.playedLine, m.evalPlayed);
-  if (m.best && m.label !== "book") html += row("Best", m.bestLine, m.evalBest);
+  let html = lineRow(m.label === "book" ? "Book" : m.best ? "Played" : "Best", "playedLine", m.playedLine, m.evalPlayed);
+  if (m.best && m.label !== "book") html += lineRow("Best", "bestLine", m.bestLine, m.evalBest);
   document.getElementById("lines").innerHTML = html;
 
   const key = explanationKey(m);
@@ -1126,6 +1175,10 @@ function drawCounts() {
     html += `<tr><td>${name}</td>${cell(youColor)}${cell(themColor)}</tr>`;
   }
   document.getElementById("counts").innerHTML = html;
+  const mistakes = yourMistakes().length;
+  const button = document.getElementById("retry");
+  button.disabled = mistakes === 0;
+  button.textContent = mistakes === 0 ? "No mistakes to retry" : mistakes === 1 ? "Retry your mistake" : `Retry your ${mistakes} mistakes`;
   document.querySelectorAll(".count").forEach(b => b.onclick = () => startWalk(b.dataset.label, b.dataset.side));
   document.querySelectorAll("button.lname").forEach(b => b.onclick = () => startWalk(b.dataset.label, null));
 }
@@ -1183,10 +1236,287 @@ function followMove() {
 // `sound` is true when you picked the move yourself, false when a game has just loaded.
 function select(i, sound = false) {
   if (!autoplaying) stopPlaying(); // picking a move yourself ends autoplay
+  line = null;
+  retry = null;
   current = i;
-  drawBoard(); drawEvalBar(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
+  drawPosition();
   if (sound && i >= 0) playSound(DATA.moves[i].san);
 }
+
+// Everything that depends on the position on screen.
+function drawPosition() {
+  drawBoard(); drawEvalBar(); drawCursor(); drawMoveInfo(); markCurrent(); followMove(); drawWalk();
+}
+
+// ---------- off the game ----------
+// `line` holds moves that are not the game's: { base, from, steps, at }.
+// They start after game move `base` (-1: from the start), `at` is the one on screen, and `from` is the game move
+// to go back to. Clicking a move in an engine line starts one, and so does moving a piece yourself.
+
+const evals = new Map(); // position (FEN) -> the engine's answer, or "asked" while it thinks
+// What the engine says about a position. undefined while it doesn't know yet: the screen is drawn again when it does.
+function evalOf(fen) {
+  const known = evals.get(fen);
+  if (known === undefined) askEval(fen);
+  return known === "asked" ? undefined : known;
+}
+async function askEval(fen) {
+  evals.set(fen, "asked");
+  let answer = null;
+  try {
+    answer = await api(`/api/eval?fen=${encodeURIComponent(fen)}`);
+  } catch (error) {
+    setStatus(error.message);
+    return; // stays "asked", so a missing engine isn't asked again and again
+  }
+  if (answer) evals.set(fen, answer);
+  else evals.delete(fen); // you moved on before the engine got to it
+  if (line && shownFen() === fen) { drawEvalBar(); drawMoveInfo(); }
+}
+
+function startLine(steps, at, base, from) {
+  stopPlaying();
+  line = { steps, at, base, from };
+  drawPosition();
+  playSound(steps[at].san);
+}
+function stepLine(by) {
+  const at = line.at + by;
+  if (at >= line.steps.length) return;
+  if (at >= 0) { line.at = at; drawPosition(); playSound(line.steps[at].san); return; }
+  // Back past the line's first move: the game's own position it started from.
+  if (retry) return;
+  select(line.base, true);
+}
+function backToGame() { select(line.from); }
+
+function drawLineInfo(action) {
+  const m = shownMove();
+  const known = evalOf(m.fen);
+  document.getElementById("movetitle").innerHTML =
+    `<span class="san">${moveNumber(m)} ${m.san}</span><span class="what">${retry ? retry.verdict : known ? known.eval : "Thinking…"}</span>`;
+  let html = lineRow("Line", "here", line.steps, "", line.at);
+  if (known && known.line.length) html += lineRow("Next", "next", known.line, known.eval);
+  document.getElementById("lines").innerHTML = html;
+  if (retry) {
+    action.textContent = retry.n === retry.hits.length - 1 ? "Done" : "Next mistake";
+    action.onclick = () => retryStep(1);
+  } else {
+    action.textContent = "Back to game";
+    action.onclick = backToGame;
+  }
+}
+// A click on a move in the lines table.
+document.getElementById("lines").onclick = e => {
+  const button = e.target.closest("[data-line]");
+  if (!button) return;
+  const n = Number(button.dataset.n), kind = button.dataset.line;
+  if (kind === "here") { line.at = n; drawPosition(); playSound(line.steps[n].san); return; }
+  if (kind === "next") { // goes on from the move on screen, dropping what came after it
+    const next = evalOf(shownFen()).line.slice(0, n + 1);
+    startLine([...line.steps.slice(0, line.at + 1), ...next], line.at + 1 + n, line.base, line.from);
+    return;
+  }
+  // "playedLine" and "bestLine" both begin where the game's move was played, one position back.
+  startLine(DATA.moves[current][kind], n, current - 1, current);
+};
+
+// ---------- moving pieces yourself ----------
+// Drag a piece, or click it and then its square. The server knows the rules: it lists the legal moves of a position.
+let picked = null; // { from, again, held }: the piece's square, whether it was picked already, whether it is being dragged
+const legal = new Map(); // position (FEN) -> promise of its legal moves
+
+function legalMoves(fen) {
+  if (!legal.has(fen)) legal.set(fen, api(`/api/moves?fen=${encodeURIComponent(fen)}`));
+  return legal.get(fen);
+}
+function squareElement(name) { return document.querySelector(`.sq[data-sq="${name}"]`); }
+function unpick() {
+  picked = null;
+  document.querySelectorAll(".sq.picked, .sq.target").forEach(sq => sq.classList.remove("picked", "target", "takes"));
+}
+async function pick(from) {
+  const already = picked?.from === from;
+  unpick();
+  picked = { from, again: already, held: false };
+  const mine = picked, fen = shownFen();
+  squareElement(from).classList.add("picked");
+  const moves = await legalMoves(fen);
+  if (picked !== mine) return; // let go before the answer came
+  for (const move of moves) {
+    if (move.from !== from) continue;
+    const square = squareElement(move.to);
+    square.classList.add("target");
+    square.classList.toggle("takes", onBoard[move.to] !== undefined);
+  }
+}
+// Where the pointer is on the board, in squares from the top left: [3.5, 0.5] is the middle of the fourth square.
+function pointerAt(e) {
+  const box = document.getElementById("board").getBoundingClientRect();
+  return [(e.clientX - box.left) / box.width * 8, (e.clientY - box.top) / box.height * 8];
+}
+function squareAt(e) {
+  const [x, y] = pointerAt(e).map(Math.floor);
+  if (x < 0 || x > 7 || y < 0 || y > 7) return null;
+  return DATA.you === "b" ? "abcdefgh"[7 - x] + (y + 1) : "abcdefgh"[x] + (8 - y);
+}
+function putBack(from) {
+  const [col, row] = place(from);
+  if (onBoard[from]) onBoard[from].el.style.transform = `translate(${col * 100}%, ${row * 100}%)`;
+}
+
+const boardElement = document.getElementById("board");
+boardElement.onpointerdown = e => {
+  if (!DATA || e.button !== 0 || e.target.closest(".promote") || retry?.checking) return;
+  document.querySelector(".promote")?.remove();
+  const square = squareAt(e);
+  if (!square) return;
+  if (picked && squareElement(square).classList.contains("target")) { tryMove(picked.from, square); return; }
+  const piece = onBoard[square];
+  const turn = shownFen().split(" ")[1];
+  if (!piece || (piece.ch === piece.ch.toUpperCase() ? "w" : "b") !== turn) { unpick(); return; }
+  stopPlaying();
+  pick(square);
+  boardElement.setPointerCapture(e.pointerId);
+};
+boardElement.onpointermove = e => {
+  if (!picked || !e.buttons || !boardElement.hasPointerCapture(e.pointerId)) return;
+  const [x, y] = pointerAt(e);
+  const [col, row] = place(picked.from);
+  // A click wobbles a little. It becomes a drag once the pointer is well away from the middle of the square.
+  if (!picked.held && Math.hypot(x - col - 0.5, y - row - 0.5) < 0.55) return;
+  picked.held = true;
+  const { el } = onBoard[picked.from];
+  el.classList.add("held");
+  el.style.transform = `translate(${(x - 0.5) * 100}%, ${(y - 0.5) * 100}%)`;
+};
+boardElement.onpointerup = boardElement.onpointercancel = e => {
+  if (!picked) return;
+  const { from, again, held } = picked;
+  if (!held) {
+    if (again && squareAt(e) === from) unpick(); // a second click on the same piece lets it go
+    return;
+  }
+  onBoard[from].el.classList.remove("held");
+  const to = e.type === "pointerup" ? squareAt(e) : null;
+  if (to && to !== from) tryMove(from, to);
+  else { putBack(from); unpick(); }
+};
+
+async function tryMove(from, to) {
+  const fen = shownFen();
+  const moves = await legalMoves(fen);
+  if (shownFen() !== fen) return; // the position changed while waiting
+  unpick();
+  const options = moves.filter(m => m.from === from && m.to === to);
+  if (options.length === 0) { putBack(from); return; }
+  if (options.length === 1) { playMove(options[0]); return; }
+  choosePromotion(from, options);
+}
+// A pawn reached the last rank: pick the new piece from a small column on that square.
+function choosePromotion(from, options) {
+  const [col, row] = place(options[0].to);
+  const box = document.createElement("div");
+  box.className = "promote";
+  box.style.left = `${col * 12.5}%`;
+  box.style[row === 0 ? "top" : "bottom"] = "0";
+  for (const kind of ["q", "n", "r", "b"]) {
+    const move = options.find(m => m.promotion === kind);
+    const button = document.createElement("button");
+    button.style.backgroundImage = `url(${pieceImage(move.color === "w" ? kind.toUpperCase() : kind)})`;
+    button.setAttribute("aria-label", { q: "Queen", n: "Knight", r: "Rook", b: "Bishop" }[kind]);
+    button.onclick = () => { box.remove(); playMove(move); };
+    box.append(button);
+  }
+  putBack(from);
+  boardElement.append(box);
+}
+function playMove(move) {
+  if (asking()) { answerRetry(move); return; }
+  if (line) {
+    if (line.steps[line.at + 1]?.san === move.san) { stepLine(1); return; }
+    startLine([...line.steps.slice(0, line.at + 1), move], line.at + 1, line.base, line.from);
+    return;
+  }
+  if (DATA.moves[current + 1]?.san === move.san) { select(current + 1, true); return; } // that is what happened in the game
+  startLine([move], 0, current, current);
+}
+
+// ---------- retry your mistakes ----------
+// Shows the position before each of your mistakes and waits for a better move.
+// { hits, n, checking, wrong, verdict }: the mistakes' indexes, which one you are at, whether an answer is being
+// checked, what was wrong with the last one, and (once solved) what to say about it. While solved, `line` holds the answer.
+
+function yourMistakes() {
+  const hits = [];
+  DATA.moves.forEach((m, i) => {
+    if (m.color === DATA.you && !m.forced && ["mistake", "miss", "blunder"].includes(m.label)) hits.push(i);
+  });
+  return hits;
+}
+function asking() { return retry !== null && line === null; }
+
+function startRetry() {
+  const hits = yourMistakes();
+  if (hits.length === 0) return;
+  endWalk();
+  askRetry(hits, 0);
+}
+function askRetry(hits, n) {
+  stopPlaying();
+  retry = { hits, n, checking: false, wrong: "", verdict: "" };
+  line = null;
+  current = hits[n] - 1; // the position before the mistake
+  drawPosition();
+}
+// The next (1) or previous (-1) mistake. After the last one, back to the game at that move.
+function retryStep(direction) {
+  const n = retry.n + direction;
+  if (n < 0) return;
+  if (n >= retry.hits.length) { endRetry(); return; }
+  askRetry(retry.hits, n);
+}
+function endRetry() { select(retry.hits[retry.n]); }
+
+function drawRetryPill(box) {
+  const m = DATA.moves[retry.hits[retry.n]];
+  drawPill(box, m.label, "Your mistakes", `${retry.n + 1} of ${retry.hits.length}`, () => retryStep(-1), () => retryStep(1), endRetry);
+}
+function drawQuestion(action) {
+  const m = DATA.moves[retry.hits[retry.n]];
+  document.getElementById("movetitle").innerHTML =
+    `<span class="san">${moveNumber(m)} ?</span><span class="what">${retry.checking ? "Checking…" : "Find a better move"}</span>`;
+  document.getElementById("explanation").textContent = retry.wrong || `You played ${m.san}.`;
+  action.textContent = "Show answer";
+  action.onclick = () => {
+    retry.verdict = "Best move";
+    startLine(m.bestLine, 0, current, current);
+  };
+}
+async function answerRetry(move) {
+  const mine = retry;
+  const m = DATA.moves[mine.hits[mine.n]];
+  mine.checking = true;
+  movePieces(readFen(move.fen));
+  playSound(move.san);
+  drawMoveInfo();
+  let answer;
+  try {
+    answer = await api("/api/retry", { id: DATA.id, ply: m.ply, from: move.from, to: move.to, promotion: move.promotion });
+  } catch (error) {
+    setStatus(error.message);
+  }
+  mine.checking = false;
+  if (retry !== mine) return; // moved on while the engine was thinking
+  if (answer?.good) {
+    mine.verdict = answer.best ? "Best move" : "Good move";
+    startLine([move], 0, current, current);
+    return;
+  }
+  if (answer) mine.wrong = move.san === m.san ? `${m.san} is what you played. Try another move.` : `${move.san} loses ${Math.round(answer.loss * 100)}%. Try another move.`;
+  drawPosition(); // the piece slides back
+}
+document.getElementById("retry").onclick = startRetry;
 
 // ---------- autoplay ----------
 let player = null; // the running timer, or null
@@ -1197,6 +1527,7 @@ function stopPlaying() {
 }
 function togglePlaying() {
   if (player) { stopPlaying(); return; }
+  if (line || retry) return;
   if (current === DATA.moves.length - 1) select(-1); // at the end: play it again from the start
   player = setInterval(() => {
     autoplaying = true;
@@ -1225,7 +1556,6 @@ async function copy(text, what) {
     setStatus(`Could not copy the ${what}`);
   }
 }
-function shownFen() { return current < 0 ? DATA.start : DATA.moves[current].fen; }
 document.getElementById("copypgn").onclick = () => copy(DATA.pgn, "PGN");
 document.getElementById("copyfen").onclick = () => copy(shownFen(), "FEN");
 document.getElementById("openlink").onclick = async () => {
@@ -1308,6 +1638,7 @@ async function loadGames(openFirst = true) {
   drawGames();
   if (!user) { setStatus(`Enter your ${siteName()} username`); return; }
   setStatus("Loading games…");
+  const openBefore = gameId;
   let page;
   try {
     page = await api(gamesUrl(null));
@@ -1320,7 +1651,8 @@ async function loadGames(openFirst = true) {
   lastCheck = Date.now();
   setStatus(listStatus(page));
   drawGames();
-  if (openFirst && GAMES[0]) loadGame(GAMES[0].id);
+  // Not when you picked a pasted game while the list was loading.
+  if (openFirst && GAMES[0] && gameId === openBefore) loadGame(GAMES[0].id);
 }
 function listStatus(page) {
   if (page.offline) return page.games.length ? "Offline, showing the games you analysed" : `Could not reach ${siteName()}`;
@@ -1420,6 +1752,8 @@ async function loadGame(id, keepMove = null) {
   if (gameId !== id) return; // another game was picked while this one was analysing
 
   const firstOpen = DATA === null || DATA.id !== id || DATA.you !== data.you;
+  if (DATA?.id !== id) line = null;
+  retry = null;
   DATA = data;
   const you = DATA.you === "w" ? DATA.white : DATA.black;
   const listed = GAMES.find(g => g.id === id) ?? PASTED.find(g => g.id === id);
@@ -1606,7 +1940,9 @@ window.menuAction = name => {
 };
 
 function step(by) {
-  if (DATA) select(Math.max(-1, Math.min(DATA.moves.length - 1, current + by)), true);
+  if (line) stepLine(by);
+  else if (retry) return; // there is nothing to step through before you answer
+  else if (DATA) select(Math.max(-1, Math.min(DATA.moves.length - 1, current + by)), true);
 }
 document.getElementById("prev").onclick = () => step(-1);
 document.getElementById("next").onclick = () => step(1);
@@ -1622,6 +1958,16 @@ function jump(direction) {
 document.addEventListener("click", e => {
   if (e.detail > 0) e.target.closest(".window button")?.blur();
 });
+
+// Esc closes the innermost thing that is open.
+function leave() {
+  const promotion = document.querySelector(".promote");
+  if (promotion) promotion.remove();
+  else if (!moreMenu.hidden) showMenu(false);
+  else if (retry) endRetry();
+  else if (line) backToGame();
+  else endWalk();
+}
 
 document.addEventListener("keydown", e => {
   if (e.key === " " && e.target.matches("button")) return; // Space presses a button reached with Tab
@@ -1647,10 +1993,11 @@ document.addEventListener("keydown", e => {
   // Home and End go to the ends, Esc ends a walkthrough.
   const actions = {
     ArrowLeft: () => step(-1), ArrowRight: () => step(1),
-    ArrowUp: () => walk ? walkStep(-1) : jump(-1), ArrowDown: () => walk ? walkStep(1) : jump(1),
+    ArrowUp: () => retry ? retryStep(-1) : walk ? walkStep(-1) : jump(-1),
+    ArrowDown: () => retry ? retryStep(1) : walk ? walkStep(1) : jump(1),
     Home: () => select(-1), End: () => select(DATA.moves.length - 1, true),
-    Escape: () => moreMenu.hidden ? endWalk() : showMenu(false),
-    " ": togglePlaying, f: flip,
+    Escape: leave,
+    " ": togglePlaying, f: flip, r: startRetry,
   };
   const action = actions[e.key];
   if (!action) return;
