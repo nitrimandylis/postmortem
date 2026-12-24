@@ -65,7 +65,7 @@ export function moveAccuracy(cpBefore: number, cpAfter: number): number {
 
 // Close to chess.com's published expected-points thresholds (0.02, 0.05, 0.10, 0.20),
 // moved slightly to agree with more of its real labels (scripts/labels.ts).
-function labelFromLoss(loss: number): Label {
+export function labelFromLoss(loss: number): Label {
   if (loss <= 0.015) return "excellent";
   if (loss <= 0.045) return "good";
   if (loss <= 0.08) return "inaccuracy";

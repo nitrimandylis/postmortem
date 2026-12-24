@@ -9,7 +9,8 @@ import { addMoveFacts, analysePgn, materialBalance, QUALITY, type Quality } from
 import { openingName } from "./book";
 import { moveSeconds, pgnHeader, speedOf } from "./clock";
 import { requireProgram, type Score } from "./engine";
-import { countLabels, gameAccuracy, keyMoments, playedLike, scoreMoves, toCp, type MoveInput } from "./score";
+import { evaluate, legalMoves, lineSteps, moveNumber, toStep } from "./live";
+import { countLabels, expectedPoints, gameAccuracy, keyMoments, labelFromLoss, playedLike, scoreMoves, toCp, type MoveInput } from "./score";
 
 const PORT = 4747;
 // Everything the app saves lives here. The desktop app points it at its own data folder (see desktop.ts).
@@ -514,14 +515,53 @@ async function review(id: string, you?: "w" | "b") {
         to: step.to,
         // What the engine wanted instead, for the arrow. null when the move played was its choice.
         best: r.playedBest || !bestUci ? null : { from: bestUci.slice(0, 2), to: bestUci.slice(2, 4) },
-        bestLine: sanLine(step.before, r.bestLine ?? [], 8).join(" "),
-        playedLine: [r.san, ...sanLine(step.after, r.replyLine ?? [], 7)].join(" "),
+        bestLine: lineSteps(step.before, r.bestLine ?? [], 8),
+        playedLine: [toStep(step), ...lineSteps(step.after, r.replyLine ?? [], 7)],
         evalBest: shortEval(r.before, r.color),
         evalPlayed: r.san.endsWith("#") ? "#" : shortEval(r.after, r.color),
       };
     }),
     key: key.map((r) => r.ply),
   };
+}
+
+// ---------- moves tried on the board ----------
+
+// The engine's verdict on any position, for the eval bar and the line under the move. null when a newer question replaced it.
+async function positionEval(fen: string) {
+  const { quality } = await readSettings();
+  const line = await evaluate(fen, QUALITY[quality], true);
+  if (!line) return null;
+  const position = new Chess(fen);
+  const turn = position.turn();
+  return {
+    eval: position.isCheckmate() ? "#" : shortEval(line.score, turn),
+    cpWhite: turn === "w" ? toCp(line.score) : -toCp(line.score),
+    line: lineSteps(fen, line.moves, 8),
+  };
+}
+
+// "Retry your mistakes": is this move good enough instead of the one played?
+// Good enough means the engine's own choice, or one that would be labelled excellent or good.
+async function checkRetry(id: string, ply: number, from: string, to: string, promotion?: string) {
+  const entry = known.get(id);
+  if (!entry) throw new Error("Unknown game, reload the list");
+  const move = (await engineResults(id, entry.pgn))[ply - 1];
+  if (!move) throw new Error("No such move");
+  const chess = new Chess();
+  chess.loadPgn(entry.pgn);
+  const position = new Chess(chess.history({ verbose: true })[ply - 1]!.before);
+  const tried = position.move({ from, to, promotion }); // throws on an illegal move
+
+  const best = move.bestLine?.[0] === from + to + (promotion ?? "") || position.isCheckmate();
+  if (best) return { good: true, best: true, loss: 0 };
+  const { quality, rating } = await readSettings();
+  const reply = await evaluate(tried.after, QUALITY[quality], false);
+  const mover = judgeRating(entry, tried.color, rating);
+  const after = -toCp(reply!.score); // the reply's score is the other side's
+  const loss = Math.max(0, expectedPoints(toCp(move.before), mover) - expectedPoints(after, mover));
+  const label = labelFromLoss(loss);
+  return { good: label === "excellent" || label === "good", best: false, loss };
 }
 
 // ---------- cache ----------
@@ -536,26 +576,7 @@ async function cacheBytes(): Promise<number> {
   return total;
 }
 
-// ---------- engine lines as text ----------
-
-// The move number a FEN ends with: "... w KQkq - 0 12" -> 12.
-function moveNumber(fen: string): number {
-  return Number(fen.split(" ")[5]);
-}
-
-// An engine line in normal notation (["Nf3", "Nc6", "Bb5"]) instead of UCI ("g1f3 b8c6 f1b5").
-function sanLine(fen: string, uciMoves: string[], howMany: number): string[] {
-  const chess = new Chess(fen);
-  const sans: string[] = [];
-  for (const uci of uciMoves.slice(0, howMany)) {
-    try {
-      sans.push(chess.move(uci).san);
-    } catch {
-      break;
-    }
-  }
-  return sans;
-}
+// ---------- evals as text ----------
 
 // "+0.3", "−2.8", "#3", always from White's side. `mover` is whose point of view the score has.
 function shortEval(score: Score, mover: "w" | "b"): string {
@@ -620,8 +641,8 @@ async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string
 
   const soFar = history.slice(0, ply - 1).map((m) => (m.color === "w" ? `${moveNumber(m.before)}. ` : "") + m.san).join(" ");
   const before = new Chess(played.before);
-  const bestLine = move.bestLine.split(" ").filter(Boolean);
-  const playedLine = move.playedLine.split(" ");
+  const bestLine = move.bestLine.map((step) => step.san);
+  const playedLine = move.playedLine.map((step) => step.san);
 
   const facts = [
     `You are talking to the player who had ${colorName(reviewed.you)}.`,
@@ -725,6 +746,15 @@ export async function handle(request: Request): Promise<Response> {
     if (url.pathname === "/api/review") {
       wanted = url.searchParams.get("id") ?? "";
       return Response.json(await review(wanted, sideParam(url)));
+    }
+    if (url.pathname === "/api/moves") {
+      return Response.json(legalMoves(url.searchParams.get("fen") ?? ""));
+    }
+    if (url.pathname === "/api/eval") {
+      return Response.json(await positionEval(url.searchParams.get("fen") ?? ""));
+    }
+    if (url.pathname === "/api/retry" && request.method === "POST") {
+      return Response.json(await checkRetry(String(body.id), Number(body.ply), String(body.from), String(body.to), body.promotion));
     }
     if (url.pathname === "/api/progress") {
       return Response.json({ text: progress });
