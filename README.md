@@ -35,7 +35,7 @@ white: accuracy 75.2   (chess.com 74.4)
 | 03 | **key moments** | the five biggest swings, both sides, up/down arrows jump between them |
 | 04 | **per-move lines** | the line that was played and the line the engine wanted, each with its eval, plus an arrow on the board |
 | 05 | **explain** | `claude -p` (Opus, no tools) gets the position and both lines, answers in about 6 s |
-| 06 | **cache** | engine results saved per game, so the second open is instant (the first is about 10 s at "fast") |
+| 06 | **cache** | engine results saved per game, so the second open is instant (the first is about 10 s at "fast"). analysed games also open offline |
 | 07 | **label colors** | every move gets its color on the board, move list, graph and scorecard. Two palettes: green and pink ramps, or chess.com's |
 | 08 | **label walkthrough** | click a count (your 3 mistakes) or a label name, then up/down steps through just those moves |
 | 09 | **more sources** | chess.com, Lichess (ratings lowered 350 to match chess.com's scale), or a pasted or dropped PGN. Load older goes back month by month |
@@ -87,6 +87,7 @@ flowchart LR
 | `src/app.html` | the whole interface, one file |
 | `src/desktop.ts` | electrobun window that answers the page with `server.ts` directly (no port), the Mac menu bar, plus the updater |
 | `src/bridge.ts` | runs in that window and passes the page's requests to `desktop.ts` |
+| `assets/` | pieces and fonts, with their licenses. `scripts/fonts.ts` downloads Nippo, which may not sit in a public repo |
 | `src/cli.ts` | prints every label and, if a `.expected.json` sits beside the PGN, chess.com's numbers next to ours |
 | `scripts/labels.ts` | downloads 216 published games and compares every label with chess.com's, move by move |
 | `scripts/diff.ts` | runs every fixture against chess.com's numbers and totals the difference per label |
