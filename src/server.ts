@@ -11,11 +11,13 @@ import { countLabels, gameAccuracy, keyMoments, playedLike, scoreMoves, toCp, ty
 
 const PORT = 4747;
 // Everything the app saves lives here. The desktop app points it at its own data folder (see desktop.ts).
-// games/ holds engine results (the part "Clear cache" deletes), settings.json and pasted.json sit beside it.
+// games/ holds engine results and the games they belong to (the part "Clear cache" deletes).
+// settings.json, pasted.json and explanations.json sit beside it.
 const DATA = process.env.POSTMORTEM_CACHE ?? new URL("../cache/", import.meta.url).pathname;
 const GAMES_DIR = `${DATA}games/`;
 const SETTINGS_FILE = `${DATA}settings.json`;
 const PASTED_FILE = `${DATA}pasted.json`;
+const EXPLANATIONS_FILE = `${DATA}explanations.json`;
 
 // Things only the desktop app can do. desktop.ts fills this in, in the browser version it stays null.
 export const desktop: { checkForUpdates: (() => Promise<string>) | null } = { checkForUpdates: null };
@@ -379,7 +381,7 @@ async function review(id: string, you?: "w" | "b") {
 
   const inputs = await engineResults(id, entry.pgn);
   await addMoveFacts(entry.pgn, inputs);
-  const { rating } = await readSettings();
+  const { rating, quality } = await readSettings();
   for (const m of inputs) {
     m.rating = judgeRating(entry, m.color, rating);
   }
@@ -402,9 +404,18 @@ async function review(id: string, you?: "w" | "b") {
   if (me !== entry.you && outcome.startsWith("Won")) outcome = "Lost" + outcome.slice(3);
   else if (me !== entry.you && outcome.startsWith("Lost")) outcome = "Won" + outcome.slice(4);
 
+  // Claude's saved answers for this game, by ply.
+  const explanations: Record<number, string> = {};
+  const saved = await readExplanations();
+  for (const r of results) {
+    const text = saved[explanationKey(id, quality, me, r.ply)];
+    if (text) explanations[r.ply] = text;
+  }
+
   return {
     id,
     you: me,
+    explanations,
     meta: [outcome, entry.timeControl, `${Math.ceil(history.length / 2)} moves`, entry.date].filter(Boolean).join(" · "),
     white: side("w"),
     black: side("b"),
@@ -498,6 +509,19 @@ function materialChange(fen: string, sans: string[], color: "w" | "b"): number {
   return materialBalance(chess, color) - start;
 }
 
+// Claude's answers are kept, so asking about the same move again is instant, also after a restart.
+// The key has the quality in it, because another quality can find other engine lines.
+async function readExplanations(): Promise<Record<string, string>> {
+  try {
+    return await Bun.file(EXPLANATIONS_FILE).json();
+  } catch {
+    return {}; // nothing explained yet
+  }
+}
+function explanationKey(id: string, quality: Quality, you: "w" | "b", ply: number): string {
+  return `${id}:${quality}:${you}:${ply}`;
+}
+
 // Asks Claude about one move. Claude gets the position, the engine's two lines and the material
 // count at the end of each, all checked here, so it explains the engine's verdict in words
 // instead of inventing its own chess.
@@ -505,6 +529,11 @@ async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string
   const reviewed = await review(id, you);
   const move = reviewed.moves[ply - 1];
   if (!move) throw new Error("No such move");
+  const { quality } = await readSettings();
+  const key = explanationKey(id, quality, reviewed.you, ply);
+  const saved = (await readExplanations())[key];
+  if (saved) return saved;
+
   const chess = new Chess();
   chess.loadPgn(known.get(id)!.pgn);
   const history = chess.history({ verbose: true });
@@ -558,6 +587,8 @@ async function explain(id: string, ply: number, you?: "w" | "b"): Promise<string
   if ((await claude.exited) !== 0 || !text) {
     throw new Error("claude failed: " + ((await new Response(claude.stderr).text()).trim() || "no output"));
   }
+  // Read again: another answer may have been saved while Claude was thinking.
+  await Bun.write(EXPLANATIONS_FILE, JSON.stringify({ ...(await readExplanations()), [key]: text }, null, 1));
   return text;
 }
 
@@ -571,7 +602,7 @@ function sideParam(url: URL): "w" | "b" | undefined {
 await mkdir(GAMES_DIR, { recursive: true });
 // Before v0.1.2 every analysis was "fast" and sat straight in the data folder as <id>.json.
 for (const name of await readdir(DATA)) {
-  if (!name.endsWith(".json") || name === "settings.json" || name === "pasted.json") continue;
+  if (!name.endsWith(".json") || name === "settings.json" || name === "pasted.json" || name === "explanations.json") continue;
   await rename(DATA + name, `${GAMES_DIR}${name.replace(/\.json$/, "")}.fast.json`);
 }
 

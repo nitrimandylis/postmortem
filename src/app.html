@@ -469,7 +469,6 @@ let DATA = null; // the review on screen
 let gameId = null; // the game picked in the sidebar (its review may still be loading)
 let current = -1; // index into DATA.moves, or -1 for the position before move 1
 const sides = {}; // gameId -> "w" | "b" once the board has been flipped
-const explanations = {}; // "gameId:side:ply" -> Claude's text
 let thinking = null; // the "gameId:side:ply" Claude is working on
 
 const params = new URLSearchParams(location.search);
@@ -930,7 +929,7 @@ function drawMoveInfo() {
 
   const key = explanationKey(m);
   const box = document.getElementById("explanation");
-  box.textContent = thinking === key ? "Thinking…" : explanations[key] ?? "";
+  box.textContent = thinking === key ? "Thinking…" : DATA.explanations[m.ply] ?? "";
   box.classList.toggle("pending", thinking === key);
 }
 function drawMoments() {
@@ -1201,13 +1200,13 @@ function flip() {
 document.getElementById("flip").onclick = flip;
 
 explainButton.onclick = async () => {
-  const m = DATA.moves[current];
-  const key = explanationKey(m);
-  thinking = key;
+  const review = DATA; // you can open another game while Claude thinks
+  const m = review.moves[current];
+  thinking = explanationKey(m);
   drawMoveInfo();
   try {
-    const answer = await api(`/api/explain?id=${DATA.id}&ply=${m.ply}&you=${DATA.you}`);
-    explanations[key] = answer.text;
+    const answer = await api(`/api/explain?id=${review.id}&ply=${m.ply}&you=${review.you}`);
+    review.explanations[m.ply] = answer.text;
   } catch (error) {
     setStatus(error.message);
   }
